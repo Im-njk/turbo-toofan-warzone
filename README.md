@@ -8,7 +8,7 @@ A 3D car-combat battle royale that runs entirely in the browser. Drive an armed 
 
 - **Battle royale:** 6, 10 or 15 cars (Aasaan / Mushkil / Toofani), shrinking zone, kill feed, minimap, name tags
 - **10 maps:** Registan, Barfistan, Hara Jungle, Jwalamukhi, Raat ka Shehar, Samundar Kinara, Mangal Grah, Prachin Khandhar, Kabadkhana, Zehreela Daldal — each with its own sky, terrain, obstacles, props and weather
-- **Garage:** body style (Sports / Muscle / Off-road), body and accent colours, stripes, spoiler, rims, spikes, roof light, neon underglow
+- **Garage:** body style (Formula racer / Muscle car / Monster truck), body and accent colours, stripes, spoiler, rims, spikes, roof light, neon underglow
 - **Physics:** bicycle-model steering (a car at rest cannot turn; turning radius grows with speed), progressive steering, braking before reverse, tyre grip and drifting with skid marks, body roll and pitch, momentum-based collisions
 - **Weapons:** fixed forward twin guns (15-round magazine, 3 s reload), homing missiles, nitro ramming, explosive barrels
 - **Sound:** synthesised engine that revs with speed and nitro, tyre screech on braking and drifts, punchy gunshots, missile launch whoosh and in-flight rocket hiss, distance-based explosion booms, reload clicks
