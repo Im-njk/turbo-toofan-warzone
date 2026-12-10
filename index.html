@@ -195,6 +195,18 @@ body.full{overflow:hidden}.top[hidden]{display:none}
 .tag.hum span{color:#ffb347}
 @media(max-aspect-ratio:1/1){.lob{grid-template-columns:1fr}}
 @media(max-height:520px){.mpw{gap:6px;padding:10px}.mpw input,.mprow .big{min-height:40px}.lob-r{gap:5px;padding:8px}.plist li{min-height:28px}.lob .seg button{min-height:34px}.rcode b{font-size:22px}}
+.vrow{display:flex;gap:8px;align-items:center;width:100%}.ov .popts+.vrow,.ov .vrow{max-width:460px}
+.vmicb{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-weight:700;white-space:nowrap}
+.vmicb.on{border-color:#2fa84f;background:rgba(47,168,79,.38)}
+.vmicb svg,.vmb svg,.vtalk svg,.plist .vm svg{fill:none!important;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vmicb svg{width:20px;height:20px}.vmicb .x,.vmb .x{display:none}.vmicb:not(.on) .x,.vmb.off .x{display:inline}.vtalk .x{display:none}
+.vvol{display:flex;align-items:center;gap:8px;flex:1;font-size:13px;font-weight:600;color:#ecd2ac}.vvol input{flex:1;min-width:60px;accent-color:#ffd23f;height:28px}
+.plist li .vm{margin-left:auto;flex:none;width:30px;height:28px;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;padding:0}.plist li .vm svg{width:18px;height:18px}.plist li .vm.on{background:rgba(214,58,47,.6)}
+.plist li.vc b::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#2fa84f;margin-left:6px;vertical-align:middle;opacity:.8}
+.plist li.talk{box-shadow:inset 0 0 0 2px #2fa84f;background:rgba(47,168,79,.28)}
+.vmb{right:66px}.vmb.off{opacity:.85;color:#ffb3ab}.vmb.talk{border-color:#2fa84f;box-shadow:0 0 14px #2fa84f}.vmb[hidden]{display:none}
+.vtalk{position:absolute;left:50%;top:46px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:60%}
+.vtalk span{display:flex;gap:4px;align-items:center;background:rgba(47,168,79,.8);border-radius:10px;padding:2px 9px 2px 6px;font-size:13px}.vtalk svg{width:14px;height:14px}
 .stats{display:grid;grid-template-columns:auto auto;gap:2px 22px;font-size:18px}
 .stats b{text-align:right;font-variant-numeric:tabular-nums}
 </style>
@@ -211,6 +223,7 @@ body.full{overflow:hidden}.top[hidden]{display:none}
       <div class="tl"><div class="chips"><span class="chip">Zinda <b id="alive">0</b></span><span class="chip">Kills <b id="kills">0</b></span></div><canvas id="map" width="264" height="264"></canvas></div>
       <div class="zone" id="zone">Zone</div>
       <div class="feed" id="feed"></div>
+      <button class="pz vmb off" id="vmic" hidden aria-label="Mic chalu karo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/><path class="x" d="M4 4l16 16"/></svg></button><div class="vtalk" id="vtalk"></div>
       <button class="pz" id="pz" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg></button>
       <div class="msg" id="msg"></div>
       <div class="xh" id="xh"></div>
@@ -891,8 +904,10 @@ ov.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)ret
 pb.addEventListener('click',()=>pause(mode==='play'));
 function toggleSnd(){muted=!muted;if(MG)MG.gain.setTargetAtTime(muted?0:.9,AC.currentTime,.05);mb.textContent='Sound: '+(muted?'Off':'On')}
 mb.addEventListener('click',toggleSnd);
-$('pz').addEventListener('click',()=>pause(true));
-function pauseHTML(){const port=touchUI&&innerHeight>innerWidth;return `<h2>Ruka Hua</h2><p>${port?'Phone ko <b>landscape</b> (aadha ghuma ke) pakdo, phir Continue dabao.':'Saans lo, phir toofan machao.'}</p><button class="big" data-act="resume">Continue</button><div class="popts"><button data-act="o-cam">Camera: ${camMode==='fp'?'1st person':'3rd person'}</button><button data-act="o-gfx">Graphics: ${GQN[GQ]}</button><button data-act="o-snd">Sound: ${muted?'Off':'On'}</button><button data-act="ctl">Controls</button></div><button class="big alt" data-act="quit">Match chhodo, Menu</button>`}
+$('pz').addEventListener('click',()=>pause(true));$('vmic').addEventListener('click',()=>vcMic());
+const SPK_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',SPK_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+ov.addEventListener('input',e=>{if(e.target.id==='vvol'){VC.vol=+e.target.value;try{localStorage.setItem('ttVoiceVol',String(VC.vol))}catch(_){}for(const o of VC.peers.values())vcVol(o)}});
+function pauseHTML(){const port=touchUI&&innerHeight>innerWidth;return `<h2>Ruka Hua</h2><p>${port?'Phone ko <b>landscape</b> (aadha ghuma ke) pakdo, phir Continue dabao.':NET?'Match chal raha hai, aapki gaadi khadi hai. Jaldi wapas aao!':'Saans lo, phir toofan machao.'}</p><button class="big" data-act="resume">Continue</button><div class="popts"><button data-act="o-cam">Camera: ${camMode==='fp'?'1st person':'3rd person'}</button><button data-act="o-gfx">Graphics: ${GQN[GQ]}</button><button data-act="o-snd">Sound: ${muted?'Off':'On'}</button><button data-act="ctl">Controls</button></div>${NET?vcCtl():''}<button class="big alt" data-act="quit">${NET?'Room chhodo':'Match chhodo, Menu'}</button>`}
 const gb=$('gfx'),GQN=['Low','High','Ultra'];function applyGfx(){HQ=GQ>0;sun.castShadow=HQ;setPR();fit();skyMat.uniforms.lin.value=usePost()?1:0;scene.environment=GQ===2&&envOK?cubeRT.texture:null;fill.intensity=GQ===2?.3:.15;gb.textContent='Gfx: '+GQN[GQ]}
 function toggleGfx(){GQ=(GQ+1)%(LOWDEV?2:3);try{localStorage.setItem('ttGfx',['lo','hi','ul'][GQ])}catch(e){}applyGfx()}gb.addEventListener('click',toggleGfx);applyGfx();
 // ---------- controls: keyboard, mouse, touch, gamepad ----------
@@ -1016,6 +1031,39 @@ if(matchMedia('(hover:none)').matches){touchUI=true;box.classList.add('touch')}
 
 ov.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mpcode')mpJoin()});
 buildMap(MI);reset();box.classList.add('full');document.body.classList.add('full');showMenu();camLabel();
+// ---------- voice chat (mesh of PeerJS audio calls; the lower peer id calls the higher one) ----------
+const VC={on:false,mic:null,src:null,g:null,dst:null,an:null,lvl:0,peers:new Map(),names:new Map(),mute:new Set(),vol:+(localStorage.getItem('ttVoiceVol')||100),t:0};
+const TALK=.018,MIC_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/><path class="x" d="M4 4l16 16"/></svg>';
+function vcStream(){if(!AC)return null;if(!VC.dst){VC.dst=AC.createMediaStreamDestination();VC.g=AC.createGain();VC.g.gain.value=0;VC.g.connect(VC.dst);VC.an=AC.createAnalyser();VC.an.fftSize=256;VC.g.connect(VC.an);VC.buf=new Uint8Array(256)}return VC.dst.stream}
+function vcAttach(peer){peer.on('call',call=>{if(!NET||NET.peer!==peer){try{call.close()}catch(e){}return}const st=vcStream();if(!st){try{call.close()}catch(e){}return}call.answer(st);vcHook(call)})}
+function vcHook(call){const pid=call.peer,old=VC.peers.get(pid);if(old&&old.call!==call)try{old.call.close()}catch(e){}
+  const o={call,pid,el:null,an:null,lvl:0};VC.peers.set(pid,o);
+  call.on('stream',s=>{if(!o.el){o.el=new Audio();o.el.autoplay=true;o.el.setAttribute('playsinline','')}o.el.srcObject=s;vcVol(o);o.el.play().catch(()=>{});
+    try{const src=AC.createMediaStreamSource(s),an=AC.createAnalyser();an.fftSize=256;src.connect(an);o.an=an;o.buf=new Uint8Array(256)}catch(e){}});
+  const end=()=>{if(VC.peers.get(pid)===o)VC.peers.delete(pid);if(o.el){o.el.pause();o.el.srcObject=null}};call.on('close',end);call.on('error',end)}
+function vcSync(list){if(!NET||!NET.peer||!AC)return;const me=NET.peer.id;VC.names=new Map(list.filter(p=>p.pid).map(p=>[p.pid,p.n]));
+  for(const p of list){if(!p.pid||p.pid===me||VC.peers.has(p.pid)||me>p.pid)continue;const st=vcStream();if(!st)break;try{vcHook(NET.peer.call(p.pid,st))}catch(e){}}
+  for(const[pid,o]of VC.peers)if(!VC.names.has(pid))try{o.call.close()}catch(e){}}
+function vcVol(o){if(o.el)o.el.volume=VC.mute.has(o.pid)?0:Math.max(0,Math.min(1,VC.vol/100))}
+async function vcMic(on){if(on===undefined)on=!VC.on;if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{AC&&AC.resume()}catch(e){}vcStream();
+  if(on&&!VC.mic){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msgBox('Is browser mein mic nahi chal sakta');return}
+    try{VC.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){msgBox('Mic ki permission nahi mili. Browser/app settings mein Microphone allow karo.');return}
+    if(!NET){VC.mic.getTracks().forEach(t=>t.stop());VC.mic=null;return}VC.src=AC.createMediaStreamSource(VC.mic);VC.src.connect(VC.g)}
+  if(on){VC.g.gain.value=1;VC.on=true}else{VC.on=false;if(VC.g)VC.g.gain.value=0;if(VC.src){try{VC.src.disconnect()}catch(e){}VC.src=null}if(VC.mic){VC.mic.getTracks().forEach(t=>t.stop());VC.mic=null}}
+  vcUI()}
+function vcStop(){for(const o of VC.peers.values())try{o.call.close()}catch(e){}VC.peers.clear();VC.names.clear();vcMic(false);vcUI()}
+function vcUI(){const b=document.getElementById('vmic');if(b){b.hidden=!NET;b.classList.toggle('off',!VC.on);b.setAttribute('aria-label',VC.on?'Mic band karo':'Mic chalu karo')}
+  for(const el of ov.querySelectorAll('[data-act=mpmic]')){el.classList.toggle('on',VC.on);const t=el.querySelector('span');if(t)t.textContent='Mic: '+(VC.on?'On':'Off')}
+  box.classList.toggle('mp',!!NET)}
+function vcCtl(){return `<div class="vrow"><button class="vmicb ${VC.on?'on':''}" data-act="mpmic">${MIC_SVG}<span>Mic: ${VC.on?'On':'Off'}</span></button><label class="vvol">Awaaz<input type="range" id="vvol" min="0" max="100" step="5" value="${VC.vol}" aria-label="Doosron ki awaaz"></label></div>`}
+function rms(an,buf){an.getByteTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;s+=v*v}return Math.sqrt(s/buf.length)}
+function vcTick(dt){if(!NET||(VC.t-=dt)>0)return;VC.t=.15;const talk=[];
+  for(const o of VC.peers.values()){o.lvl=o.an&&!VC.mute.has(o.pid)?rms(o.an,o.buf):0;if(o.lvl>TALK)talk.push(VC.names.get(o.pid)||'?')}
+  VC.lvl=VC.on&&VC.an?rms(VC.an,VC.buf):0;
+  for(const li of ov.querySelectorAll('.plist li[data-pid]')){const pid=li.dataset.pid,o=VC.peers.get(pid);li.classList.toggle('talk',pid===NET.peer.id?VC.lvl>TALK:!!(o&&o.lvl>TALK));li.classList.toggle('vc',pid===NET.peer.id||!!(o&&o.el))}
+  const vt=document.getElementById('vtalk');if(vt){const t=(VC.lvl>TALK?['Aap']:[]).concat(talk);vt.innerHTML=t.map(n=>`<span>${MIC_SVG}${esc(n)}</span>`).join('')}
+  const b=document.getElementById('vmic');if(b)b.classList.toggle('talk',VC.lvl>TALK)}
+
 // ---------- multiplayer (PeerJS, host-authoritative) ----------
 // Room creator's browser runs the full simulation (bots, bullets, zone, damage). Each guest drives its own car locally,
 // sends pose + buttons 20x/s, and renders the host's snapshots. Public rooms use fixed ids ttwz-pub-N; private rooms ttwz-r-<6 digits>.
@@ -1027,14 +1075,14 @@ const peerOpts=(()=>{const o={debug:0};try{const q=new URLSearchParams(location.
 function myName(){const el=document.getElementById('mpname');let n=(el?el.value:localStorage.getItem('ttName')||'').trim().slice(0,14);if(!n)n='Player'+Math.floor(R(10,99));try{localStorage.setItem('ttName',n)}catch(e){}return n}
 function mkPeer(id){return new Promise((res,rej)=>{if(!window.Peer){rej('nolib');return}let p;try{p=id?new Peer(id,peerOpts):new Peer(peerOpts)}catch(e){rej('nolib');return}
   const to=setTimeout(()=>{p.destroy();rej('timeout')},12000);
-  p.once('open',()=>{clearTimeout(to);p.off('error');res(p)});p.once('error',e=>{clearTimeout(to);p.destroy();rej(e&&e.type||'err')})})}
+  p.once('open',()=>{clearTimeout(to);p.off('error');vcAttach(p);res(p)});p.once('error',e=>{clearTimeout(to);p.destroy();rej(e&&e.type||'err')})})}
 function send(c,o){try{if(c&&c.open)c.send(o)}catch(e){}}
 function bcast(o){if(!NET)return;for(const pl of NET.pl)if(pl.conn)send(pl.conn,o)}
 function mpStatus(t){const el=document.getElementById('mpst');if(el)el.textContent=t}
 const pubWord=()=>NET&&NET.pub;
 
 // ---- leaving / teardown ----
-function netLeave(why){if(!NET)return;const n=NET;NET=null;n.leaving=true;clearInterval(n.iv);clrGuest(n);
+function netLeave(why){if(!NET)return;const n=NET;NET=null;n.leaving=true;vcStop();clearInterval(n.iv);clrGuest(n);
   for(const pl of n.pl||[])if(pl.conn){send(pl.conn,{t:'bye'});const c=pl.conn;setTimeout(()=>{try{c.close()}catch(e){}},200)}
   if(n.conn)try{n.conn.close()}catch(e){}
   setTimeout(()=>{try{n.peer&&n.peer.destroy()}catch(e){}},300);
@@ -1053,11 +1101,11 @@ function mpHTML(){const nm=localStorage.getItem('ttName')||'';return `<div class
   <p class="mpst" id="mpst" role="status"></p>
   <button class="big alt" data-act="menu">Wapas</button></div>`}
 function lobbyHTML(){const L=NET.role==='host'?lobState():NET.lob;if(!L)return '<h2>Jud rahe hain...</h2>';const host=NET.role==='host',m=MAPS[L.map]||MAPS[0];
-  const slots=[];for(let i=0;i<MAXP;i++){const p=L.pl[i];slots.push(p?`<li class="${p.id===NET.me?'me':''}"><b>${esc(p.n)}</b>${p.id===0?'<i>Host</i>':''}</li>`:`<li class="empty">${L.pub||L.fill?'Khaali · bot aayega':'Khaali'}</li>`)}
+  const slots=[];for(let i=0;i<MAXP;i++){const p=L.pl[i];slots.push(p?`<li data-pid="${esc(p.pid||'')}" class="${p.id===NET.me?'me':''}"><b>${esc(p.n)}</b>${p.id===0?'<i>Host</i>':''}${p.pid&&p.id!==NET.me?`<button class="vm ${VC.mute.has(p.pid)?'on':''}" data-act="mpvm" data-p="${esc(p.pid)}" aria-label="${esc(p.n)} ki awaaz ${VC.mute.has(p.pid)?'chalu':'band'} karo">${VC.mute.has(p.pid)?SPK_OFF:SPK_ON}</button>`:''}</li>`:`<li class="empty">${L.pub||L.fill?'Khaali · bot aayega':'Khaali'}</li>`)}
   const MD=[['easy','Aasaan'],['hard','Mushkil'],['toofan','Toofani']];
   return `<div class="lob"><div class="lob-l"><h2>${L.pub?'Public Room':'Private Room'}</h2>
-    ${L.pub?'':`<div class="rcode"><span>Room ID</span><b>${L.code}</b><button data-act="mpcopy">Copy</button></div><small>Doston ko ye 6 number bhejo, wo Multiplayer mein Join karein.</small>`}
-    <ol class="plist">${slots.join('')}</ol></div>
+    ${L.pub?'':`<div class="rcode"><span>Room ID</span><b>${L.code}</b><button data-act="mpcopy">Copy</button></div><small>Doston ko ye number bhejo, wo Multiplayer mein Join karein.</small>`}
+    <ol class="plist">${slots.join('')}</ol>${vcCtl()}</div>
     <div class="lob-r"><p class="lst">${L.pub?(L.cd>0?`Match <b>${L.cd}s</b> mein shuru hoga`:'Shuru ho raha hai...'):host?'Sab aa jaayein to Start dabao':'Host ke Start ka intezaar...'}</p>
     <div class="lbl">Map</div>${host?`<div class="mapsel"><button class="arw" data-act="mpmap" data-d="-1" aria-label="Pichhla map">‹</button><div class="mapcur" style="--a:${m.sky[0]};--b:${m.sky[1]};--c:${m.g.base}"><b>${m.n}</b><i>${L.map+1}/${MAPS.length}</i></div><button class="arw" data-act="mpmap" data-d="1" aria-label="Agla map">›</button></div>`:`<div class="mapcur solo" style="--a:${m.sky[0]};--b:${m.sky[1]};--c:${m.g.base}"><b>${m.n}</b></div>`}
     <div class="lbl">Bots</div><div class="seg">${MD.map(([k,n])=>`<button ${host?`data-act="mpmode" data-m="${k}"`:'disabled'} class="${k===L.mk?'on':''}">${n}</button>`).join('')}</div>
@@ -1065,7 +1113,7 @@ function lobbyHTML(){const L=NET.role==='host'?lobState():NET.lob;if(!L)return '
     ${host?`<button class="play" data-act="mpstart">Start<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>`:''}
     <button class="big alt" data-act="mpleave">Room chhodo</button></div></div>`}
 function showMP(){show(mpHTML());ov.classList.add('menu');showcase(true)}
-function showLobby(){if(!NET)return;const L=NET.role==='host'?lobState():NET.lob,lk=L?JSON.stringify(Object.assign({},L,{cd:0})):'';
+function showLobby(){if(!NET)return;vcUI();const L=NET.role==='host'?lobState():NET.lob,lk=L?JSON.stringify(Object.assign({},L,{cd:0})):'';
   const lst=ov.querySelector('.lob .lst');if(lst&&!ov.hidden&&ov.dataset.lk===lk){lst.innerHTML=L.pub?(L.cd>0?`Match <b>${L.cd}s</b> mein shuru hoga`:'Shuru ho raha hai...'):lst.innerHTML;return}
   ov.dataset.lk=lk;const k=sig(document.activeElement);ov.classList.add('menu');ov.innerHTML=lobbyHTML();ov.hidden=false;showcase(true);
   const el=k&&[...ov.querySelectorAll('[data-act]')].find(b=>sig(b)===k);if(el)el.focus({preventScroll:true})}
@@ -1081,8 +1129,8 @@ function resultsHTML(st){const me=S.P.nid,mine=st.find(r=>r.id===me)||{p:'-',k:0
 function showResults(st){mode='over';specHide();show(resultsHTML(st))}
 
 // ---- host side ----
-function lobState(){return{t:'lob',pub:NET.pub,code:NET.code,map:MI,mk:MK,fill:NET.fill,cd:NET.cd,pl:NET.pl.map(p=>({id:p.id,n:p.n}))}}
-function hostLobbyUpdate(){if(!NET||NET.role!=='host'||NET.st!=='lobby')return;bcast(lobState());if(mode==='menu'&&!ctlOpen&&gar.hidden)showLobby()}
+function lobState(){return{t:'lob',pub:NET.pub,code:NET.code,map:MI,mk:MK,fill:NET.fill,cd:NET.cd,pl:NET.pl.map(p=>({id:p.id,n:p.n,pid:p.conn?p.conn.peer:NET.peer.id}))}}
+function hostLobbyUpdate(){if(NET&&NET.role==='host')vcSync(lobState().pl);if(!NET||NET.role!=='host'||NET.st!=='lobby')return;bcast(lobState());if(mode==='menu'&&!ctlOpen&&gar.hidden)showLobby()}
 async function hostOpen(id,pub){const peer=await mkPeer(id);
   NET={role:'host',peer,pub,code:pub?'':id.slice(PFX.length+2),pl:[{id:0,n:myName(),look:Object.assign({},CFG),conn:null}],me:0,nextId:1,st:'lobby',fill:false,cd:pub?25:0,ev:[],acc:0};
   peer.on('connection',conn=>{conn.on('data',d=>hostMsg(conn,d));conn.on('close',()=>hostDrop(conn));conn.on('error',()=>hostDrop(conn))});
@@ -1119,7 +1167,7 @@ function hostStart(){if(!NET||NET.role!=='host'||NET.st!=='lobby')return;if(!NET
   beginPlay(n)}
 function mkFighterL(name,col,bot,i,n,look){const save=Object.assign({},CFG);for(const k in CFG)delete CFG[k];Object.assign(CFG,look);let c;try{c=mkFighter(name,col,false,i,n)}finally{for(const k in CFG)delete CFG[k];Object.assign(CFG,save)}
   c.look=look;if(bot){c.bot=true;c.tag.className='tag'}return c}
-function beginPlay(n){enterFull();mode='play';box.classList.add('play');ov.hidden=true;keys={};joy=null;nitroHold=false;mDown=fHold=false;pb.textContent='Pause';specHide();SPEC=null;
+function beginPlay(n){vcUI();enterFull();mode='play';box.classList.add('play');ov.hidden=true;keys={};joy=null;nitroHold=false;mDown=fHold=false;pb.textContent='Pause';specHide();SPEC=null;
   msg(`${n} GAADIYAAN. 7 SECOND MEIN JUNG SHURU!`,2500);setTimeout(()=>{if(mode==='play'&&S.P.alive)msg('JUNG SHURU!',1200)},7000);snd(440,.15,'triangle',.06,880)}
 const r2=v=>Math.round(v*100)/100;
 function hostTick(dt){if(!NET||NET.st!=='game')return;
@@ -1145,7 +1193,7 @@ function joinRoom(id,quick){return new Promise(res=>{const p=NET.peer;let done=f
   conn.on('data',d=>{if(!done){if(d.t==='wel'){NET.conn=conn;NET.me=d.id;fin('ok');conn.on('close',()=>{if(NET&&NET.conn===conn&&!NET.leaving)netLeave('Host se connection toot gaya')})}else if(d.t==='no'){fin(d.why||'full');setTimeout(()=>{try{conn.close()}catch(e){}},100)}return}
     guestMsg(d)})})}
 function guestMsg(d){if(!NET||NET.role!=='client')return;
-  if(d.t==='lob'){NET.lob=d;if(mode==='over'){mode='menu';box.classList.remove('play');exitFull();reset();specHide()}if(mode==='menu'&&!ctlOpen&&gar.hidden)showLobby()}
+  if(d.t==='lob'){NET.lob=d;vcSync(d.pl);if(mode==='over'){mode='menu';box.classList.remove('play');exitFull();reset();specHide()}if(mode==='menu'&&!ctlOpen&&gar.hidden)showLobby()}
   else if(d.t==='go')guestStart(d);
   else if(d.t==='s'&&NET.st==='game')guestSnap(d);
   else if(d.t==='end'){S.over=true;NET.st='lobby';showResults(d.st)}
@@ -1234,6 +1282,8 @@ function mpAct(t,a){if(!t.startsWith('mp'))return false;if(!AC){try{AC=new(windo
   else if(t==='mpmap'&&NET&&NET.role==='host'){buildMap((MI+(+a.dataset.d)+MAPS.length)%MAPS.length);reset();hostLobbyUpdate()}
   else if(t==='mpmode'&&NET&&NET.role==='host'){MK=a.dataset.m;M=MODES[MK];showRec();hostLobbyUpdate()}
   else if(t==='mpfill'&&NET&&NET.role==='host'){NET.fill=!NET.fill;hostLobbyUpdate()}
+  else if(t==='mpmic')vcMic();
+  else if(t==='mpvm'){const pid=a.dataset.p;if(VC.mute.has(pid))VC.mute.delete(pid);else VC.mute.add(pid);const o=VC.peers.get(pid);if(o)vcVol(o);const m=VC.mute.has(pid);a.classList.toggle('on',m);a.innerHTML=m?SPK_OFF:SPK_ON}
   else if(t==='mpcopy'&&NET){try{navigator.clipboard.writeText(NET.code);a.textContent='Copied!'}catch(e){}}
   return true}
 
@@ -1243,7 +1293,7 @@ function loop(ts){const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;padTick(dt
   if(mode==='play'&&touchUI&&innerHeight>innerWidth*1.05)pause(true);
   if(mode==='play'||(NET&&NET.st==='game'&&mode==='pause'))(NET&&NET.role==='client'?updateClient:update)(dt);else if(mode==='menu'){S.cy+=dt*.15;S.P.h=S.cy}
   if(mode!=='pause'||NET){fxTick(dt);fxpTick(dt);skidTick(dt);casTick(dt);if(sqT>0)sqT-=dt}
-  audioTick(dt);
+  audioTick(dt);vcTick(dt);
   camTick(dt);if(mode==='play')hudTick();if(usePost()){gradeP.uniforms.time.value=ts/1000;composer.render()}else ren.render(scene,cam);requestAnimationFrame(loop)}
 requestAnimationFrame(t=>{last=t;loop(t)});
 }

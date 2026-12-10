@@ -28,6 +28,8 @@ Menu mein **Multiplayer** dabao:
 - **Public match**: ek room mein 10 log tak. 25 second ke countdown tak jitne log judte hain, unke saath match shuru hota hai; khaali jagah bots bharte hain.
 - **Private room banao**: aapko 6 digit ka Room ID milta hai. Dost Multiplayer mein wo number daal kar **Join** karte hain. Host map aur bots ki mushkil chunta hai, chaahe to khaali jagah bots se bhar sakta hai, aur **Start** dabata hai.
 
+**Voice chat**: room mein sab ek doosre se baat kar sakte hain. Lobby ya pause menu mein **Mic** button se apna mic chalu/band karo, **Awaaz** slider se doosron ki awaaz kam-zyada karo, aur player list mein kisi ke speaker button se sirf usko mute karo. Game ke dauraan upar pause ke paas mic button hai, aur jo bol raha hai uska naam upar hara dikhta hai. Mic shuru mein band rehta hai; pehli baar chalu karne par phone/browser permission maangega.
+
 Kaise kaam karta hai: koi alag game server nahi hai. Room banane wale (host) ka browser/app poora match chalata hai (bots, goliyan, zone, damage), aur baaki players WebRTC se seedhe host se judte hain ([PeerJS](https://peerjs.com/) ka free public server sirf milwane ka kaam karta hai). Isliye:
 
 - Host ko match ke dauraan app/tab khula rakhna hai; host chala gaya to room band ho jaata hai.
