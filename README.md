@@ -15,19 +15,23 @@ A 3D car-combat battle royale that runs entirely in the browser. Drive an armed 
 - **Weapon effects:** glowing tracer rounds, star-shaped muzzle flashes, ejected brass shell casings, missiles with fins, exhaust flame and smoke trail
 - **Cameras:** third person and first person
 - **Graphics:** Low / High / Ultra (Ultra on desktop: bloom, colour grading, FXAA, reflections), real-time shadows, procedural textures
-- **Mobile:** landscape fullscreen, virtual joystick and Fire / Missile / Nitro / Cam buttons
+- **Mobile:** landscape fullscreen; choose a floating joystick or steering + gas/brake buttons; optional auto-fire; adjustable button size, opacity and drag-to-move layout; vibration
+- **Controller:** Xbox / PlayStation / standard gamepads with analog triggers and stick, rumble, and menu navigation
+- **Custom controls:** rebind every keyboard key (two slots per action) and every controller button from the Controls menu
 
 ## Controls
 
-| Action | PC | Mobile |
-|---|---|---|
-| Drive | W A S D / arrow keys | Left-side joystick |
-| Fire (hold) | Space / left mouse | Fire button |
-| Reload | R | automatic |
-| Missile | F / right-click | Missile button |
-| Nitro | Shift | Nitro button |
-| Camera | V / C | Cam button |
-| Pause & settings | P / Esc | II button |
+| Action | PC (default) | Controller (default) | Mobile |
+|---|---|---|---|
+| Drive | W A S D / arrow keys | RT gas, LT brake, left stick steer | Joystick, or ◀ ▶ + Gas / Brake |
+| Fire (hold) | Space / left mouse | RB | Fire button (or auto-fire) |
+| Reload | R | X | automatic |
+| Missile | F / right-click | LB | Missile button |
+| Nitro | Shift | A | Nitro button |
+| Camera | V / C | Y | Cam button |
+| Pause & settings | P / Esc | Start | II button |
+
+All keys and controller buttons can be changed in **Controls** (main menu or pause menu).
 
 ## Tech
 

@@ -59,12 +59,29 @@ h1{font:400 clamp(24px,4.2vw,40px)/1.05 Bungee,sans-serif;margin:0;color:var(--b
 .game::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 0 transparent;transition:box-shadow .3s}
 .game.hit::after{box-shadow:inset 0 0 90px 24px rgba(255,40,20,.55);transition:none}
 .game.out::after{box-shadow:inset 0 0 120px 40px rgba(200,20,140,.55)}
-.btns{position:absolute;right:16px;bottom:16px;display:none;grid-template-columns:auto auto;gap:12px;align-items:end;pointer-events:none}
-.game.play.touch .btns{display:grid}
+.tc{position:absolute;inset:0;pointer-events:none;display:none}
+.game.play.touch .tc,.game.edit .tc{display:block}
+.tc .rb{position:absolute;transform:translate(-50%,-50%) scale(var(--ts,1));opacity:var(--to,.9);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tc .rb[hidden]{display:none}.tc .rb.on{filter:brightness(1.45);transform:translate(-50%,-50%) scale(calc(var(--ts,1)*.92))}
+#stl,#str{width:78px;height:78px;background:radial-gradient(circle at 35% 30%,#8a8f99,#3a3e48);font-size:24px}
+#gas{width:88px;height:88px;background:radial-gradient(circle at 35% 30%,#6fe07a,#1f8a3a)}#brk{width:70px;height:70px;background:radial-gradient(circle at 35% 30%,#ff9a6a,#8a2a1a)}
+.game.edit .tc .rb{outline:3px dashed #ffd23f;outline-offset:4px;cursor:move;opacity:1}
+.lyt{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(32,14,4,.88);color:#fff3dc;padding:8px 12px;border-radius:12px;z-index:5;font:600 14px Rubik,sans-serif;white-space:nowrap}
+.lyt[hidden]{display:none}.lyt button{min-height:42px;padding:0 14px;border-radius:10px;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff}
+.joyhint{position:absolute;left:15%;top:66%;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;border:2px dashed rgba(255,255,255,.35);display:none;place-items:center;text-align:center;pointer-events:none;color:rgba(255,255,255,.65);font:600 12px Rubik,sans-serif;padding:14px}
+.game.play.touch.sj .joyhint{display:grid}
+.game.touch .bars{left:50%;transform:translateX(-50%);width:min(260px,32%);bottom:8px}
+.ctabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.ctabs button,.popts button.on{border-color:#ffd23f}
+.ctabs button{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff3dc}.ctabs button.on{background:rgba(255,210,63,.25);border-color:#ffd23f}
+table.ctl{border-collapse:collapse;font-size:15px}table.ctl td{padding:3px 8px;text-align:left}
+.kslot{min-width:96px;min-height:38px;border-radius:9px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font:600 14px Rubik,sans-serif}.kslot.cap{border-color:#ffd23f;background:rgba(255,210,63,.3)}
+.cnote{font-size:13px!important;color:#ecd2ac;max-width:52ch}
+.rng{display:flex;gap:10px;align-items:center;font-size:14px}.rng input{width:160px;accent-color:#ffd23f}
+body.pad .ov button:focus,body.pad .garage button:focus,body.pad .ov input:focus{outline:4px solid #ffd23f;outline-offset:3px}
 .rb{pointer-events:auto;border-radius:50%;border:3px solid #fff;color:#fff;font:400 13px Bungee,sans-serif;display:grid;place-items:center;touch-action:none;box-shadow:0 4px 0 rgba(0,0,0,.35)}
 .rb:active{transform:translateY(2px)}
 .rb.rl{opacity:.45}
-#fire{width:96px;height:96px;background:radial-gradient(circle at 35% 30%,#ff7a5a,#c2271d);grid-row:span 2}
+#fire{width:96px;height:96px;background:radial-gradient(circle at 35% 30%,#ff7a5a,#c2271d)}
 #mis{width:66px;height:66px;background:radial-gradient(circle at 35% 30%,#ffb347,#c2410c)}
 #camb{width:56px;height:56px;background:radial-gradient(circle at 35% 30%,#9a9aa8,#3a3a48);font-size:12px}
 .xh{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid rgba(255,210,63,.95);border-radius:50%;display:none;box-shadow:0 0 0 2px rgba(0,0,0,.35)}.xh::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;background:#ffd23f;border-radius:50%}
@@ -109,7 +126,7 @@ body.full{overflow:hidden}body.full .top,body.full .help{visibility:hidden}
 .popts button{min-height:46px;padding:0 16px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff3dc}
 #pause{display:none}
 @media(max-height:520px){#map{width:92px;height:92px}.chip{font-size:14px;padding:3px 8px}.zone{font-size:13px;top:10px}.feed{font-size:12px;top:58px}.bars{width:min(200px,40%);bottom:10px}
-  #fire{width:82px;height:82px}#mis,#nitro{width:58px;height:58px}#camb{width:48px;height:48px}.btns{gap:8px;right:12px;bottom:10px}
+  #fire{width:82px;height:82px}#mis,#nitro{width:58px;height:58px}#camb{width:48px;height:48px}#stl,#str{width:66px;height:66px}#gas{width:76px;height:76px}#brk{width:60px;height:60px}
   .ov{padding:12px;gap:8px}.ov h2{font-size:28px}.ov p{font-size:14px}.big{min-height:46px;font-size:17px}.mapc{min-height:74px}}
 .stats{display:grid;grid-template-columns:auto auto;gap:2px 22px;font-size:18px}
 .stats b{text-align:right;font-variant-numeric:tabular-nums}
@@ -134,7 +151,9 @@ body.full{overflow:hidden}body.full .top,body.full .help{visibility:hidden}
       <div class="bars"><div id="st"></div><div class="bar"><span>HP</span><i><b id="hp"></b></i></div><div class="bar"><span>NITRO</span><i><b id="ni"></b></i></div></div>
     </div>
     <div class="joy" id="joy"><i id="knob"></i></div>
-    <div class="btns"><button class="rb" id="mis" aria-label="Missile">Missile</button><button class="rb" id="fire" aria-label="Fire">Fire</button><button class="rb" id="nitro" aria-label="Nitro boost (hold)">Nitro</button><button class="rb" id="camb" aria-label="Camera badlo">Cam</button></div>
+    <div class="joyhint">Ungli rakh ke ghumao</div>
+    <div class="tc" id="tc"><button class="rb" id="stl" aria-label="Left mudo">◀</button><button class="rb" id="str" aria-label="Right mudo">▶</button><button class="rb" id="gas" aria-label="Gas">Gas</button><button class="rb" id="brk" aria-label="Brake">Brake</button><button class="rb" id="mis" aria-label="Missile">Missile</button><button class="rb" id="fire" aria-label="Fire">Fire</button><button class="rb" id="nitro" aria-label="Nitro boost (hold)">Nitro</button><button class="rb" id="camb" aria-label="Camera badlo">Cam</button></div>
+    <div class="lyt" id="lyt" hidden><span>Buttons ko drag karke jagah badlo</span><button id="lytReset">Reset</button><button id="lytDone">Done</button></div>
     <div class="garage" id="garage" hidden></div>
     <div class="ov" id="ov">
       <h2>Turbo Toofan Warzone</h2>
@@ -164,7 +183,9 @@ kbd{font:600 13px Rubik,sans-serif;background:var(--panel);border:1px solid var(
       <li><kbd>V</kbd> (ya <kbd>C</kbd>) se camera badlo: <b>first person</b> (gaadi ki chhat se, beech mein nishana) ya third person. Mobile par Cam button; upar wala Camera button bhi kaam karta hai</li>
       <li><kbd>Shift</kbd> nitro: tez bhaago, ya tez takkar maaro (takkar dono ko lagti hai)</li>
       <li>Game shuru hote hi poori screen par chalta hai. Mobile ko <b>landscape</b> (aadha ghuma ke) pakdo. Camera, Graphics aur Sound ke options game ke andar <b>II</b> (pause) button mein hain</li>
-      <li>Mobile par left side ungli rakh ke joystick se gaadi ghumao, Fire button se goli</li>
+      <li>Mobile par do tarah ke controls: <b>Joystick</b> (left side ungli ghumao) ya <b>Steering + Gas/Brake</b> buttons. Fire button dabaye rakho; chaaho to Auto-fire chalu karo</li>
+      <li><b>Controls</b> menu (main menu ya pause mein) se keyboard ki keys badlo, controller ke buttons badlo, aur mobile buttons ka size, dikhawat aur jagah (drag karke) badlo</li>
+      <li><b>Controller</b> (Xbox/PlayStation) bhi chalta hai: RT gas, LT brake, left stick steering, RB fire, LB missile, A nitro, X reload, Y camera, Start pause. Vibration bhi milta hai</li>
       <li>Menu mein 10 alag maps hain: Registan, Barfistan, Hara Jungle, Jwalamukhi, Raat ka Shehar, Samundar Kinara, Mangal Grah, Prachin Khandhar, Kabadkhana aur Zehreela Daldal</li>
       <li><b>Garage</b> mein apni gaadi ka body style, rang, stripes, spoiler, rims, spikes, roof light aur neon badlo</li>
       <li>Gulaabi deewar zone hai. Bahar rahoge to HP katega. Zone har kuch second mein chhota hota hai</li>
@@ -626,15 +647,15 @@ function shoot(c,mis){if(!c.alive)return;
   const a=c.ta,dx=-Math.sin(a),dz=-Math.cos(a),x=c.x+dx*2.4,z=c.z+dz*2.4;
   const m=mis?mkMissile():mkTracer(c.bot);const gy=c.m.userData.gy||1.9;m.rotation.y=a;m.position.set(x,gy,z);scene.add(m);
   const sp=mis?46:78,av=att(c.x,c.z);S.pr.push({m,x,z,y:gy,vx:dx*sp,vz:dz*sp,o:c,mis,l:mis?2.2:.65,dmg:mis?48:(c.bot?6:10),hs:mis&&av>0?hiss():null});if(!mis){c.mft=.06;if(av>.4)casing(c)}else for(let i=0;i<3;i++)smoke(x-dx*1.5,z-dz*1.5,gy,.55);
-  if(mis)misSnd(c.bot?av*.8:1);else gunSnd(c.bot?av*.55:.75);
+  if(mis)misSnd(c.bot?av*.8:1);else gunSnd(c.bot?av*.55:.75);if(!c.bot)rumble(mis?90:35,mis?.4:0,mis?.4:.3);
   if(!mis&&!c.bot){S.shake=Math.max(S.shake,.08)}}
 function damage(c,n,by){if(!c.alive||n<=0)return;if(c.sh>0){burst(c.x,1.2,c.z,3,.4,false);return}
   if(!c.bot)n*=M.dmg;c.hp-=n;c.hit=.08;
-  if(!c.bot){flashHurt();S.shake=Math.max(S.shake,.35);snd(140,.12,'sawtooth',.05,70)}
+  if(!c.bot){flashHurt();rumble(140,.7,.5);S.shake=Math.max(S.shake,.35);snd(140,.12,'sawtooth',.05,70)}
   if(by===S.P&&c.bot)floatTxt(c.x,c.z,'-'+Math.round(n));
   if(c.bot&&by&&by!==c)c.ai.rev=by;
   if(c.hp<=0)killCar(c,by)}
-function blast(x,z,rad,dmg,by){burst(x,.8,z,26,1.2);boom(true,x,z);if(Math.hypot(x-S.P.x,z-S.P.z)<40)S.shake=Math.max(S.shake,.6);
+function blast(x,z,rad,dmg,by){burst(x,.8,z,26,1.2);boom(true,x,z);const bd=Math.hypot(x-S.P.x,z-S.P.z);if(bd<40){S.shake=Math.max(S.shake,.6);rumble(280,.9*(1-bd/40),.6*(1-bd/40))}
   for(const c of S.cars){if(!c.alive)continue;const d=Math.hypot(c.x-x,c.z-z);if(d<rad)damage(c,dmg*(1-d/(rad*1.3)),by)}
   for(const b of S.bar){if(!b.dead&&Math.hypot(b.x-x,b.z-z)<rad*.8)explodeBarrel(b,by)}}
 function explodeBarrel(b,by){if(b.dead)return;b.dead=1;scene.remove(b.m);blast(b.x,b.z,8,45,by)}
@@ -715,10 +736,12 @@ function update(dt){const P=S.P,Z=S.Z;S.t+=dt;
   if(P.alive){
     let thr=0,st=0;
     if(joy&&joy.m>.15){const cy=S.cy,wx=Math.cos(cy)*joy.x+(-Math.sin(cy))*(-joy.y),wz=(-Math.sin(cy))*joy.x+(-Math.cos(cy))*(-joy.y);const diff=wrap(Math.atan2(-wx,-wz)-P.h);st=cl(diff*2.6,-1,1);thr=joy.m*(Math.abs(diff)>2.3?.3:1)}
-    else{thr=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);st=(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0)}
-    P.boost=!!(keys.ShiftLeft||keys.ShiftRight||nitroHold);
+    else{thr=(kbOn('gas')?1:0)-(kbOn('brake')?1:0);st=(kbOn('left')?1:0)-(kbOn('right')?1:0);
+      if(tGas||tBrk||tL||tR){thr=(tGas?1:0)-(tBrk?1:0);st=(tL?1:0)-(tR?1:0)}
+      if(PAD){const g=padv('gas'),b=padv('brake');if(g>.05||b>.05)thr=g-b;const ax=PAD.axes[0]||0;if(Math.abs(ax)>.18)st=-Math.sign(ax)*Math.min(1,(Math.abs(ax)-.18)/.8);if(padBtn(14))st=1;if(padBtn(15))st=-1}}
+    P.boost=!!(kbOn('nitro')||nitroHold||padv('nitro')>.5);
     P.thrIn=thr;drive(P,thr,st,dt);
-    P.ta=P.h;if(keys.Space||mDown||fHold)shoot(P,false);ret.position.set(P.x-Math.sin(P.h)*22,.2,P.z-Math.cos(P.h)*22);ret.visible=true;
+    P.ta=P.h;if(kbOn('fire')||mDown||fHold||padv('fire')>.5||(CTL.auto&&touchUI&&autoAim(P)))shoot(P,false);ret.position.set(P.x-Math.sin(P.h)*22,.2,P.z-Math.cos(P.h)*22);ret.visible=true;
   }else ret.visible=false;
   for(const c of S.cars){if(!c.alive)continue;c.cd-=dt;c.mcd-=dt;if(c.rl>0){c.rl-=dt;if(c.rl<=0){c.rl=0;c.ammo=15;if(!c.bot)clickSnd(1400)}}if(c.sh>0)c.sh-=dt;if(c.rc>0)c.rc-=dt;if(c.hit>0)c.hit-=dt;if(c.bot)bot(c,dt);
     // zone damage
@@ -816,9 +839,9 @@ function openGarage(){mode='garage';ov.hidden=true;gar.hidden=false;syncGarage()
   scene.add(PED);ret.visible=false;const f=gar.querySelector('button');if(f)f.focus({preventScroll:true})}
 function closeGarage(){saveCfg();gar.hidden=true;if(PV){scene.remove(PV);PV=null}if(PED)scene.remove(PED);mode='menu';reset();showMenu()}
 const MODEBTNS='<button class="big alt" data-act="start" data-m="easy">Aasaan<small>6 gaadiyaan</small></button><button class="big" data-act="start" data-m="hard">Mushkil<small>10 gaadiyaan</small></button><button class="big hot" data-act="start" data-m="toofan">Toofani<small>15 gaadiyaan</small></button>';
-function menuHTML(){return `<h2>Turbo Toofan Warzone</h2><p>Map chuno, mode chuno aur jung shuru karo. Jo gaadi aakhir tak bachegi, wahi jeetegi.</p><div class="maps">${MAPS.map((m,i)=>`<button class="mapc${i===MI?' on':''}" data-act="map" data-i="${i}" style="--a:${m.sky[0]};--b:${m.sky[1]};--c:${m.g.base}"><b>${m.n}</b><small>${m.d}</small></button>`).join('')}</div><div class="modes">${MODEBTNS}</div><div class="modes"><button class="big alt" data-act="garage">Garage: car sajao</button></div><small>PC: W A S D chalao, Click / Space dabaye rakho = goli (15 ke baad 3s reload, R = reload), Right-click / F = missile, Shift = nitro, V = camera. Mobile: left joystick, Fire, Missile, Nitro.</small>`}
+function menuHTML(){return `<h2>Turbo Toofan Warzone</h2><p>Map chuno, mode chuno aur jung shuru karo. Jo gaadi aakhir tak bachegi, wahi jeetegi.</p><div class="maps">${MAPS.map((m,i)=>`<button class="mapc${i===MI?' on':''}" data-act="map" data-i="${i}" style="--a:${m.sky[0]};--b:${m.sky[1]};--c:${m.g.base}"><b>${m.n}</b><small>${m.d}</small></button>`).join('')}</div><div class="modes">${MODEBTNS}</div><div class="modes"><button class="big alt" data-act="garage">Garage: car sajao</button><button class="big alt" data-act="ctl">Controls</button></div><small>PC: W A S D chalao, Click / Space dabaye rakho = goli (15 ke baad 3s reload, R = reload), Right-click / F = missile, Shift = nitro, V = camera. Mobile: left joystick, Fire, Missile, Nitro.</small>`}
 function showMenu(){ov.innerHTML=menuHTML();ov.hidden=false;ov.classList.add('menu')}
-ov.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const t=a.dataset.act;
+ov.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const t=a.dataset.act;if(ctlAct(t,a))return;
   if(t==='start')start(a.dataset.m);else if(t==='menu'||t==='quit'){mode='menu';box.classList.remove('play');exitFull();reset();showMenu()}
   else if(t==='o-cam'){toggleCam();show(pauseHTML())}else if(t==='o-gfx'){toggleGfx();show(pauseHTML())}else if(t==='o-snd'){toggleSnd();show(pauseHTML())}
   else if(t==='map'){buildMap(+a.dataset.i);reset();showMenu();const b=ov.querySelector('.mapc.on');if(b)b.focus({preventScroll:true})}
@@ -827,39 +850,130 @@ pb.addEventListener('click',()=>pause(mode==='play'));
 function toggleSnd(){muted=!muted;if(MG)MG.gain.setTargetAtTime(muted?0:.9,AC.currentTime,.05);mb.textContent='Sound: '+(muted?'Off':'On')}
 mb.addEventListener('click',toggleSnd);
 $('pz').addEventListener('click',()=>pause(true));
-function pauseHTML(){const port=touchUI&&innerHeight>innerWidth;return `<h2>Ruka Hua</h2><p>${port?'Phone ko <b>landscape</b> (aadha ghuma ke) pakdo, phir Continue dabao.':'Saans lo, phir toofan machao.'}</p><button class="big" data-act="resume">Continue</button><div class="popts"><button data-act="o-cam">Camera: ${camMode==='fp'?'1st person':'3rd person'}</button><button data-act="o-gfx">Graphics: ${GQN[GQ]}</button><button data-act="o-snd">Sound: ${muted?'Off':'On'}</button></div><button class="big alt" data-act="quit">Match chhodo, Menu</button>`}
+function pauseHTML(){const port=touchUI&&innerHeight>innerWidth;return `<h2>Ruka Hua</h2><p>${port?'Phone ko <b>landscape</b> (aadha ghuma ke) pakdo, phir Continue dabao.':'Saans lo, phir toofan machao.'}</p><button class="big" data-act="resume">Continue</button><div class="popts"><button data-act="o-cam">Camera: ${camMode==='fp'?'1st person':'3rd person'}</button><button data-act="o-gfx">Graphics: ${GQN[GQ]}</button><button data-act="o-snd">Sound: ${muted?'Off':'On'}</button><button data-act="ctl">Controls</button></div><button class="big alt" data-act="quit">Match chhodo, Menu</button>`}
 const gb=$('gfx'),GQN=['Low','High','Ultra'];function applyGfx(){HQ=GQ>0;sun.castShadow=HQ;setPR();fit();skyMat.uniforms.lin.value=usePost()?1:0;scene.environment=GQ===2&&envOK?cubeRT.texture:null;fill.intensity=GQ===2?.3:.15;gb.textContent='Gfx: '+GQN[GQ]}
 function toggleGfx(){GQ=(GQ+1)%(LOWDEV?2:3);try{localStorage.setItem('ttGfx',['lo','hi','ul'][GQ])}catch(e){}applyGfx()}gb.addEventListener('click',toggleGfx);applyGfx();
-const GKEYS=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'];
-addEventListener('keydown',e=>{
-  if(mode==='play'&&GKEYS.includes(e.code))e.preventDefault();
-  if((e.code==='KeyP'||e.code==='Escape')&&(mode==='play'||mode==='pause')){pause(mode==='play');return}
-  if(mode==='play'&&!e.repeat&&(e.code==='KeyV'||e.code==='KeyC'))toggleCam();
-  if(mode==='play'&&S.P.alive&&!e.repeat){if(e.code==='Space')shoot(S.P,false);if(e.code==='KeyR'&&S.P.ammo<15&&S.P.rl<=0){S.P.rl=3;clickSnd(900)}if(e.code==='KeyF'||e.code==='KeyQ'||e.code==='KeyE')shoot(S.P,true)}
-  keys[e.code]=true});
-addEventListener('keyup',e=>{keys[e.code]=false});
-addEventListener('blur',()=>{keys={};nitroHold=false;mDown=fHold=false});
-addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button===0)mDown=false});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
-const ray=new T.Raycaster(),gnd=new T.Plane(new T.Vector3(0,1,0),0),ndc=new T.Vector2(),hitP=new T.Vector3();
-function aimAt(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,cam);if(ray.ray.intersectPlane(gnd,hitP)){mx=hitP.x;mz=hitP.z;mouseAim=true}}
-const jy=$('joy'),kn=$('knob');
-cv.addEventListener('pointermove',e=>{if(mode!=='play')return;if(e.pointerType==='mouse')aimAt(e);else if(joy&&e.pointerId===joy.id){const dx=e.clientX-joy.x0,dy=e.clientY-joy.y0,l=Math.hypot(dx,dy),k=Math.min(1,l/55);joy.x=l?dx/l*k:0;joy.y=l?dy/l*k:0;joy.m=k;kn.style.transform=`translate(${joy.x*34}px,${joy.y*34}px)`}});
-cv.addEventListener('pointerdown',e=>{if(mode!=='play'||!S.P.alive)return;
-  if(e.pointerType==='mouse'){aimAt(e);if(e.button===0){mDown=true;shoot(S.P,false)}else if(e.button===2)shoot(S.P,true);return}
-  if(!touchUI){touchUI=true;box.classList.add('touch')}mouseAim=false;
-  const r=box.getBoundingClientRect();if(e.clientX<r.left+r.width*.55&&!joy){joy={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:0,y:0,m:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}jy.style.left=(e.clientX-r.left)+'px';jy.style.top=(e.clientY-r.top)+'px';jy.style.display='block';kn.style.transform=''}});
-for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{if(joy&&e.pointerId===joy.id){joy=null;jy.style.display='none'}});
-cv.addEventListener('contextmenu',e=>e.preventDefault());
-if(matchMedia('(hover:none)').matches){touchUI=true;box.classList.add('touch')}
-const hold=(el,on,off)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();on();try{el.setPointerCapture(e.pointerId)}catch(_){}});if(off)for(const ev of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,off);el.addEventListener('contextmenu',e=>e.preventDefault())};
+// ---------- controls: keyboard, mouse, touch, gamepad ----------
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ACTS=[['gas','Gas (aage)'],['brake','Brake / reverse'],['left','Left mudo'],['right','Right mudo'],['fire','Fire (dabaye rakho)'],['missile','Missile'],['nitro','Nitro'],['reload','Reload'],['cam','Camera'],['pause','Pause']];
+const PADN=['A','B','X','Y','LB','RB','LT','RT','Back','Start','L-stick','R-stick','D-up','D-down','D-left','D-right','Home'];
+const DEF_LAY={joy:{fire:[88,74],mis:[75,85],nitro:[75,61],camb:[95,30],stl:[8,78],str:[21,78],gas:[91,78],brk:[80,88]},pedal:{stl:[8,76],str:[21,76],gas:[91,78],brk:[80,89],fire:[90,47],mis:[78,57],nitro:[67,70],camb:[95,26]}};
+const DEF_CTL={kb:{gas:['KeyW','ArrowUp'],brake:['KeyS','ArrowDown'],left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],fire:['Space',''],missile:['KeyF','KeyQ'],nitro:['ShiftLeft','ShiftRight'],reload:['KeyR',''],cam:['KeyV','KeyC'],pause:['KeyP','']},
+  pad:{gas:7,brake:6,fire:5,missile:4,nitro:0,reload:2,cam:3,pause:9},vib:true,scheme:'joy',auto:false,size:1,op:.9,lay:{joy:{},pedal:{}}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let CTL=clone(DEF_CTL);
+try{const sv=JSON.parse(localStorage.getItem('ttControls')||'null');if(sv&&typeof sv==='object'){
+  if(sv.kb)for(const[a]of ACTS)if(Array.isArray(sv.kb[a]))CTL.kb[a]=[0,1].map(i=>typeof sv.kb[a][i]==='string'&&/^[A-Za-z0-9]{0,24}$/.test(sv.kb[a][i])?sv.kb[a][i]:CTL.kb[a][i]);
+  if(sv.pad)for(const a in CTL.pad)if(Number.isInteger(sv.pad[a])&&sv.pad[a]>=0&&sv.pad[a]<17)CTL.pad[a]=sv.pad[a];
+  if(typeof sv.vib==='boolean')CTL.vib=sv.vib;if(typeof sv.auto==='boolean')CTL.auto=sv.auto;if(sv.scheme==='joy'||sv.scheme==='pedal')CTL.scheme=sv.scheme;
+  if(typeof sv.size==='number')CTL.size=cl(sv.size,.7,1.4);if(typeof sv.op==='number')CTL.op=cl(sv.op,.3,1);
+  if(sv.lay)for(const sc of['joy','pedal'])if(sv.lay[sc])for(const id in DEF_LAY[sc]){const p=sv.lay[sc][id];if(Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))CTL.lay[sc][id]=[cl(p[0],3,97),cl(p[1],3,97)]}}}catch(e){}
+function saveCtl(){try{localStorage.setItem('ttControls',JSON.stringify(CTL))}catch(e){}}
+const kbOn=a=>CTL.kb[a].some(c=>c&&keys[c]);
+const actOf=code=>{for(const[a]of ACTS)if(CTL.kb[a].includes(code))return a;return null};
+let PAD=null,padPrev=[],capPad=null,capKey=null,navT=0,navDir=0,ctlOpen=false,ctlTab='kb',ctlFrom='menu',tGas=false,tBrk=false,tL=false,tR=false;
+const padv=a=>{const b=PAD&&PAD.buttons[CTL.pad[a]];return b?Math.max(b.value||0,b.pressed?1:0):0};
+const padBtn=i=>{const b=PAD&&PAD.buttons[i];return!!b&&(b.pressed||b.value>.5)};
+function rumble(ms,s,w){if(!CTL.vib)return;try{if(PAD&&PAD.vibrationActuator)PAD.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:s,weakMagnitude:w}).catch(()=>{})}catch(e){}
+  if(touchUI&&!PAD&&s>.3&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
+function doReload(){const P=S.P;if(P.ammo<15&&P.rl<=0){P.rl=3;clickSnd(900)}}
+function autoAim(P){for(const o of S.cars){if(o===P||!o.alive)continue;const d=Math.hypot(o.x-P.x,o.z-P.z);if(d>46)continue;const an=Math.atan2(-(o.x-P.x),-(o.z-P.z));if(Math.abs(wrap(an-P.h))<Math.atan(1.7/d))return true}return false}
+function keyName(c){if(!c)return'—';const m={ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',ShiftLeft:'L-Shift',ShiftRight:'R-Shift',ControlLeft:'L-Ctrl',ControlRight:'R-Ctrl',AltLeft:'L-Alt',AltRight:'R-Alt',Space:'Space',Enter:'Enter',Tab:'Tab',Backspace:'Backspace'};return m[c]||c.replace(/^Key/,'').replace(/^Digit/,'').replace(/^Numpad/,'Num ')}
+function setKey(a,s,code){for(const[x]of ACTS)for(const i of[0,1])if(CTL.kb[x][i]===code)CTL.kb[x][i]='';CTL.kb[a][s]=code;saveCtl()}
+function setPad(a,i){for(const x in CTL.pad)if(x!==a&&CTL.pad[x]===i)CTL.pad[x]=CTL.pad[a];CTL.pad[a]=i;saveCtl()}
+function ctlHTML(){const tabs=[['kb','Keyboard'],['pad','Controller'],['touch','Touch / Mobile']].map(([k,t])=>`<button class="${ctlTab===k?'on':''}" data-act="ctab" data-t="${k}">${t}</button>`).join('');let body='';
+  if(ctlTab==='kb')body=`<table class="ctl"><tbody>${ACTS.map(([a,l])=>`<tr><td>${l}</td>${[0,1].map(s=>{const c=capKey&&capKey[0]===a&&capKey[1]===s;return`<td><button class="kslot${c?' cap':''}" data-act="kset" data-a="${a}" data-s="${s}">${c?'Key dabao…':esc(keyName(CTL.kb[a][s]))}</button></td>`}).join('')}</tr>`).join('')}</tbody></table><p class="cnote">Kisi box par click karo, phir nayi key dabao (Esc = cancel). Mouse: left-click = fire, right-click = missile. Esc hamesha pause karta hai.</p>`;
+  else if(ctlTab==='pad')body=`<p class="cnote">${PAD?'Controller juda hai: '+esc(PAD.id.slice(0,60)):'Controller (Xbox / PlayStation / koi bhi) USB ya Bluetooth se jodo aur koi button dabao.'}</p><table class="ctl"><tbody><tr><td>Steering</td><td>Left stick / D-pad</td></tr>${ACTS.filter(([a])=>a!=='left'&&a!=='right').map(([a,l])=>`<tr><td>${l}</td><td><button class="kslot${capPad===a?' cap':''}" data-act="pset" data-a="${a}">${capPad===a?'Button dabao…':(PADN[CTL.pad[a]]||'B'+CTL.pad[a])}</button></td></tr>`).join('')}</tbody></table><div class="popts"><button data-act="vib">Vibration: ${CTL.vib?'On':'Off'}</button></div><p class="cnote">RT/LT dheere dabane par gaadi dheere chalti hai. Menu mein D-pad ya stick se chuno, A = select, B = wapas, Start = pause.</p>`;
+  else body=`<div class="popts"><button data-act="scheme" data-v="joy" class="${CTL.scheme==='joy'?'on':''}">Joystick</button><button data-act="scheme" data-v="pedal" class="${CTL.scheme==='pedal'?'on':''}">Steering + Gas/Brake</button></div><p class="cnote">${CTL.scheme==='joy'?'Screen ke left hisse par ungli rakh ke ghumao, gaadi us disha mein mud kar chalegi.':'◀ ▶ buttons se mudo, Gas aur Brake alag buttons hain, jaise asli gaadi.'}</p>
+    <label class="rng">Buttons ka size <input type="range" min="0.7" max="1.4" step="0.05" value="${CTL.size}" data-r="size"></label><label class="rng">Buttons kitne dikhein <input type="range" min="0.3" max="1" step="0.05" value="${CTL.op}" data-r="op"></label>
+    <div class="popts"><button data-act="auto">Auto-fire: ${CTL.auto?'On':'Off'}</button><button data-act="vib">Vibration: ${CTL.vib?'On':'Off'}</button><button data-act="layout">Buttons ki jagah badlo</button></div><p class="cnote">Auto-fire On ho to dushman seedha saamne aate hi goli apne aap chalegi.</p>`;
+  return `<h2>Controls</h2><div class="ctabs">${tabs}</div>${body}<div class="modes"><button class="big alt" data-act="cdef">Default</button><button class="big" data-act="cback">Wapas</button></div>`}
+function sig(el){const d=el&&el.dataset;return d?[d.act,d.a,d.s,d.t,d.v,d.r].join('|'):null}
+function renderCtl(){if(!ctlOpen)return;const k=sig(document.activeElement);ov.classList.remove('menu');ov.innerHTML=ctlHTML();ov.hidden=false;const el=k&&[...ov.querySelectorAll('button,input')].find(x=>sig(x)===k);(el||ov.querySelector('button')).focus({preventScroll:true})}
+function openCtl(from){ctlFrom=from;ctlOpen=true;ctlTab=PAD?'pad':touchUI?'touch':'kb';capKey=capPad=null;ov.innerHTML='';renderCtl()}
+function closeCtl(){ctlOpen=false;capKey=capPad=null;if(ctlFrom==='pause')show(pauseHTML());else showMenu()}
+function ctlAct(t,a){if(!ctlOpen&&t!=='ctl')return false;
+  if(t==='ctl')openCtl(mode==='pause'?'pause':'menu');
+  else if(t==='ctab'){ctlTab=a.dataset.t;capKey=capPad=null;renderCtl()}
+  else if(t==='kset'){capKey=[a.dataset.a,+a.dataset.s];renderCtl()}
+  else if(t==='pset'){capPad=a.dataset.a;renderCtl()}
+  else if(t==='vib'){CTL.vib=!CTL.vib;saveCtl();renderCtl();rumble(150,.6,.6)}
+  else if(t==='auto'){CTL.auto=!CTL.auto;saveCtl();renderCtl()}
+  else if(t==='scheme'){CTL.scheme=a.dataset.v;saveCtl();applyCtl();renderCtl()}
+  else if(t==='layout')openLayout();
+  else if(t==='cdef'){const keep=ctlTab;if(keep==='kb')CTL.kb=clone(DEF_CTL.kb);else if(keep==='pad'){CTL.pad=clone(DEF_CTL.pad);CTL.vib=true}else{CTL.scheme='joy';CTL.auto=false;CTL.size=1;CTL.op=.9;CTL.lay=clone(DEF_CTL.lay);CTL.vib=true}saveCtl();applyCtl();renderCtl()}
+  else if(t==='cback')closeCtl();
+  else return false;return true}
+ov.addEventListener('input',e=>{const r=e.target.dataset&&e.target.dataset.r;if(!r)return;CTL[r]=cl(+e.target.value,.3,1.4);saveCtl();applyCtl()});
+// touch buttons
+const tcEl=$('tc'),TB=['stl','str','gas','brk','fire','mis','nitro','camb'],PEDAL=['stl','str','gas','brk'];
+const posOf=id=>CTL.lay[CTL.scheme][id]||DEF_LAY[CTL.scheme][id];
+function applyCtl(){for(const id of TB){const b=$(id),p=posOf(id);b.style.left=p[0]+'%';b.style.top=p[1]+'%';b.hidden=CTL.scheme!=='pedal'&&PEDAL.includes(id)}box.style.setProperty('--ts',CTL.size);box.style.setProperty('--to',CTL.op);box.classList.toggle('sj',CTL.scheme==='joy')}
+applyCtl();
+let drag=null;
+function openLayout(){ov.hidden=true;if(mode!=='pause')enterFull();box.classList.add('edit');$('lyt').hidden=false;applyCtl()}
+function closeLayout(){box.classList.remove('edit');$('lyt').hidden=true;if(mode!=='pause')exitFull();saveCtl();renderCtl()}
+$('lytDone').addEventListener('click',closeLayout);$('lytReset').addEventListener('click',()=>{CTL.lay[CTL.scheme]={};applyCtl();saveCtl()});
+tcEl.addEventListener('pointerdown',e=>{if(!box.classList.contains('edit'))return;const b=e.target.closest('.rb');if(!b)return;e.preventDefault();drag={id:b.id,pid:e.pointerId};try{b.setPointerCapture(e.pointerId)}catch(_){}});
+tcEl.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;const r=box.getBoundingClientRect();CTL.lay[CTL.scheme][drag.id]=[cl((e.clientX-r.left)/r.width*100,4,96),cl((e.clientY-r.top)/r.height*100,6,96)];applyCtl()});
+for(const ev of['pointerup','pointercancel'])tcEl.addEventListener(ev,()=>{drag=null});
+const hold=(el,on,off)=>{el.addEventListener('pointerdown',e=>{if(box.classList.contains('edit'))return;e.preventDefault();e.stopPropagation();el.classList.add('on');on();try{el.setPointerCapture(e.pointerId)}catch(_){}});
+  for(const ev of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>{el.classList.remove('on');if(off)off()});el.addEventListener('contextmenu',e=>e.preventDefault())};
 hold($('fire'),()=>{fHold=true;if(mode==='play'&&S.P.alive)shoot(S.P,false)},()=>{fHold=false});
 hold($('mis'),()=>{if(mode==='play'&&S.P.alive)shoot(S.P,true)});
 hold($('nitro'),()=>{nitroHold=true},()=>{nitroHold=false});
 hold($('camb'),()=>{if(mode==='play')toggleCam()});
+hold($('gas'),()=>{tGas=true},()=>{tGas=false});hold($('brk'),()=>{tBrk=true},()=>{tBrk=false});
+hold($('stl'),()=>{tL=true},()=>{tL=false});hold($('str'),()=>{tR=true},()=>{tR=false});
 $('camt').addEventListener('click',()=>toggleCam());
+// keyboard
+const GKEYS=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'];
+addEventListener('keydown',e=>{
+  if(capKey){e.preventDefault();if(e.code!=='Escape')setKey(capKey[0],capKey[1],e.code);capKey=null;renderCtl();return}
+  const a=actOf(e.code);
+  if(mode==='play'&&(a||GKEYS.includes(e.code)))e.preventDefault();
+  if((a==='pause'||e.code==='Escape')&&(mode==='play'||mode==='pause')&&!ctlOpen){pause(mode==='play');return}
+  if(mode==='play'&&!e.repeat){if(a==='cam')toggleCam();if(S.P.alive){if(a==='fire')shoot(S.P,false);if(a==='reload')doReload();if(a==='missile')shoot(S.P,true)}}
+  keys[e.code]=true});
+addEventListener('keyup',e=>{keys[e.code]=false});
+addEventListener('blur',()=>{keys={};nitroHold=false;mDown=fHold=false;tGas=tBrk=tL=tR=false});
+addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button===0)mDown=false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+// gamepad
+function navList(){const c=mode==='garage'?gar:ov;if(c.hidden)return[];return[...c.querySelectorAll('button,input[type=range]')].filter(el=>el.offsetParent!==null&&!el.disabled)}
+function padNav(p,edge,dt){const ax=p.axes[0]||0,ay=p.axes[1]||0;let dir=0;
+  if(padBtn(12)||ay<-.55)dir=-1;else if(padBtn(13)||ay>.55)dir=1;else if(padBtn(14)||ax<-.55)dir=-2;else if(padBtn(15)||ax>.55)dir=2;
+  navT-=dt;if(dir&&(dir!==navDir||navT<=0)){navT=dir!==navDir?.38:.16;const L=navList(),ae=document.activeElement;
+    if(ae&&ae.type==='range'&&Math.abs(dir)===2){ae.value=+ae.value+(dir>0?1:-1)*+ae.step;ae.dispatchEvent(new Event('input',{bubbles:true}))}
+    else if(L.length){let i=L.indexOf(ae);i=i<0?0:(i+(dir>0?1:-1)+L.length)%L.length;L[i].focus({preventScroll:true});L[i].scrollIntoView({block:'nearest'})}}
+  navDir=dir;
+  if(edge(0)){const ae=document.activeElement,L=navList();if(ae&&L.includes(ae))ae.click();else if(L[0])L[0].focus()}
+  if(edge(1)){if(ctlOpen)closeCtl();else if(mode==='pause')pause(false);else if(mode==='garage')closeGarage()}
+  if(edge(9)){if(mode==='pause'&&!ctlOpen)pause(false);else if((mode==='menu'||mode==='over')&&!ctlOpen)start(MK)}}
+function padTick(dt){let p=null;try{const ps=navigator.getGamepads?navigator.getGamepads():[];for(const q of ps)if(q&&q.connected){p=q;break}}catch(e){}
+  if(p&&!PAD){if(mode==='play')msg('CONTROLLER JUDA!',1200);if(ctlOpen)setTimeout(renderCtl,0)}else if(!p&&PAD&&ctlOpen)setTimeout(renderCtl,0);
+  PAD=p;if(!p){padPrev=[];return}
+  const pr=i=>{const b=p.buttons[i];return!!b&&(b.pressed||b.value>.5)},edge=i=>pr(i)&&!padPrev[i];
+  for(let i=0;i<p.buttons.length;i++)if(edge(i)){document.body.classList.add('pad');break}
+  if(capPad){for(let i=0;i<p.buttons.length;i++)if(edge(i)){setPad(capPad,i);capPad=null;renderCtl();break}}
+  else if(mode==='play'){const P=S.P;if(edge(CTL.pad.pause))pause(true);else{if(edge(CTL.pad.cam))toggleCam();if(P.alive){if(edge(CTL.pad.missile))shoot(P,true);if(edge(CTL.pad.reload))doReload();if(edge(CTL.pad.fire))shoot(P,false)}}}
+  else padNav(p,edge,dt);
+  for(let i=0;i<p.buttons.length;i++)padPrev[i]=pr(i)}
+addEventListener('mousemove',()=>document.body.classList.remove('pad'));
+const ray=new T.Raycaster(),gnd=new T.Plane(new T.Vector3(0,1,0),0),ndc=new T.Vector2(),hitP=new T.Vector3();
+function aimAt(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,cam);if(ray.ray.intersectPlane(gnd,hitP)){mx=hitP.x;mz=hitP.z;mouseAim=true}}
+const jy=$('joy'),kn=$('knob');
+cv.addEventListener('pointermove',e=>{if(mode!=='play')return;if(e.pointerType==='mouse')aimAt(e);else if(joy&&e.pointerId===joy.id){const dx=e.clientX-joy.x0,dy=e.clientY-joy.y0,l=Math.hypot(dx,dy),k=Math.min(1,Math.max(0,l-6)/52);joy.x=l?dx/l*k:0;joy.y=l?dy/l*k:0;joy.m=k;kn.style.transform=`translate(${joy.x*34}px,${joy.y*34}px)`}});
+cv.addEventListener('pointerdown',e=>{if(mode!=='play'||!S.P.alive)return;
+  if(e.pointerType==='mouse'){aimAt(e);if(e.button===0){mDown=true;shoot(S.P,false)}else if(e.button===2)shoot(S.P,true);return}
+  if(!touchUI){touchUI=true;box.classList.add('touch')}mouseAim=false;
+  const r=box.getBoundingClientRect();if(CTL.scheme==='joy'&&e.clientX<r.left+r.width*.5&&!joy){joy={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:0,y:0,m:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}jy.style.left=(e.clientX-r.left)+'px';jy.style.top=(e.clientY-r.top)+'px';jy.style.display='block';kn.style.transform=''}});
+for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{if(joy&&e.pointerId===joy.id){joy=null;jy.style.display='none'}});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+if(matchMedia('(hover:none)').matches){touchUI=true;box.classList.add('touch')}
+
 buildMap(MI);reset();showMenu();camLabel();
-function loop(ts){const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;padTick(dt);
   if(mode==='play'&&touchUI&&innerHeight>innerWidth*1.05)pause(true);
   if(mode==='play')update(dt);else if(mode==='menu'){S.cy+=dt*.15;S.P.h=S.cy}
   if(mode!=='pause'){fxTick(dt);fxpTick(dt);skidTick(dt);casTick(dt);if(sqT>0)sqT-=dt}
