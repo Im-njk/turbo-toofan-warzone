@@ -34,11 +34,12 @@ jobs:
       - name: Bundle the game into the app (works offline)
         run: |
           set -e
-          npm pack three@0.128.0 --silent
+          npm pack three@0.128.0 peerjs@1.5.4 --silent
           mkdir -p /tmp/three && tar -xzf three-0.128.0.tgz -C /tmp/three
           W=android/app/src/main/assets/www
           mkdir -p "$W/lib/examples"
           cp /tmp/three/package/build/three.min.js "$W/lib/"
+          mkdir -p /tmp/peerjs && tar -xzf peerjs-1.5.4.tgz -C /tmp/peerjs && cp /tmp/peerjs/package/dist/peerjs.min.js "$W/lib/"
           for f in shaders/CopyShader.js shaders/LuminosityHighPassShader.js shaders/FXAAShader.js shaders/GammaCorrectionShader.js \
                    postprocessing/EffectComposer.js postprocessing/RenderPass.js postprocessing/ShaderPass.js postprocessing/UnrealBloomPass.js \
                    geometries/RoundedBoxGeometry.js; do
@@ -47,6 +48,7 @@ jobs:
           done
           sed -e 's#https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js#lib/three.min.js#' \
               -e 's#https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/#lib/examples/#g' \
+              -e 's#https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js#lib/peerjs.min.js#' \
               index.html > "$W/index.html"
           grep -c 'src="lib/' "$W/index.html"
 
