@@ -127,7 +127,7 @@ body.pad .ov button:focus,body.pad .garage button:focus,body.pad .ov input:focus
 .pz{position:absolute;right:12px;top:10px;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.16),rgba(15,17,22,.42));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#fff;pointer-events:auto;display:grid;place-items:center}.pz svg{width:48%;fill:currentColor}
 .game.full{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none;z-index:50}
 .game:fullscreen{height:100%;border-radius:0}
-body.full{overflow:hidden}body.full .top,body.full .help{visibility:hidden}
+body.full{overflow:hidden}.top[hidden]{display:none}
 .popts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .popts button{min-height:46px;padding:0 16px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff3dc}
 #pause{display:none}
@@ -164,7 +164,7 @@ body.full{overflow:hidden}body.full .top,body.full .help{visibility:hidden}
 .stats{display:grid;grid-template-columns:auto auto;gap:2px 22px;font-size:18px}
 .stats b{text-align:right;font-variant-numeric:tabular-nums}
 </style>
-<header class="top">
+<header class="top" hidden>
   <h1>Turbo Toofan Warzone</h1>
   <span class="bst">Jeet (<span id="bm">Mushkil</span>)<b id="best">0</b></span>
   <button id="camt">Cam: 3rd</button><button id="gfx">Gfx: High</button><button id="pause">Pause</button><button id="mute">Sound: On</button>
@@ -196,46 +196,6 @@ body.full{overflow:hidden}body.full .top,body.full .help{visibility:hidden}
     </div>
   </div>
 </div>
-<style>
-.help{max-width:1240px;margin:0 auto;padding:26px max(4vw,12px) 36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 48px}
-.help h2{font:800 20px Rubik,sans-serif;margin:0 0 8px}
-.help ul{margin:0;padding-left:20px}.help li{margin:4px 0}
-kbd{font:600 13px Rubik,sans-serif;background:var(--panel);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 6px}
-.pk{list-style:none;padding:0!important;display:grid;gap:8px}
-.pk li{display:flex;gap:12px;align-items:center}
-.dot{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
-</style>
-<section class="help">
-  <div>
-    <h2>Kaise khelein</h2>
-    <ul>
-      <li><kbd>W</kbd> <kbd>S</kbd> aage-peeche, <kbd>A</kbd> <kbd>D</kbd> mudo (arrow keys bhi chalengi)</li>
-      <li>Gun car ke saath fixed hai aur sirf seedha aage maarti hai. Nishana lagane ke liye gaadi ko dushman ki taraf mod do. Peela gola dikhata hai ki goli kahan jaayegi</li>
-      <li><kbd>Space</kbd> ya mouse click dabaye rakho to lagaataar goli chalegi. 15 goliyon ke baad 3 second reload hota hai; <kbd>R</kbd> se pehle bhi reload kar sakte ho. Mobile par Fire button dabaye rakho</li>
-      <li><kbd>F</kbd> ya right-click se missile: aage chhootti hai aur saamne wale target ki taraf thoda mudti hai, bada dhamaka</li>
-      <li><kbd>V</kbd> (ya <kbd>C</kbd>) se camera badlo: <b>first person</b> (gaadi ki chhat se, beech mein nishana) ya third person. Mobile par Cam button; upar wala Camera button bhi kaam karta hai</li>
-      <li><kbd>Shift</kbd> nitro: tez bhaago, ya tez takkar maaro (takkar dono ko lagti hai)</li>
-      <li>Game shuru hote hi poori screen par chalta hai. Mobile ko <b>landscape</b> (aadha ghuma ke) pakdo. Camera, Graphics aur Sound ke options game ke andar <b>II</b> (pause) button mein hain</li>
-      <li>Mobile par do tarah ke controls: <b>Joystick</b> (left side ungli ghumao) ya <b>Steering + Gas/Brake</b> buttons. Fire button dabaye rakho; chaaho to Auto-fire chalu karo</li>
-      <li><b>Controls</b> menu (main menu ya pause mein) se keyboard ki keys badlo, controller ke buttons badlo, aur mobile buttons ka size, dikhawat aur jagah (drag karke) badlo</li>
-      <li><b>Controller</b> (Xbox/PlayStation) bhi chalta hai: RT gas, LT brake, left stick steering, RB fire, LB missile, A nitro, X reload, Y camera, Start pause. Vibration bhi milta hai</li>
-      <li>Menu mein 10 alag maps hain: Registan, Barfistan, Hara Jungle, Jwalamukhi, Raat ka Shehar, Samundar Kinara, Mangal Grah, Prachin Khandhar, Kabadkhana aur Zehreela Daldal</li>
-      <li><b>Garage</b> mein apni gaadi ka body style, rang, stripes, spoiler, rims, spikes, roof light aur neon badlo</li>
-      <li>Gulaabi deewar zone hai. Bahar rahoge to HP katega. Zone har kuch second mein chhota hota hai</li>
-      <li>Laal barrel pe goli maaro, paas wali gaadiyan bhi phat jaayengi. Chattanein goliyan rok leti hain</li>
-    </ul>
-  </div>
-  <div>
-    <h2>Pickups</h2>
-    <ul class="pk">
-      <li><span class="dot" style="background:#2fa84f"></span>Hara plus: Repair, +40 HP</li>
-      <li><span class="dot" style="background:#18b5b5"></span>Firozi gola: Shield, 6 second</li>
-      <li><span class="dot" style="background:#e0342a"></span>Laal rocket: +2 missiles</li>
-      <li><span class="dot" style="background:#1d8fe0"></span>Neela heera: Nitro full</li>
-    </ul>
-    <p>Gaadi phatne par uska pickup wahin gir jaata hai. AI gaadiyan bhi pickups uthati hain aur aapas mein ladti hain, mauka dekh ke ghuso!</p>
-  </div>
-</section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -645,7 +605,7 @@ const PHASES=[{w:20,to:88,d:18,dps:3},{w:18,to:58,d:16,dps:5},{w:15,to:32,d:14,d
 let camMode='tp';try{if(localStorage.getItem('ttCam')==='fp')camMode='fp'}catch(e){}
 function camLabel(){$('camt').textContent='Cam: '+(camMode==='fp'?'1st':'3rd')}
 function enterFull(){box.classList.add('full');document.body.classList.add('full');try{const r=box.requestFullscreen||box.webkitRequestFullscreen;if(r&&!document.fullscreenElement){const q=r.call(box);if(q&&q.then)q.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}}catch(e){}}
-function exitFull(){if(!touchUI){box.classList.remove('full');document.body.classList.remove('full')}try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+function exitFull(){try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
 function toggleCam(){camMode=camMode==='fp'?'tp':'fp';camLabel();try{localStorage.setItem('ttCam',camMode)}catch(e){}if(mode==='play')msg(camMode==='fp'?'FIRST PERSON':'THIRD PERSON',900)}
 let mode='menu',S=null,keys={},nitroHold=false,mDown=false,fHold=false,last=0,mouseAim=false,mx=0,mz=0,joy=null,touchUI=false;
 function clearAll(){if(!S)return;for(const p of S.pr)hissStop(p.hs);for(const c of S.cars){scene.remove(c.m);if(c.tag)c.tag.remove()}for(const a of[S.pr,S.pk,S.bar,S.wr])for(const o of a)scene.remove(o.m);hud.feed.innerHTML='';hud.ft.innerHTML=''}
@@ -1017,7 +977,7 @@ for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{if(joy&&
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 if(matchMedia('(hover:none)').matches){touchUI=true;box.classList.add('touch')}
 
-buildMap(MI);reset();if(touchUI){box.classList.add('full');document.body.classList.add('full')}showMenu();camLabel();
+buildMap(MI);reset();box.classList.add('full');document.body.classList.add('full');showMenu();camLabel();
 window.ttPause=()=>{if(mode==='play')pause(true)};
 window.ttBack=()=>{if(capKey||capPad){capKey=capPad=null;renderCtl();return 1}if(box.classList.contains('edit')){closeLayout();return 1}if(ctlOpen){closeCtl();return 1}if(mode==='play'){pause(true);return 1}if(mode==='pause'){pause(false);return 1}if(mode==='garage'){closeGarage();return 1}if(mode==='over'){mode='menu';box.classList.remove('play');exitFull();reset();showMenu();return 1}return 0};
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;padTick(dt);
