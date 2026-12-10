@@ -422,7 +422,7 @@ function car(o){const g=new T.Group(),style=STY[o.style]?o.style:'sports',pt=L(o
     rpart(1.65,.06,.48,.02,ac,[0,1.3,2.15],g);rpart(1.65,.05,.3,.02,pt,[0,1.44,2.05],g);for(const x of[-1,1])rpart(.05,.65,.7,.02,pt,[x*.83,1.2,2.1],g);part(GB,trim,[.08,.5,.1],[0,1.0,2.0],g);
     if(o.spoiler==='wing')rpart(1.2,.05,.25,.02,ac,[0,.75,2.25],g);
     part(GB,G('#ff2020',2.4),[.16,.12,.05],[0,.6,2.36],g);part(GCz,chrome,[.09,.09,.3],[0,.5,2.3],g);
-    if(o.stripes==='center')part(GB,ac,[.18,.02,2.2],[0,.735,.2],g),part(GB,ac,[.14,.02,1.5],[0,.475+.22+.01,-1.5],g),part(GB,ac,[.18,.02,1.6],[0,1.145,.85],g);
+    if(o.stripes==='center'){tilt(part(GB,ac,[.13,.025,1.82],[0,.588,-1.75],g),-.0892);for(const x of[-.065,.065])part(GB,ac,[.08,.02,1.3],[x,1.147,.9],g);rpart(.74,.02,.2,.01,ac,[0,.737,-.8],g)}
     if(o.stripes==='side')for(const x of[-1,1])part(GB,ac,[.02,.1,1.4],[x*.905,.45,.5],g);
     for(const x of[-1,1]){wheel(x*1.02,-1.5,.43,.4,true);wheel(x*1.05,1.48,.48,.58,false)}
     if(o.spikes)for(const x of[-1,1]){const k=part(GK,chrome,[.1,.5,.1],[x*1.12,.27,-2.85],g);k.rotation.x=-Math.PI/2}
