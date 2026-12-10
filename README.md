@@ -4,6 +4,8 @@ A 3D car-combat battle royale that runs entirely in the browser. Drive an armed 
 
 **Play:** https://im-njk.github.io/turbo-toofan-warzone/
 
+**Android APK:** https://github.com/Im-njk/turbo-toofan-warzone/releases/latest/download/TurboToofan.apk (open on your phone and allow installing apps from this source)
+
 ## Features
 
 - **Battle royale:** 6, 10 or 15 cars (Aasaan / Mushkil / Toofani), shrinking zone, kill feed, minimap, name tags
@@ -38,3 +40,7 @@ All keys and controller buttons can be changed in **Controls** (main menu or pau
 Single self-contained `index.html` using [three.js r128](https://threejs.org/) from a CDN. All models, textures and sounds are generated in code — no external assets. Progress (wins, car setup, map, camera, graphics level) is saved in `localStorage`.
 
 Run locally by opening `index.html` in a browser, or serve the folder with any static server.
+
+## Android app
+
+The `android/` folder is a small native Android app that shows the game in a fullscreen, landscape WebView with three.js bundled inside, so it plays offline. Every push to `main` that changes `index.html` or `android/` runs the **Build Android APK** workflow, which builds the APK on GitHub and attaches it to a new release. The APK is signed with a shared key kept in the repo so new versions install over old ones; a Play Store release would need its own private key.

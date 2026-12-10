@@ -1,0 +1,73 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - android/**
+      - .github/workflows/android.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Bundle the game into the app (works offline)
+        run: |
+          set -e
+          npm pack three@0.128.0 --silent
+          mkdir -p /tmp/three && tar -xzf three-0.128.0.tgz -C /tmp/three
+          W=android/app/src/main/assets/www
+          mkdir -p "$W/lib/examples"
+          cp /tmp/three/package/build/three.min.js "$W/lib/"
+          for f in shaders/CopyShader.js shaders/LuminosityHighPassShader.js shaders/FXAAShader.js shaders/GammaCorrectionShader.js \
+                   postprocessing/EffectComposer.js postprocessing/RenderPass.js postprocessing/ShaderPass.js postprocessing/UnrealBloomPass.js \
+                   geometries/RoundedBoxGeometry.js; do
+            mkdir -p "$W/lib/examples/$(dirname "$f")"
+            cp "/tmp/three/package/examples/js/$f" "$W/lib/examples/$f"
+          done
+          sed -e 's#https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js#lib/three.min.js#' \
+              -e 's#https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/#lib/examples/#g' \
+              index.html > "$W/index.html"
+          grep -c 'src="lib/' "$W/index.html"
+
+      - name: Build APK
+        run: gradle -p android assembleRelease --no-daemon --stacktrace
+
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk TurboToofan.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TurboToofan-apk
+          path: TurboToofan.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Turbo Toofan v1.0.${{ github.run_number }}
+          make_latest: true
+          files: TurboToofan.apk
+          body: |
+            Android APK of Turbo Toofan Warzone, built from commit ${{ github.sha }}.
+            Download TurboToofan.apk below, open it on your phone and allow "install unknown apps" if asked.
