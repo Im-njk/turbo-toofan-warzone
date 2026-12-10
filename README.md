@@ -11,7 +11,7 @@ A 3D car-combat battle royale that runs entirely in the browser. Drive an armed 
 - **Garage:** body style (Formula racer / Muscle car / Monster truck), body and accent colours, stripes, spoiler, rims, spikes, roof light, neon underglow
 - **Physics:** bicycle-model steering (a car at rest cannot turn; turning radius grows with speed), progressive steering, braking before reverse, tyre grip and drifting with skid marks, body roll and pitch, momentum-based collisions
 - **Weapons:** fixed forward twin guns (15-round magazine, 3 s reload), homing missiles, nitro ramming, explosive barrels
-- **Sound:** synthesised engine that revs with speed and nitro, tyre screech on braking and drifts, punchy gunshots, missile launch whoosh and in-flight rocket hiss, distance-based explosion booms, reload clicks
+- **Sound:** a different synthesised engine for each car (high-revving formula scream, burbling V8-style muscle car with exhaust pops, deep monster-truck rumble) that revs with speed and nitro, nearby enemy engines, tyre screech on braking and drifts, punchy gunshots, missile launch whoosh and in-flight rocket hiss, distance-based explosion booms, reload clicks
 - **Weapon effects:** glowing tracer rounds, star-shaped muzzle flashes, ejected brass shell casings, missiles with fins, exhaust flame and smoke trail
 - **Cameras:** third person and first person
 - **Graphics:** Low / High / Ultra (Ultra on desktop: bloom, colour grading, FXAA, reflections), real-time shadows, procedural textures
