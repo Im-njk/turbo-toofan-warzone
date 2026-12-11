@@ -62,3 +62,7 @@ Run locally by opening `index.html` in a browser, or serve the folder with any s
 ## Android app
 
 The `android/` folder is a small native Android app that shows the game in a fullscreen, landscape WebView with three.js bundled inside, so it plays offline. Every push to `main` that changes `index.html` or `android/` runs the **Build Android APK** workflow, which builds the APK on GitHub and attaches it to a new release. The APK is signed with a shared key kept in the repo so new versions install over old ones; a Play Store release would need its own private key.
+
+## Credits
+
+- Monster truck model: ["drunk Monster Truck"](https://sketchfab.com/3d-models/82b67c22d68343d399439342ab935e0a) by aleksandr.yatsenco, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: textures compressed and the body texture made greyscale for paint colours, animated antenna and propeller removed, wheels renamed.

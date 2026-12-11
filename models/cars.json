@@ -1,0 +1,10 @@
+{
+  "offroad": {
+    "url": "models/offroad.glb",
+    "rotY": 1.5708,
+    "paint": ["CarPaint"],
+    "wheel": "^Wheel_",
+    "clearcoat": 0.15,
+    "credit": "\"drunk Monster Truck\" by aleksandr.yatsenco (CC BY 4.0, Sketchfab), modified"
+  }
+}
