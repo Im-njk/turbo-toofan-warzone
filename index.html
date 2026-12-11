@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Turbo Toofan">
+<meta name="theme-color" content="#1a0b03">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Turbo Toofan Warzone</title>
 <meta name="claude:search" content="Turbo Toofan Warzone is an original 3D car combat battle royale game that runs in the browser with Three.js. The player drives an armed car across an open desert arena with rocks and explosive barrels, fires fixed forward guns with clicks or a fire button by steering the car toward enemies, launches homing missiles, and fights AI cars that also fight each other while a shrinking zone forces everyone together until the last car standing wins. Low-poly golden-afternoon desert look with a minimap, kill feed and name tags. Similar to vehicular combat games like Twisted Metal mixed with battle royale games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -126,6 +133,15 @@ body.pad .ov button:focus,body.pad .garage button:focus,body.pad .ov input:focus
 @media(max-width:700px){.garage{top:auto;height:56%;width:100%}}
 .pz{position:absolute;right:12px;top:10px;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.16),rgba(15,17,22,.42));color:#fff;pointer-events:auto;display:grid;place-items:center}.pz svg{width:48%;fill:currentColor}
 .game.full{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none;z-index:50}
+.full{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none}
+body.full{position:fixed;inset:0;overscroll-behavior:none}html:has(body.full){overscroll-behavior:none;background:#000}
+.full .hud,.full .tc,.full .ov{top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);left:env(safe-area-inset-left,0px)}
+.full .ov,.full .garage,.full .rtab{touch-action:pan-y;-webkit-overflow-scrolling:touch}.full .garage{top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px)}
+.iostip{display:flex;align-items:center;gap:8px;margin-top:10px;max-width:340px;background:rgba(18,7,2,.78);border:1px solid rgba(255,210,63,.6);border-radius:14px;padding:8px 8px 8px 12px;font:600 13px/1.35 Rubik,sans-serif;color:#fff3dc;text-align:left;pointer-events:auto}
+.iostip b{color:#ffd23f}.iostip svg{width:16px;height:16px;vertical-align:-3px;fill:none;stroke:#ffd23f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.iostip button{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;line-height:1}
+@media(max-height:520px){.iostip{margin-top:6px;padding:6px 6px 6px 10px;font-size:12px}}
+@media(max-height:420px){.lp-l:has(.iostip) .tagl{display:none}.iostip button{width:28px;height:28px}}
 .game:fullscreen{height:100%;border-radius:0}
 body.full{overflow:hidden}.top[hidden]{display:none}
 .popts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -900,9 +916,13 @@ function openGarage(){showcase(false);mode='garage';ov.hidden=true;gar.hidden=fa
   scene.add(PED);ret.visible=false;const f=gar.querySelector('button');if(f)f.focus({preventScroll:true})}
 function closeGarage(){saveCfg();gar.hidden=true;if(PV){scene.remove(PV);PV=null}if(PED)scene.remove(PED);mode='menu';reset();showMenu()}
 const MODEBTNS='<button class="big alt" data-act="start" data-m="easy">Aasaan<small>6 gaadiyaan</small></button><button class="big" data-act="start" data-m="hard">Mushkil<small>10 gaadiyaan</small></button><button class="big hot" data-act="start" data-m="toofan">Toofani<small>15 gaadiyaan</small></button>';
+const IOS_PHONE=/iPhone|iPod/.test(navigator.userAgent),STANDALONE=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
+let IN_FRAME=false;try{IN_FRAME=window.self!==window.top}catch(e){IN_FRAME=true}
+function iosTipHTML(){if(!IOS_PHONE||STANDALONE||IN_FRAME)return '';try{if(localStorage.getItem('ttIosTip')==='0')return ''}catch(e){}
+  return `<div class="iostip" role="note"><span>Poori screen: <b>Share</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M6 11H5v10h14V11h-1"/></svg> → <b>Add to Home Screen</b>, phir wahan se kholo</span><button data-act="iosx" aria-label="Tip band karo">×</button></div>`}
 function menuHTML(){const m=MAPS[MI],r=rec[MK]||{},MD=[['easy','Aasaan',6],['hard','Mushkil',10],['toofan','Toofani',15]];
   return `<div class="lp"><div class="lp-l"><div class="logo"><span class="l1">Turbo</span><span class="l2">Toofan</span><span class="l3">Warzone</span></div><p class="tagl">Registan se Mangal tak, gaadiyon ki jung. Aakhri bachi gaadi jeetegi.</p>
-    <div class="lstat"><span><b>${r.wins||0}</b>Jeet</span><span><b>${r.kills||0}</b>Best kills</span><span><b>${r.place&&r.place<99?'#'+r.place:'—'}</b>Best rank</span></div></div>
+    <div class="lstat"><span><b>${r.wins||0}</b>Jeet</span><span><b>${r.kills||0}</b>Best kills</span><span><b>${r.place&&r.place<99?'#'+r.place:'—'}</b>Best rank</span></div>${iosTipHTML()}</div>
   <div class="lp-r"><div class="lbl">Map</div><div class="mapsel"><button class="arw" data-act="mprev" aria-label="Pichhla map">‹</button><div class="mapcur" style="--a:${m.sky[0]};--b:${m.sky[1]};--c:${m.g.base}"><b>${m.n}</b><small>${m.d}</small><i>${MI+1}/${MAPS.length}</i></div><button class="arw" data-act="mnext" aria-label="Agla map">›</button></div>
     <div class="lbl">Mode</div><div class="seg">${MD.map(([k,n,c])=>`<button data-act="mode" data-m="${k}" class="${k===MK?'on':''}">${n}<small>${c} gaadiyaan</small></button>`).join('')}</div>
     <div class="prow"><button class="play" data-act="start" data-m="${MK}">Khelo<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button><button class="mpb" data-act="mp"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3"/><circle cx="17" cy="9" r="2.5"/><path d="M15.6 14.4c2.6-.3 4.8 1.3 5.4 4.6"/></svg>Multiplayer</button></div>
@@ -910,7 +930,7 @@ function menuHTML(){const m=MAPS[MI],r=rec[MK]||{},MD=[['easy','Aasaan',6],['har
 function setHTML(){return `<h2>Settings</h2><div class="popts"><button data-act="o-cam">Camera: ${camMode==='fp'?'1st person':'3rd person'}</button><button data-act="o-gfx">Graphics: ${GQN[GQ]}</button><button data-act="o-snd">Sound: ${muted?'Off':'On'}</button></div><p class="cnote">Phone garam ho ya game atke to Graphics Low rakho.</p><button class="big" data-act="menu">Wapas</button>`}
 let MV=null;function showcase(on){if(MV){scene.remove(MV);MV=null}if(on){MV=car(Object.assign({},CFG));MV.rotation.y=.5;scene.add(MV)}}
 function showMenu(){ov.dataset.lk='';ov.innerHTML=menuHTML();ov.hidden=false;ov.classList.add('menu');showcase(true);ret.visible=false}
-ov.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const t=a.dataset.act;if(ctlAct(t,a))return;if(mpAct(t,a))return;
+ov.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const t=a.dataset.act;if(t==='iosx'){try{localStorage.setItem('ttIosTip','0')}catch(e){}const tip=a.closest('.iostip');if(tip)tip.remove();return}if(ctlAct(t,a))return;if(mpAct(t,a))return;
   if(t==='start')start(a.dataset.m);else if(t==='menu'||t==='quit'){if(NET)netLeave();mode='menu';box.classList.remove('play');exitFull();reset();showMenu()}
   else if(t==='o-cam'||t==='o-gfx'||t==='o-snd'){if(t==='o-cam')toggleCam();else if(t==='o-gfx')toggleGfx();else toggleSnd();const k=t;show(mode==='pause'?pauseHTML():setHTML());const b=ov.querySelector(`[data-act=${k}]`);if(b)b.focus({preventScroll:true})}
   else if(t==='set')show(setHTML());
