@@ -35,6 +35,10 @@ Kaise kaam karta hai: koi alag game server nahi hai. Room banane wale (host) ka 
 - Host chala jaaye (room chhode, app band kare ya net chala jaaye) to bache players mein se ek apne aap naya host ban jaata hai aur match wahin se chalta rehta hai. Room ID bhi wahi rehta hai.
 - Internet chahiye. Kuch strict networks (jaise kuch office/college WiFi) par connect hone mein dikkat ho sakti hai.
 
+## 3D car models
+
+Game realistic `.glb` car models le sakta hai: `models/` folder mein file daalo aur `models/cars.json` mein likho. Jis car type ka model nahi, uske liye built-in car banti hai. Poori guide: [models/README.md](models/README.md).
+
 ## Controls
 
 | Action | PC (default) | Controller (default) | Mobile |

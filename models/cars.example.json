@@ -1,0 +1,5 @@
+{
+  "sports": { "url": "models/sports.glb" },
+  "muscle": { "url": "models/muscle.glb", "rotY": 3.14159 },
+  "offroad": { "url": "models/offroad.glb" }
+}

@@ -269,6 +269,8 @@ body.full{overflow:hidden}.top[hidden]{display:none}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 {
@@ -452,12 +454,13 @@ function mergeGeo(items){let n=0;const pre=items.map(({g,m})=>{const x=g.index?g
 const mKey=m=>m.material.uuid+'|'+(m.castShadow?1:0)+(m.receiveShadow?1:0)+'|'+m.renderOrder;
 function bakeGroups(groups,par){for(const arr of groups.values()){if(arr.length<2)continue;const s=arr[0].mesh,mesh=new T.Mesh(mergeGeo(arr),s.material);
   mesh.castShadow=s.castShadow;mesh.receiveShadow=s.receiveShadow;mesh.renderOrder=s.renderOrder;mesh.userData.mg=1;mesh.matrixAutoUpdate=false;mesh.updateMatrix();par.add(mesh);for(const a of arr)a.mesh.parent.remove(a.mesh)}}
-function mergeWorld(){world.updateMatrixWorld(true);const inv=new T.Matrix4().copy(world.matrixWorld).invert(),groups=new Map();
-  world.traverse(m=>{if(!m.isMesh||!m.geometry||!m.geometry.attributes.position)return;for(let p=m;p&&p!==world;p=p.parent)if(!p.visible)return;
+function mergeUnder(root){root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),groups=new Map();
+  root.traverse(m=>{if(!m.isMesh||m.isSkinnedMesh||Array.isArray(m.material)||!m.geometry||!m.geometry.attributes.position)return;for(let p=m;p&&p!==root;p=p.parent)if(!p.visible)return;
     const k=mKey(m);if(!groups.has(k))groups.set(k,[]);groups.get(k).push({g:m.geometry,m:new T.Matrix4().multiplyMatrices(inv,m.matrixWorld),mesh:m})});
-  bakeGroups(groups,world);for(const o of[...world.children])if(o.isGroup&&!o.children.length)world.remove(o)}
+  bakeGroups(groups,root);for(const o of[...root.children])if(o.isGroup&&!o.children.length)root.remove(o)}
+function mergeWorld(){mergeUnder(world)}
 function mergeTree(grp,keep){const groups=new Map();
-  for(const c of grp.children){if(keep.has(c)||!c.isMesh||c.children.length||!c.visible||!c.geometry.attributes.position)continue;c.updateMatrix();const k=mKey(c);if(!groups.has(k))groups.set(k,[]);groups.get(k).push({g:c.geometry,m:c.matrix.clone(),mesh:c})}
+  for(const c of grp.children){if(keep.has(c)||!c.isMesh||c.isSkinnedMesh||Array.isArray(c.material)||c.children.length||!c.visible||!c.geometry.attributes.position)continue;c.updateMatrix();const k=mKey(c);if(!groups.has(k))groups.set(k,[]);groups.get(k).push({g:c.geometry,m:c.matrix.clone(),mesh:c})}
   bakeGroups(groups,grp);for(const c of[...grp.children])if(c.children.length)mergeTree(c,keep)}
 function mergeCar(g){const u=g.userData,keep=new Set([u.t,u.sh,u.mf,...u.fl,...u.wh].filter(Boolean));mergeTree(g,keep);return g}
 function mulb(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -489,6 +492,34 @@ const ret=new T.Mesh(new T.TorusGeometry(1.6,.18,8,40),new T.MeshBasicMaterial({
 
 // ---------- vehicles ----------
 const STY={sports:1,muscle:1,offroad:1};
+
+// ---------- 3D car models (GLB/glTF). models/cars.json lists one model per car style; without it the built-in cars are used ----------
+const CARM={},CAR_LEN={sports:5.2,muscle:4.7,offroad:4.9};
+const DRACO_PATH='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/gltf/';
+function modelBody(MD,o,g,wh){const body=MD.scene.clone(true);body.rotation.y=MD.rotY||0;g.add(body);g.updateMatrixWorld(true);
+  const bb=new T.Box3().setFromObject(body),sz=bb.getSize(new T.Vector3()),k=(MD.len||CAR_LEN[o.style]||4.8)/Math.max(sz.z,.01);
+  body.scale.multiplyScalar(k);g.updateMatrixWorld(true);bb.setFromObject(body);
+  body.position.x-=(bb.min.x+bb.max.x)/2;body.position.z-=(bb.min.z+bb.max.z)/2;body.position.y-=bb.min.y;g.updateMatrixWorld(true);bb.setFromObject(body);
+  const paint=new T.Color(o.col||'#12a3c4'),pNames=(MD.paint||[]).map(n=>n.toLowerCase()),own=new Map();
+  const isPaint=m=>{const n=(m.name||'').toLowerCase();return pNames.length?pNames.includes(n):/paint|body|carpaint|car_paint|exterior/.test(n)&&!/glass|window|tire|tyre|rubber|chrome|light|lamp|interior|black|trim/.test(n)};
+  body.traverse(m=>{if(!m.isMesh)return;m.castShadow=true;m.receiveShadow=false;
+    const fix=mt=>{if(!mt)return mt;if(isPaint(mt)){if(!own.has(mt)){const c=new T.MeshPhysicalMaterial({color:paint,map:MD.tintMap===false?null:mt.map||null,normalMap:mt.normalMap||null,roughnessMap:mt.roughnessMap||null,metalnessMap:mt.metalnessMap||null,aoMap:mt.aoMap||null,roughness:Math.min(mt.roughness!=null?mt.roughness:.35,.45),metalness:mt.metalness!=null?Math.min(mt.metalness,.6):.3,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:1});c.name=mt.name;own.set(mt,c)}return own.get(mt)}return mt};
+    m.material=Array.isArray(m.material)?m.material.map(fix):fix(m.material)});
+  const re=MD.wheel?new RegExp(MD.wheel,'i'):/wheel|tire|tyre/i,found=[];
+  body.traverse(n=>{if(n!==body&&re.test(n.name||'')&&!/steer|arch|well|cover|brake|caliper|spare/i.test(n.name))found.push(n)});
+  const tops=found.filter(n=>{for(let q=n.parent;q&&q!==body;q=q.parent)if(found.includes(q))return false;return true});
+  for(const n of tops){const b=new T.Box3().setFromObject(n);if(b.isEmpty())continue;const c=b.getCenter(new T.Vector3()),s2=b.getSize(new T.Vector3());
+    const piv=new T.Group();piv.position.copy(c);piv.rotation.order='YXZ';piv.userData.r=Math.max(.15,s2.y/2);piv.userData.f=c.z<0;g.add(piv);piv.updateMatrixWorld(true);piv.attach(n);wh.push(piv)}
+  mergeUnder(body);
+  const w=bb.max.x-bb.min.x,h=bb.max.y-bb.min.y,l=bb.max.z-bb.min.z;
+  return{w,h,l,top:MD.gunY!=null?MD.gunY:bb.max.y,gz:MD.gunZ!=null?MD.gunZ:l*.08,exY:Math.max(.35,h*.3)}}
+function loadCarModels(){if(!T.GLTFLoader)return;const ld=new T.GLTFLoader();
+  if(T.DRACOLoader){const d=new T.DRACOLoader();d.setDecoderPath(DRACO_PATH);ld.setDRACOLoader(d)}
+  new T.FileLoader().setResponseType('json').load('models/cars.json',man=>{if(!man||typeof man!=='object')return;
+    for(const[style,m]of Object.entries(man)){if(!STY[style]||!m||!m.url)continue;
+      ld.load(m.url,gl=>{let tri=0;gl.scene.traverse(x=>{if(x.isMesh&&x.geometry){const gg=x.geometry;tri+=(gg.index?gg.index.count:gg.attributes.position.count)/3}});
+        CARM[style]=Object.assign({scene:gl.scene},m);console.info(`[models] ${style}: ${m.url} (${Math.round(tri)} triangles)`);modelsChanged()},undefined,e=>console.warn('[models] load failed',m.url,e))}},undefined,()=>{})}
+function modelsChanged(){if(mode==='menu'&&!NET)showcase(true);if(!gar.hidden)rebuildPV()}
 function car(o){const g=new T.Group(),style=STY[o.style]?o.style:'sports',pt=L(o.col||'#12a3c4','paint'),ac=L(o.acc||'#f6f6f6','paint'),trim=L('#26282e','metal'),blk=L('#1b1c20'),chrome=L('#d8dde3','metal'),rimM=L(o.rim||'#cfd4db','metal'),glass=L('#14202e','glass'),wh=[];
   const wheel=(x,z,rad,wid,front)=>{const wg=new T.Group();wg.position.set(x,rad,z);wg.rotation.order='YXZ';wg.userData.f=front;wg.userData.r=rad;
     part(GT,TYRE,[wid/.42,rad/.47,rad/.47],[0,0,0],wg);const s=Math.sign(x)||1,ox=s*(wid/2+.005),rr=rad*.62;
@@ -504,7 +535,9 @@ function car(o){const g=new T.Group(),style=STY[o.style]?o.style:'sports',pt=L(o
     mf.visible=false;t.add(mf);g.add(t);return{t,mf,gy:y+.27}};
   const tilt=(m,x,y,z)=>{m.rotation.set(x||0,y||0,z||0);return m};
   let G0,shS,shY,flP,L0,W0;
-  if(style==='sports'){ // open-wheel formula racer
+  const MD=o.proc?null:CARM[style];
+  if(MD){const r=modelBody(MD,o,g,wh);G0=gun(r.top+.02,r.gz);shS=[r.w+1,r.h+1.2,r.l+.8];shY=r.h/2;flP=[[-r.w*.22,r.exY,r.l/2+.05],[r.w*.22,r.exY,r.l/2+.05]];L0=r.l;W0=r.w}
+  else if(style==='sports'){ // open-wheel formula racer
     L0=4.7;W0=2.2;
     rpart(1.4,.07,3.5,.03,blk,[0,.2,.15],g);
     rpart(.82,.46,2.1,.16,pt,[0,.5,.15],g);
@@ -1067,7 +1100,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 if(matchMedia('(hover:none)').matches){touchUI=true;box.classList.add('touch')}
 
 ov.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mpcode')mpJoin()});
-buildMap(MI);reset();box.classList.add('full');document.body.classList.add('full');showMenu();camLabel();
+buildMap(MI);reset();box.classList.add('full');loadCarModels();document.body.classList.add('full');showMenu();camLabel();
 // ---------- voice chat (mesh of PeerJS audio calls; the lower peer id calls the higher one) ----------
 const VC={on:false,mic:null,src:null,g:null,dst:null,an:null,lvl:0,peers:new Map(),names:new Map(),mute:new Set(),vol:+(localStorage.getItem('ttVoiceVol')||100),t:0};
 const TALK=.018,MIC_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/><path class="x" d="M4 4l16 16"/></svg>';
