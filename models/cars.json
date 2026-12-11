@@ -1,4 +1,18 @@
 {
+  "sports": {
+    "url": "models/sports.glb",
+    "rotY": 3.14159,
+    "paint": ["CarPaint"],
+    "wheel": "^Wheel_",
+    "credit": "\"( FREE ) Formula One LP-830 SDC\" by Lambo_SC04 (CC BY 4.0, Sketchfab), modified"
+  },
+  "muscle": {
+    "url": "models/muscle.glb",
+    "rotY": 3.14159,
+    "paint": ["CarPaint"],
+    "wheel": "^Wheel_",
+    "credit": "\"Classic Muscle car\" by Lexyc16 (CC BY 4.0, Sketchfab), modified"
+  },
   "offroad": {
     "url": "models/offroad.glb",
     "rotY": 1.5708,

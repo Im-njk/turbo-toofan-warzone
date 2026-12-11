@@ -65,4 +65,6 @@ The `android/` folder is a small native Android app that shows the game in a ful
 
 ## Credits
 
+- Sports (formula) car model: ["( FREE ) Formula One LP-830 SDC"](https://sketchfab.com/3d-models/aeebdfa53e294e0390f3c2e8bbfe31b6) by Lambo_SC04, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: livery texture (with third-party logos) and branded tyre texture removed, body made paintable, compressed.
+- Muscle car model: ["Classic Muscle car"](https://sketchfab.com/3d-models/641efc889e5f4543bae51d0922e6f4b3) by Lexyc16, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: body made paintable, wheels renamed, compressed.
 - Monster truck model: ["drunk Monster Truck"](https://sketchfab.com/3d-models/82b67c22d68343d399439342ab935e0a) by aleksandr.yatsenco, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: textures compressed and the body texture made greyscale for paint colours, animated antenna and propeller removed, wheels renamed.
