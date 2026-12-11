@@ -1112,14 +1112,14 @@ const peerOpts=(()=>{const o={debug:0};try{const q=new URLSearchParams(location.
 function myName(){const el=document.getElementById('mpname');let n=(el?el.value:localStorage.getItem('ttName')||'').trim().slice(0,14);if(!n)n='Player'+Math.floor(R(10,99));try{localStorage.setItem('ttName',n)}catch(e){}return n}
 function mkPeer(id){return new Promise((res,rej)=>{if(!window.Peer){rej('nolib');return}let p;try{p=id?new Peer(id,peerOpts):new Peer(peerOpts)}catch(e){rej('nolib');return}
   const to=setTimeout(()=>{p.destroy();rej('timeout')},12000);
-  p.once('open',()=>{clearTimeout(to);p.off('error');vcAttach(p);res(p)});p.once('error',e=>{clearTimeout(to);p.destroy();rej(e&&e.type||'err')})})}
+  p.once('open',()=>{clearTimeout(to);p.off('error');vcAttach(p);p.on('connection',netConn);res(p)});p.once('error',e=>{clearTimeout(to);p.destroy();rej(e&&e.type||'err')})})}
 function send(c,o){try{if(c&&c.open)c.send(o)}catch(e){}}
 function bcast(o){if(!NET)return;for(const pl of NET.pl)if(pl.conn)send(pl.conn,o)}
 function mpStatus(t){const el=document.getElementById('mpst');if(el)el.textContent=t}
 const pubWord=()=>NET&&NET.pub;
 
 // ---- leaving / teardown ----
-function netLeave(why){if(!NET)return;const n=NET;NET=null;n.leaving=true;vcStop();clearInterval(n.iv);clrGuest(n);
+function netLeave(why){if(!NET)return;const n=NET;NET=null;n.leaving=true;vcStop();clearInterval(n.iv);clearInterval(n.hb);clearInterval(n.wd);setTimeout(()=>{try{n.peer2&&n.peer2.destroy()}catch(e){}},300);clrGuest(n);
   for(const pl of n.pl||[])if(pl.conn){send(pl.conn,{t:'bye'});const c=pl.conn;setTimeout(()=>{try{c.close()}catch(e){}},200)}
   if(n.conn)try{n.conn.close()}catch(e){}
   setTimeout(()=>{try{n.peer&&n.peer.destroy()}catch(e){}},300);
@@ -1156,25 +1156,31 @@ function showLobby(){if(!NET)return;vcUI();const L=NET.role==='host'?lobState():
   const el=k&&[...ov.querySelectorAll('[data-act]')].find(b=>sig(b)===k);if(el)el.focus({preventScroll:true})}
 let specEl=null;
 function specView(){if(!NET||S.P.alive||S.over)return;if(!specEl){specEl=document.createElement('div');specEl.className='spec';box.appendChild(specEl)}
-  const host=NET.role==='host';specEl.innerHTML=`<span>Aapki gaadi ud gayi · Rank <b>#${S.place}</b> · Ab dekh rahe ho${host?' (aap host ho, match chalta rahega)':''}</span><button>${host?'Room band karo':'Room chhodo'}</button>`;specEl.hidden=false;
-  specEl.querySelector('button').onclick=()=>netLeave(host?'Room band kar diya':'Aapne room chhod diya')}
+  const host=NET.role==='host';specEl.innerHTML=`<span>Aapki gaadi ud gayi · Rank <b>#${S.place}</b> · Ab dekh rahe ho</span><button>Room chhodo</button>`;specEl.hidden=false;
+  specEl.querySelector('button').onclick=()=>netLeave('Aapne room chhod diya')}
 function specHide(){if(specEl)specEl.hidden=true}
 function resultsHTML(st){const me=S.P.nid,mine=st.find(r=>r.id===me)||{p:'-',k:0},won=mine.p===1;
   return `<h2>${won?'Aakhri Sher!':'Match Khatam'}</h2><p>${won?'Poore room mein sirf aap bache!':`Aap ${st.length} mein se #${mine.p} par rahe, ${mine.k} kills.`}</p>
   <ol class="rtab">${st.map(r=>`<li class="${r.id===me?'me':''}"><span>#${r.p}</span><b>${esc(r.n)}</b>${r.b?'<i>bot</i>':''}<em>${r.k} kills</em></li>`).join('')}</ol>
-  ${NET&&NET.role==='host'?'<div class="modes"><button class="big" data-act="mplobby">Phir se (lobby)</button><button class="big alt" data-act="quit">Room band karo</button></div>':'<p class="cnote">Host lobby kholega to aap apne aap wahan pahunch jaoge.</p><button class="big alt" data-act="quit">Room chhodo</button>'}`}
-function showResults(st){mode='over';specHide();show(resultsHTML(st))}
+  ${NET&&NET.role==='host'?'<div class="modes"><button class="big" data-act="mplobby">Phir se (lobby)</button><button class="big alt" data-act="quit">Room chhodo</button></div>':'<p class="cnote">Host lobby kholega to aap apne aap wahan pahunch jaoge.</p><button class="big alt" data-act="quit">Room chhodo</button>'}`}
+function showResults(st){if(NET)NET.lastSt=st;mode='over';specHide();show(resultsHTML(st))}
 
 // ---- host side ----
-function lobState(){return{t:'lob',pub:NET.pub,code:NET.code,map:MI,mk:MK,fill:NET.fill,cd:NET.cd,pl:NET.pl.map(p=>({id:p.id,n:p.n,pid:p.conn?p.conn.peer:NET.peer.id}))}}
+function lobState(){return{t:'lob',host:NET.me,pub:NET.pub,code:NET.code,map:MI,mk:MK,fill:NET.fill,cd:NET.cd,pl:NET.pl.map(p=>({id:p.id,n:p.n,pid:p.conn?p.conn.peer:NET.peer.id}))}}
 function hostLobbyUpdate(){if(NET&&NET.role==='host')vcSync(lobState().pl);if(!NET||NET.role!=='host'||NET.st!=='lobby')return;bcast(lobState());if(mode==='menu'&&!ctlOpen&&gar.hidden)showLobby()}
 async function hostOpen(id,pub){const peer=await mkPeer(id);
   NET={role:'host',peer,pub,code:pub?'':id.slice(PFX.length+2),pl:[{id:0,n:myName(),look:Object.assign({},CFG),conn:null}],me:0,nextId:1,st:'lobby',fill:false,cd:pub?25:0,ev:[],acc:0};
-  peer.on('connection',conn=>{conn.on('data',d=>hostMsg(conn,d));conn.on('close',()=>hostDrop(conn));conn.on('error',()=>hostDrop(conn))});
-  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
-  if(pub)NET.iv=setInterval(()=>{if(!NET||NET.st!=='lobby'||mode!=='menu')return;NET.cd--;if(NET.cd<=0)hostStart();else hostLobbyUpdate()},1000);
+  peer.on('disconnected',()=>{if(peer.destroyed||!NET||NET.peer!==peer)return;setTimeout(()=>{if(!peer.destroyed&&NET&&NET.peer===peer)try{peer.reconnect()}catch(e){}},1000)});NET.roomId=id;hostTimers();
   showLobby();return true}
+function netConn(conn){conn.on('data',d=>hostMsg(conn,d));conn.on('close',()=>hostDrop(conn));conn.on('error',()=>hostDrop(conn))}
+function hostTimers(){const n=NET;clearInterval(n.iv);clearInterval(n.hb);
+  if(n.pub)n.iv=setInterval(()=>{if(NET!==n||n.st!=='lobby'||mode!=='menu')return;n.cd--;if(n.cd<=0)hostStart();else hostLobbyUpdate()},1000);
+  n.hb=setInterval(()=>{if(NET===n&&n.role==='host'&&n.st!=='game')bcast({t:'hb'})},1500)}
 function hostMsg(conn,d){if(!NET||!d)return;
+  if(NET.role!=='host'){if(d.t==='re'){hostLost();if(NET&&NET.role==='host')hostMsg(conn,d);else{send(conn,{t:'no',why:'nothost'});setTimeout(()=>{try{conn.close()}catch(e){}},300)}}return}
+  if(d.t==='re'){const w=NET.wait&&NET.wait.get(d.id);if(!w){send(conn,{t:'no',why:'started'});setTimeout(()=>{try{conn.close()}catch(e){}},400);return}
+    NET.wait.delete(d.id);const pl={id:d.id,n:w.n,look:sanLook(d.look),conn,car:NET.st==='game'&&S.byId?S.byId.get(w.nid):null};NET.pl.push(pl);conn.pl=pl;send(conn,{t:'wel',id:pl.id,re:1});
+    if(pl.car&&pl.car.alive)pl.car.rem=true;hostLobbyUpdate();return}
   if(d.t==='hi'){if(NET.st!=='lobby'){send(conn,{t:'no',why:'started'});setTimeout(()=>conn.close(),400);return}
     if(NET.pl.length>=MAXP){send(conn,{t:'no',why:'full'});setTimeout(()=>conn.close(),400);return}
     const pl={id:NET.nextId++,n:String(d.n||'Player').slice(0,14),look:sanLook(d.look),conn};NET.pl.push(pl);conn.pl=pl;send(conn,{t:'wel',id:pl.id});
@@ -1184,7 +1190,7 @@ function hostMsg(conn,d){if(!NET||!d)return;
     c.x=d.x;c.z=d.z;c.h=d.h;c.vx=d.vx;c.vz=d.vz;c.v=d.v;c.steer=d.st;c.pitch=d.pi;c.roll=d.ro;c.boost=!!d.b;c.ni=d.ni;c.inF=!!d.f;if(d.m)c.inM=1;
     if(d.r&&c.ammo<15&&c.rl<=0)c.rl=3;if(d.cr>0&&c.rc<=0){damage(c,Math.min(d.cr,40),null);c.rc=.8}}}
 function sanLook(l){const o=Object.assign({},CFG);if(l&&typeof l==='object')for(const k of Object.keys(CFG))if(typeof l[k]===typeof CFG[k])o[k]=l[k];return o}
-function hostDrop(conn){if(!NET||NET.role!=='host'||!conn.pl)return;const pl=conn.pl;conn.pl=null;NET.pl=NET.pl.filter(p=>p!==pl);
+function hostDrop(conn){if(!NET||NET.role!=='host'||!conn.pl)return;const pl=conn.pl;conn.pl=null;const had=NET.pl.length;NET.pl=NET.pl.filter(p=>p!==pl);if(NET.st==='game'&&had>1&&NET.pl.length===1)msgBox('Baaki players se connection toot gaya. Ab aap bots ke saath khel rahe ho.');
   if(NET.st==='game'&&pl.car&&pl.car.alive){feed(`${pl.n} room chhod gaya`);killCar(pl.car,null)}hostLobbyUpdate()}
 function fighterDesc(c){return{n:c.nid,name:c.name,col:c.col,look:c.look,bot:c.bot?1:0,x:c.x,z:c.z,h:c.h,hp:c.hp,max:c.max,mis:c.mis}}
 function hostStart(){if(!NET||NET.role!=='host'||NET.st!=='lobby')return;if(!NET.pub&&!NET.fill&&NET.pl.length<2){msgBox('Kam se kam 2 log chahiye, ya "Khaali jagah bots" chalu karo');return}if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}audioInit();
@@ -1192,15 +1198,16 @@ function hostStart(){if(!NET||NET.role!=='host'||NET.st!=='lobby')return;if(!NET
   clearAll();showcase(false);
   S={cars:[],pr:[],pk:[],bar:[],wr:[],t:0,shake:0,pkT:2,Z:{r:120,from:120,ph:0,stage:'wait',t:PHASES[0].w},deadT:0,over:false,cy:0,place:0};
   const slots=[...Array(n).keys()].sort(()=>Math.random()-.5),names=[...NAMES].sort(()=>Math.random()-.5);
-  humans.forEach((pl,i)=>{const c=mkFighterL(pl.n,pl.look.col,false,slots[i],n,pl.look);c.nid=i;if(pl.conn){c.rem=true;pl.car=c}else{S.P=c;c.tag.remove();c.tag=null}S.cars.push(c)});
+  humans.forEach((pl,i)=>{const c=mkFighterL(pl.n,pl.look.col,false,slots[i],n,pl.look);c.nid=i;pl.car=c;if(pl.conn)c.rem=true;else{S.P=c;c.tag.remove();c.tag=null}S.cars.push(c)});
   for(let i=0;i<nBots;i++){const c=mkFighter(names[i%names.length],COLS[i%COLS.length],true,slots[humans.length+i],n);c.nid=S.cars.length;S.cars.push(c)}
-  S.cy=S.P.h;
+  S.cy=S.P.h;S.byId=new Map(S.cars.map(c=>[c.nid,c]));
   for(let n2=0;S.bar.length<16&&n2<300;n2++){const a=R(0,Math.PI*2),d=Math.sqrt(Math.random())*110,x=Math.sin(a)*d,z=Math.cos(a)*d;if(Math.hypot(x,z)<14||rocks.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+3)||S.bar.some(o=>Math.hypot(o.x-x,o.z-z)<8))continue;
     const g=mkBarrel();g.position.set(x,0,z);scene.add(g);S.bar.push({id:S.bar.length,x,z,m:g})}
   for(let i=0;i<8;i++)spawnPick();zoneSet();
   NET.st='game';NET.ev=[];NET.acc=0;
   const cars=S.cars.map(fighterDesc),bar=S.bar.map(b=>[b.x,b.z]);
-  for(const pl of humans)if(pl.conn)send(pl.conn,{t:'go',map:MI,seed:MSEED,mk:MK,you:pl.car.nid,cars,bar});
+  const roster=humans.map(pl=>({id:pl.id,n:pl.n,pid:pl.conn?pl.conn.peer:NET.peer.id,nid:pl.car.nid}));NET.roster=roster;
+  for(const pl of humans)if(pl.conn)send(pl.conn,{t:'go',map:MI,seed:MSEED,mk:MK,you:pl.car.nid,cars,bar,pl:roster,host:NET.me});
   beginPlay(n)}
 function mkFighterL(name,col,bot,i,n,look){const save=Object.assign({},CFG);for(const k in CFG)delete CFG[k];Object.assign(CFG,look);let c;try{c=mkFighter(name,col,false,i,n)}finally{for(const k in CFG)delete CFG[k];Object.assign(CFG,save)}
   c.look=look;if(bot){c.bot=true;c.tag.className='tag'}return c}
@@ -1213,10 +1220,10 @@ function hostTick(dt){if(!NET||NET.st!=='game')return;
   const snap={t:'s',tm:r2(S.t),z:[r2(Z.r),Z.stage==='shrink'?1:0,r2(Z.t),Z.ph,Z.to||0],
     c:S.cars.map(c=>[c.nid,r2(c.x),r2(c.z),r2(c.h),r2(c.v),r2(c.vx),r2(c.vz),r2(c.steer),r2(c.pitch),r2(c.roll),Math.round(c.hp),r2(c.sh),c.alive?1:0,c.ammo,r2(c.rl),c.mis,c.boost?1:0,c.kills,c.place||0,Math.round(c.ni)]),
     p:S.pr.filter(p=>!p.dead).map(p=>[p.id,r2(p.x),r2(p.z),r2(p.vx),r2(p.vz),p.mis?1:0,p.o.nid,r2(p.y||1.9)]),
-    k:S.pk.filter(q=>!q.dead).map(q=>[q.id,q.k,r2(q.x),r2(q.z)]),e:NET.ev};
+    k:S.pk.filter(q=>!q.dead).map(q=>[q.id,q.k,r2(q.x),r2(q.z)]),e:NET.ev,h:NET.pl.map(p=>p.id)};
   NET.ev=[];bcast(snap)}
 function netEnd(){if(S.over)return;S.over=true;const alive=S.cars.filter(c=>c.alive).sort((a,b)=>b.hp-a.hp);alive.forEach((c,i)=>c.place=i+1);
-  const st=S.cars.map(c=>({n:c===S.P?NET.pl[0].n:c.name,p:c.place||S.cars.length,k:c.kills,b:c.bot?1:0,id:c.nid})).sort((a,b)=>a.p-b.p);
+  const st=S.cars.map(c=>({n:c.name,p:c.place||S.cars.length,k:c.kills,b:c.bot?1:0,id:c.nid})).sort((a,b)=>a.p-b.p);
   if(S.P.alive&&S.P.place===1)msg('AAKHRI SHER! AAP JEETE!',2500);
   setTimeout(()=>{if(!NET||NET.role!=='host')return;bcast({t:'end',st});NET.st='lobby';NET.cd=25;showResults(st)},2600)}
 function hostBackToLobby(){if(!NET||NET.role!=='host')return;NET.st='lobby';if(NET.pub)NET.cd=25;mode='menu';box.classList.remove('play');exitFull();reset();hostLobbyUpdate();showLobby()}
@@ -1227,24 +1234,62 @@ function joinRoom(id,quick){return new Promise(res=>{const p=NET.peer;let done=f
   const to=setTimeout(()=>{try{conn.close()}catch(e){}fin('timeout')},9000);
   const conn=p.connect(id,{reliable:true,serialization:'json'});
   conn.on('open',()=>send(conn,{t:'hi',n:myName(),look:CFG}));
-  conn.on('data',d=>{if(!done){if(d.t==='wel'){NET.conn=conn;NET.me=d.id;fin('ok');conn.on('close',()=>{if(NET&&NET.conn===conn&&!NET.leaving)netLeave('Host se connection toot gaya')})}else if(d.t==='no'){fin(d.why||'full');setTimeout(()=>{try{conn.close()}catch(e){}},100)}return}
-    guestMsg(d)})})}
-function guestMsg(d){if(!NET||NET.role!=='client')return;
-  if(d.t==='lob'){NET.lob=d;vcSync(d.pl);if(mode==='over'){mode='menu';box.classList.remove('play');exitFull();reset();specHide()}if(mode==='menu'&&!ctlOpen&&gar.hidden)showLobby()}
+  conn.on('data',d=>{if(!done){if(d.t==='wel'){NET.me=d.id;guestAttach(conn);fin('ok')}else if(d.t==='no'){fin(d.why||'full');setTimeout(()=>{try{conn.close()}catch(e){}},100)}return}
+    if(NET&&NET.conn===conn)guestMsg(d)})})}
+function guestAttach(conn){const n=NET;n.conn=conn;n.lastMsg=performance.now();n.migrating=false;n.failed=n.failed||new Set();
+  conn.on('close',()=>{if(NET===n&&n.conn===conn&&!n.leaving)hostLost()});
+  if(!n.wd)n.wd=setInterval(()=>{if(NET!==n){clearInterval(n.wd);return}if(n.role==='client'&&n.conn&&!n.migrating&&performance.now()-n.lastMsg>(n.st==='game'?6000:9000))hostLost()},1000)}
+// ---- host migration: the remaining player with the lowest id takes over ----
+function hostLost(){const n=NET;if(!n||n.role!=='client'||n.migrating||n.leaving)return;n.migrating=true;const old=n.conn;n.conn=null;if(old)try{old.close()}catch(e){}
+  const oldId=n.hostId;n.oldHost=oldId;n.roster=(n.roster||[]).filter(r=>r.id!==oldId);n.failed=new Set();for(const p of n.prj?n.prj.values():[])scene.remove(p.m);if(n.prj)n.prj.clear();
+  msgBox('Host chala gaya. Naya host chun rahe hain...');migrateNext()}
+async function migrateNext(){const n=NET;if(!n||n.role!=='client')return;const c=n.roster.filter(r=>!n.failed.has(r.id)).sort((a,b)=>a.id-b.id)[0];
+  if(!c){netLeave('Room mein koi host nahi bacha');return}
+  if(c.id===n.me){becomeHost();return}
+  const conn=await connectHost(c.pid);if(NET!==n||n.role!=='client')return;
+  if(conn){n.hostId=c.id;n.migrating=false;msgBox(`${c.n} ab host hai. Match chalta rahega.`);return}
+  n.failed.add(c.id);n.roster=n.roster.filter(r=>r.id!==c.id);migrateNext()}
+function connectHost(pid){return new Promise(res=>{const n=NET;let done=false;const conn=n.peer.connect(pid,{reliable:true,serialization:'json'});
+  const fin=ok=>{if(done)return;done=true;clearTimeout(to);n.peer.off('error',onErr);if(!ok)try{conn.close()}catch(e){}res(ok?conn:null)};
+  const onErr=e=>{if(e&&e.type==='peer-unavailable'&&String(e.message||'').includes(pid))fin(false)};n.peer.on('error',onErr);
+  const to=setTimeout(()=>fin(false),9000);
+  conn.on('open',()=>send(conn,{t:'re',id:n.me,n:myName(),look:CFG}));
+  conn.on('data',d=>{if(!done){if(d.t==='wel'){guestAttach(conn);fin(true)}else if(d.t==='no')fin(false);return}if(NET===n&&n.conn===conn)guestMsg(d)})})}
+function becomeHost(){const n=NET,L=n.lob||{},oldId=n.oldHost;n.role='host';n.migrating=false;n.conn=null;clearInterval(n.wd);n.wd=null;
+  n.pub=!!L.pub;n.code=L.code||'';n.fill=!!L.fill;n.cd=25;n.ev=[];n.acc=0;n.hostId=n.me;
+  const oldPl=(L.pl||[]).find(p=>p.id===oldId);n.roomId=oldPl&&String(oldPl.pid||'').startsWith(PFX)?oldPl.pid:'';
+  n.pl=[{id:n.me,n:myName(),look:Object.assign({},CFG),conn:null,car:n.st==='game'?S.P:null}];
+  n.wait=new Map((n.roster||[]).filter(r=>r.id!==n.me&&r.id!==oldId).map(r=>[r.id,r]));
+  n.nextId=Math.max(n.me,oldId||0,...(n.roster||[]).map(r=>r.id),...(L.pl||[]).map(p=>p.id))+1;
+  if(n.st==='game')toHostGame(oldId);
+  hostTimers();if(n.roomId)reclaimRoom(n.roomId);
+  setTimeout(()=>{if(NET!==n||!n.wait)return;for(const w of n.wait.values()){const c=n.st==='game'&&S.byId?S.byId.get(w.nid):null;if(c&&c.alive){feed(`${w.n} room chhod gaya`);killCar(c,null)}}n.wait.clear();hostLobbyUpdate()},12000);
+  msgBox('Host chala gaya. Ab aap host ho, match chalta rahega.');
+  if(mode==='over'&&n.lastSt)showResults(n.lastSt);else if(mode==='menu'&&!ctlOpen&&gar.hidden){ov.dataset.lk='';showLobby()}hostLobbyUpdate()}
+function toHostGame(oldId){const n=NET;
+  S.pk=[...(n.pkm||new Map())].map(([id,q])=>({id,k:q.k,m:q.m,x:q.x,z:q.z}));n.pkm=new Map();QID=Math.max(QID,0,...S.pk.map(q=>q.id));
+  if(n.prj){for(const p of n.prj.values())scene.remove(p.m);n.prj.clear()}S.pr=[];PID+=100000;
+  const Z=S.Z;Z.r=n.zr||Z.r;Z.from=Z.r;Z.d=Math.max(.1,Z.t);if(Z.stage!=='shrink')Z.to=Z.to||Z.r;
+  for(const c of S.cars){c.inF=false;c.inM=0;c.rem=false;if(c===S.P||c.bot)continue;
+    const r=(n.roster||[]).find(r=>r.nid===c.nid);if(r&&r.id!==oldId){c.rem=true;continue}
+    if(c.alive){feed(`${c.name} room chhod gaya`);killCar(c,null)}}}
+async function reclaimRoom(id){const n=NET;for(let i=0;i<24;i++){if(NET!==n||n.role!=='host')return;try{const p=await mkPeer(id);if(NET!==n){p.destroy();return}n.peer2=p;return}catch(e){}await new Promise(r=>setTimeout(r,5000))}}
+function guestMsg(d){if(!NET||NET.role!=='client')return;NET.lastMsg=performance.now();if(d.t==='hb')return;
+  if(d.t==='lob'){NET.lob=d;NET.hostId=d.host;NET.roster=d.pl.map(p=>({id:p.id,n:p.n,pid:p.pid}));vcSync(d.pl);if(mode==='over'){mode='menu';box.classList.remove('play');exitFull();reset();specHide()}if(mode==='menu'&&!ctlOpen&&gar.hidden)showLobby()}
   else if(d.t==='go')guestStart(d);
   else if(d.t==='s'&&NET.st==='game')guestSnap(d);
   else if(d.t==='end'){S.over=true;NET.st='lobby';showResults(d.st)}
-  else if(d.t==='bye')netLeave('Host ne room band kar diya')}
+  else if(d.t==='bye')hostLost()}
 function guestStart(d){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}audioInit();
   MK=MODES[d.mk]?d.mk:'hard';M=MODES[MK];buildMap(d.map,d.seed);clearAll();showcase(false);
   S={cars:[],pr:[],pk:[],bar:[],wr:[],t:0,shake:0,pkT:2,Z:{r:120,from:120,ph:0,stage:'wait',t:PHASES[0].w},deadT:0,over:false,cy:0,place:0};
   const n=d.cars.length;
   for(const o of d.cars){const look=o.bot?(o.look||randomLook(o.col)):sanLook(o.look),c=mkFighterL(o.name,o.col,!!o.bot,0,n,look);c.nid=o.n;c.x=o.x;c.z=o.z;c.h=o.h;c.hp=o.hp;c.max=o.max;c.mis=o.mis;c.sb=[];c.m.position.set(c.x,0,c.z);c.m.rotation.y=c.h;
     if(o.n===d.you){S.P=c;c.tag.remove();c.tag=null}S.cars.push(c)}
-  S.byId=new Map(S.cars.map(c=>[c.nid,c]));S.cy=S.P.h;
+  S.byId=new Map(S.cars.map(c=>[c.nid,c]));S.cy=S.P.h;if(d.pl){NET.roster=d.pl;NET.hostId=d.host}
   d.bar.forEach(([x,z],i)=>{const g=mkBarrel();g.position.set(x,0,z);scene.add(g);S.bar.push({id:i,x,z,m:g})});
   clrGuest(NET);NET.st='game';NET.acc=0;NET.f=NET.m=NET.r=0;NET.cr=0;NET.prj=new Map();NET.pkm=new Map();NET.zr=120;zoneSet();beginPlay(n)}
-function guestSnap(d){const now=performance.now(),P=S.P,by=id=>S.byId.get(id);
+function guestSnap(d){const now=performance.now(),P=S.P,by=id=>S.byId.get(id);if(d.h&&NET.roster)NET.roster=NET.roster.filter(r=>d.h.includes(r.id));
   for(const e of d.e){const k=e[0];
     if(k==='f'){const c=by(e[1]);if(!c||!c.alive)continue;const av=att(c.x,c.z);if(e[2]){misSnd(c===P?1:av*.8);if(c===P)rumble(90,.4,.4)}else{c.mft=.06;gunSnd(c===P?.75:av*.55);if(av>.4)casing(c);if(c===P){rumble(35,0,.3);S.shake=Math.max(S.shake,.08)}}}
     else if(k==='d'){const v=by(e[1]);if(!v)continue;v.hit=.08;if(v===P){flashHurt();rumble(140,.7,.5);S.shake=Math.max(S.shake,.35);snd(140,.12,'sawtooth',.05,70)}else if(e[3]===P.nid)floatTxt(v.x,v.z,'-'+e[2])}

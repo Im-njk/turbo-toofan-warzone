@@ -32,7 +32,7 @@ Menu mein **Multiplayer** dabao:
 
 Kaise kaam karta hai: koi alag game server nahi hai. Room banane wale (host) ka browser/app poora match chalata hai (bots, goliyan, zone, damage), aur baaki players WebRTC se seedhe host se judte hain ([PeerJS](https://peerjs.com/) ka free public server sirf milwane ka kaam karta hai). Isliye:
 
-- Host ko match ke dauraan app/tab khula rakhna hai; host chala gaya to room band ho jaata hai.
+- Host chala jaaye (room chhode, app band kare ya net chala jaaye) to bache players mein se ek apne aap naya host ban jaata hai aur match wahin se chalta rehta hai. Room ID bhi wahi rehta hai.
 - Internet chahiye. Kuch strict networks (jaise kuch office/college WiFi) par connect hone mein dikkat ho sakti hai.
 
 ## Controls
