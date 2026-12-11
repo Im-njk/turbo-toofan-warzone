@@ -23,8 +23,7 @@
     "paint": [
       "CarPaint"
     ],
-    "wheel": "^(Wheel|Hub)_",
-    "clearcoat": 0.8,
-    "credit": "\"[Monster Truck Game] Lunchbox Van\" by Rysky (CC BY 4.0, Sketchfab), modified"
+    "wheel": "^Wheel_",
+    "credit": "\"Old School Monster Truck\" by Rysky (CC BY 4.0, Sketchfab), modified"
   }
 }
