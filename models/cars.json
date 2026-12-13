@@ -21,9 +21,16 @@
     "url": "models/offroad.glb",
     "rotY": 3.14159,
     "paint": [
-      "CarPaint"
+      "CarPaint_Axles",
+      "CarPaint_Chassis",
+      "CarPaint_Engine",
+      "CarPaint_Body",
+      "CarPaint_Trans"
     ],
-    "wheel": "^Wheel_",
-    "credit": "\"Old School Monster Truck\" by Rysky (CC BY 4.0, Sketchfab), modified"
+    "wheel": "^W[xX][zZ]$",
+    "metal": 0.35,
+    "clearcoat": 0.8,
+    "credit": "\"[Monster Truck Game] Bootleg Bigfoot\" by Jorma Rysky (CC BY 4.0, Sketchfab), modified",
+    "gunY": 2.5
   }
 }
