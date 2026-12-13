@@ -472,6 +472,10 @@ let HILL=null;const HTS=new Float32Array(48);
 function HT(x,z){if(!HILL)return 0;const d=Math.sqrt(x*x+z*z);if(d<13||d>360)return 0;let h=0;for(let i=0;i<HILL.length;i+=4)h+=HILL[i+3]*Math.sin(x*HILL[i]+z*HILL[i+1]+HILL[i+2]);
   const a=d<36?(d-13)/23:1,b=d>300?(360-d)/60:1,k=Math.min(a,b);return h*k*k*(3-2*k)}
 function HN(x,z){return[(HT(x+.6,z)-HT(x-.6,z))/1.2,(HT(x,z+.6)-HT(x,z-.6))/1.2]}
+const RAMPOK={rock:1,snowrock:1,mossrock:1,basalt:1};
+// ground + low sloped rocks you can drive over (smooth dome per ramp rock)
+function SURF(x,z){let h=0;for(const r of rocks){if(!r.ramp)continue;const dx=x-r.x,dz=z-r.z;if(dx>r.r||dx<-r.r||dz>r.r||dz<-r.r)continue;const d=Math.sqrt(dx*dx+dz*dz);if(d<r.r){const t=1-d/r.r,b=r.H*t*t*(3-2*t);if(b>h)h=b}}return HT(x,z)+h}
+function SN(x,z){return[(SURF(x+.6,z)-SURF(x-.6,z))/1.2,(SURF(x,z+.6)-SURF(x,z-.6))/1.2]}
 function slopeRot(x,z,h){if(!HILL)return[0,0];const g=HN(x,z),fx=-Math.sin(h),fz=-Math.cos(h),rx=Math.cos(h),rz=-Math.sin(h);return[Math.atan(g[0]*fx+g[1]*fz),Math.atan(g[0]*rx+g[1]*rz)]}
 let MSEED=0;function buildMap(i,seed){MI=i;MSEED=seed||Math.floor(Math.random()*1e9);const rr=mulb(MSEED),RR=(a,b)=>a+rr()*(b-a);MP=MAPS[i]||MAPS[0];try{localStorage.setItem('ttMap',String(MI))}catch(e){}
   for(const o of[...world.children]){world.remove(o);if(o.userData.mg)o.geometry.dispose()}rocks.length=0;for(const o of moons)sky.remove(o);moons=[];
@@ -486,7 +490,9 @@ let MSEED=0;function buildMap(i,seed){MI=i;MSEED=seed||Math.floor(Math.random()*
   if(MP.dune)for(let k=0;k<40;k++){const a=R(0,Math.PI*2),d=R(150,300);const m=part(GS,L(MP.dune),[R(18,40),R(3,8),R(12,30)],[Math.sin(a)*d,-1,Math.cos(a)*d],world);m.castShadow=false;m.rotation.y=R(0,3)}
   for(let n=0;rocks.length<34&&n<700;n++){const r=RR(1.8,4.2),a=RR(0,Math.PI*2),d=Math.sqrt(rr())*116,x=Math.sin(a)*d,z=Math.cos(a)*d;
     if(d<15||rocks.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+r+5)||Math.abs(d-95)<r+5)continue;
-    const o=OBS[MP.obs](r,MP.oc);o.g.position.set(x,HT(x,z)-(HILL?.35:0),z);o.g.rotation.y=R(0,6);world.add(o.g);if(!HILL)part(GP,SH,[o.r*2.5,1,o.r*2.5],[x,.03,z],world);rocks.push({x,z,r:o.r})}
+    const fr=rr(),fl=RAMPOK[MP.obs]&&fr<.4,fh=fl?r*(.28+rr()*.17):0;const o=OBS[MP.obs](r,MP.oc);
+    if(fl){o.g.updateMatrixWorld(true);const bh=new T.Box3().setFromObject(o.g).max.y;if(bh>.1)o.g.scale.y*=fh/bh}
+    o.g.position.set(x,HT(x,z)-(HILL?.35:0)*(fl?.4:1),z);o.g.rotation.y=R(0,6);world.add(o.g);if(!HILL)part(GP,SH,[o.r*2.5,1,o.r*2.5],[x,.03,z],world);rocks.push(fl?{x,z,r:o.r,H:fh,ramp:1}:{x,z,r:o.r,top:o.r*.95})}
   for(const[t,n0,ins]of MP.dec){const n=(GQ===0&&(t==='qtree'||t==='tires'||t==='barrelold'))?Math.ceil(n0*.6):n0;for(let k=0;k<n;k++){const a=R(0,Math.PI*2),d=ins?Math.sqrt(Math.random())*120:R(ARENA+8,230),x=Math.sin(a)*d,z=Math.cos(a)*d;
     if(ins&&(d<12||rocks.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+2)))continue;const o=DEC[t](ins);o.position.set(x,HT(x,z)-(HILL?.15:0),z);o.rotation.y=R(0,6);world.add(o)}}
   for(let k=0;k<72;k++){const a=k/72*Math.PI*2,g=new T.Group();
@@ -820,14 +826,14 @@ let ski=0,sqT=0;
 function skid(x,z,h){const k=SKM[ski=(ski+1)%SKM.length];k.m.visible=true;k.m.position.set(x,HILL?HT(x,z)+.1:.035,z);k.m.rotation.y=h;k.m.scale.set(.34,1,1.1);k.l=5;k.m.material.opacity=.32}
 function skidTick(dt){for(const k of SKM){if(k.l<=0)continue;k.l-=dt;k.m.material.opacity=Math.max(0,.32*Math.min(1,k.l/2));if(k.l<=0)k.m.visible=false}}
 function drive(c,thr,st,dt){const boost=c.boost&&c.ni>0;
-  if(HILL&&c.air){if(boost)c.ni=Math.max(0,c.ni-28*dt);c.h+=st*.9*dt;c.vx*=1-.04*dt;c.vz*=1-.04*dt;c.x+=c.vx*dt;c.z+=c.vz*dt;const ff=-Math.sin(c.h),fz2=-Math.cos(c.h);c.v=c.vx*ff+c.vz*fz2;c.slip=0;c.brk=false;for(const f of c.m.userData.fl){f.visible=boost&&thr>0;f.scale.y=R(1.1,2.2)}return}
+  if(c.air){if(boost)c.ni=Math.max(0,c.ni-28*dt);c.h+=st*.9*dt;c.vx*=1-.04*dt;c.vz*=1-.04*dt;c.x+=c.vx*dt;c.z+=c.vz*dt;const ff=-Math.sin(c.h),fz2=-Math.cos(c.h);c.v=c.vx*ff+c.vz*fz2;c.slip=0;c.brk=false;for(const f of c.m.userData.fl){f.visible=boost&&thr>0;f.scale.y=R(1.1,2.2)}return}
   if(boost)c.ni=Math.max(0,c.ni-28*dt);else c.ni=Math.min(100,c.ni+5*dt);
   const fx=-Math.sin(c.h),fz=-Math.cos(c.h),lx=-Math.cos(c.h),lz=Math.sin(c.h);
   let vf=c.vx*fx+c.vz*fz,vl=c.vx*lx+c.vz*lz;const max=boost?36:23,pv=vf;
   if(thr>0){if(vf<-.5)vf=Math.min(0,vf+34*thr*dt);else vf+=(boost?48:28)*thr*dt*Math.max(.12,1-vf/max)}
   else if(thr<0){if(vf>.5)vf=Math.max(0,vf+34*thr*dt);else vf+=17*thr*dt*Math.max(0,1+vf/11)}
   else vf-=Math.sign(vf)*Math.min(Math.abs(vf),(3+Math.abs(vf)*.3)*dt);
-  if(HILL){const g=HN(c.x,c.z);vf-=(g[0]*fx+g[1]*fz)*11*dt;vl-=(g[0]*lx+g[1]*lz)*9*dt}
+  {const g=SN(c.x,c.z);if(g[0]||g[1]){vf-=(g[0]*fx+g[1]*fz)*11*dt;vl-=(g[0]*lx+g[1]*lz)*9*dt}}
   if(vf>max)vf=Math.max(max,vf-30*dt);
   const spd=Math.abs(vf),lock=.62/(1+spd*.045);c.steer+=(st*lock-c.steer)*Math.min(1,dt*7);
   c.vx=fx*vf+lx*vl;c.vz=fz*vf+lz*vl;
@@ -859,7 +865,7 @@ function bot(c,dt){const ai=c.ai,Z=S.Z;ai.t-=dt;
   if(o&&o.alive){od=Math.hypot(o.x-c.x,o.z-c.z);const lt=od/78*.8,tx=o.x-Math.sin(o.h)*o.v*lt,tz=o.z-Math.cos(o.h)*o.v*lt;aa=Math.atan2(-(tx-c.x),-(tz-c.z))+ai.err;
     if(ai.mode==='fight'&&od<32){const df=wrap(aa-c.h);st=cl(df*2.6,-1,1);thr=od<9?-.6:od<16?.25:.6}}
   const lx=-Math.cos(c.h),lz=Math.sin(c.h),fx=-Math.sin(c.h),fz=-Math.cos(c.h);
-  for(const r of rocks){const rx=r.x-c.x,rz=r.z-c.z,pr=rx*fx+rz*fz;if(pr>0&&pr<10){const sd=rx*lx+rz*lz;if(Math.abs(sd)<r.r+2.2){st=sd>0?-1:1;thr=Math.min(thr,.7)}}}
+  for(const r of rocks){if(r.ramp)continue;const rx=r.x-c.x,rz=r.z-c.z,pr=rx*fx+rz*fz;if(pr>0&&pr<10){const sd=rx*lx+rz*lz;if(Math.abs(sd)<r.r+2.2){st=sd>0?-1:1;thr=Math.min(thr,.7)}}}
   if(c.stuck>1.2){thr=-1;st=1;c.stuck-=dt*2}
   if(c.v<-.5)st=-st;
   drive(c,thr,st,dt);
@@ -882,9 +888,9 @@ function ctrlP(dt){const P=S.P;
   }else ret.visible=false;}
 // hill physics: vertical motion (jumps over crests), landing, suspension and body tilt from the four wheel contact points
 const HG=15;
-function hillCar(c,dt){const g=HT(c.x,c.z);dt=Math.min(dt,.05);
+function hillCar(c,dt){const g=SURF(c.x,c.z);dt=Math.min(dt,.05);
   if(c.vy==null||!isFinite(c.y)||Math.abs(g-(c.gl!=null?c.gl:g))>3){c.y=g;c.vy=0;c.gl=g;c.sq=0;c.sqv=0;c.tp=c.tp||0;c.tr=c.tr||0;c.tpv=0;c.trv=0;c.air=false}
-  const gv=cl((g-c.gl)/Math.max(dt,.001),-30,30);c.gl=g;
+  const gv=cl((g-c.gl)/Math.max(dt,.001),-30,11);c.gl=g;
   c.vy-=HG*dt;c.y+=c.vy*dt;
   if(c.y<=g){const imp=c.vy-gv;if(c.air&&imp<-4)hillLand(c,-imp);c.y=g;c.vy=gv;c.air=false;c.at=0}
   else{c.air=c.y>g+.3;if(c.air)c.at=(c.at||0)+dt}
@@ -892,13 +898,13 @@ function hillCar(c,dt){const g=HT(c.x,c.z);dt=Math.min(dt,.05);
   c.sqv+=(-170*c.sq-13*c.sqv)*dt;c.sq=cl(c.sq+c.sqv*dt,-.45,.3);
   // tilt: spring toward the plane of the wheel contacts; in the air the nose slowly drops
   const fx=-Math.sin(c.h),fz=-Math.cos(c.h),rx=Math.cos(c.h),rz=-Math.sin(c.h),hb=1.6,ht=1.05;let tp,tr,k;
-  if(c.air){tp=-.16;tr=0;k=5}else{tp=Math.atan((HT(c.x+fx*hb,c.z+fz*hb)-HT(c.x-fx*hb,c.z-fz*hb))/(2*hb));tr=Math.atan((HT(c.x+rx*ht,c.z+rz*ht)-HT(c.x-rx*ht,c.z-rz*ht))/(2*ht));k=110}
+  if(c.air){tp=-.16;tr=0;k=5}else{tp=Math.atan((SURF(c.x+fx*hb,c.z+fz*hb)-SURF(c.x-fx*hb,c.z-fz*hb))/(2*hb));tr=Math.atan((SURF(c.x+rx*ht,c.z+rz*ht)-SURF(c.x-rx*ht,c.z-rz*ht))/(2*ht));k=110}
   c.tpv+=(k*(tp-c.tp)-(c.air?2:13)*c.tpv)*dt;c.tp+=c.tpv*dt;c.trv+=(k*(tr-c.tr)-(c.air?2:13)*c.trv)*dt;c.tr+=c.trv*dt}
 function hillLand(c,imp){c.sqv-=Math.min(imp,22)*.16;c.tpv+=R(-.5,.5)*imp*.05;const near=Math.hypot(c.x-S.P.x,c.z-S.P.z);
   if(c===S.P&&!(NET&&c!==viewCar()))S.shake=Math.max(S.shake,Math.min(.7,imp*.035));
   if(near<70){for(let k=0;k<(imp>10?6:3);k++)dust(c.x+R(-1.4,1.4),c.z+R(-2,2));if(imp>9)boomThud(c.x,c.z,imp)}}
 function boomThud(x,z,imp){if(muted||!AC||!MG)return;const v=att(x,z,60);if(v<.02)return;snd(70+R(0,20),.18,'sine',Math.min(.12,imp*.006)*v,40)}
-function syncCars(dt){  for(const c of S.cars){if(!c.alive)continue;c.m.rotation.order='YXZ';if(HILL){hillCar(c,dt);c.m.position.set(c.x,c.y+c.sq+(c.hit>0?.2:0),c.z)}else{c.tp=c.tr=0;c.m.position.set(c.x,c.hit>0?.2:0,c.z)}c.m.rotation.set(c.pitch+c.tp,c.h,c.roll+c.tr);c.m.userData.t.rotation.y=c.ta-c.h;c.m.userData.sh.visible=c.sh>0&&!(c.sh<1.2&&Math.floor(c.sh*8)%2);const u=c.m.userData;for(const w of u.wh){w.rotation.x-=c.v*dt/(w.userData.r||.47);if(w.userData.f)w.rotation.y=c.steer}u.mf.visible=c.mft>0&&!(c===S.P&&camMode==='fp');if(u.spin){c.bsp=Math.min(28,Math.max(0,(c.bsp||0)+(c.mft>0?90:-12)*dt));u.spin.rotation.z+=c.bsp*dt}if(c.mft>0){c.mft-=dt;u.mf.rotation.z=R(0,3)}if(HQ&&Math.abs(c.v)>8&&Math.random()<dt*16&&Math.hypot(c.x-S.P.x,c.z-S.P.z)<70)dust(c.x+Math.sin(c.h)*2.1+R(-.9,.9),c.z+Math.cos(c.h)*2.1)}}
+function syncCars(dt){  for(const c of S.cars){if(!c.alive)continue;c.m.rotation.order='YXZ';hillCar(c,dt);c.m.position.set(c.x,c.y+c.sq+(c.hit>0?.2:0),c.z);c.m.rotation.set(c.pitch+c.tp,c.h,c.roll+c.tr);c.m.userData.t.rotation.y=c.ta-c.h;c.m.userData.sh.visible=c.sh>0&&!(c.sh<1.2&&Math.floor(c.sh*8)%2);const u=c.m.userData;for(const w of u.wh){w.rotation.x-=c.v*dt/(w.userData.r||.47);if(w.userData.f)w.rotation.y=c.steer}u.mf.visible=c.mft>0&&!(c===S.P&&camMode==='fp');if(u.spin){c.bsp=Math.min(28,Math.max(0,(c.bsp||0)+(c.mft>0?90:-12)*dt));u.spin.rotation.z+=c.bsp*dt}if(c.mft>0){c.mft-=dt;u.mf.rotation.z=R(0,3)}if(HQ&&Math.abs(c.v)>8&&Math.random()<dt*16&&Math.hypot(c.x-S.P.x,c.z-S.P.z)<70)dust(c.x+Math.sin(c.h)*2.1+R(-.9,.9),c.z+Math.cos(c.h)*2.1)}}
 function update(dt){const P=S.P,Z=S.Z;S.t+=dt;
   // zone
   const ph=PHASES[Math.min(Z.ph,PHASES.length-1)];Z.t-=dt;
@@ -912,7 +918,7 @@ function update(dt){const P=S.P,Z=S.Z;S.t+=dt;
   box.classList.toggle('out',P.alive&&Math.hypot(P.x,P.z)>Z.r);
   // collisions: rocks, arena, cars
   for(const c of S.cars){if(!c.alive)continue;
-    for(const r of rocks){const dx=c.x-r.x,dz=c.z-r.z,d=Math.hypot(dx,dz),md=r.r+1.5;if(d<md){const k=(md-d)/(d||1);c.x+=dx*k;c.z+=dz*k;const nx=dx/(d||1),nz=dz/(d||1),vn=c.vx*nx+c.vz*nz;if(vn<0){c.vx-=1.35*vn*nx;c.vz-=1.35*vn*nz;c.vx*=.85;c.vz*=.85;if(-vn>8){burst(c.x-nx*1.5,1,c.z-nz*1.5,4,.5,false);if(c===S.P){S.shake=Math.max(S.shake,cl(-vn*.03,.2,.8));snd(90,.15,'sawtooth',.05,50)}}if(-vn>20&&c.rc<=0){damage(c,-vn*.35,null);c.rc=.8}}}}
+    for(const r of rocks){if(r.ramp||(r.top&&c.y-HT(r.x,r.z)>r.top))continue;const dx=c.x-r.x,dz=c.z-r.z,d=Math.hypot(dx,dz),md=r.r+1.5;if(d<md){const k=(md-d)/(d||1);c.x+=dx*k;c.z+=dz*k;const nx=dx/(d||1),nz=dz/(d||1),vn=c.vx*nx+c.vz*nz;if(vn<0){c.vx-=1.35*vn*nx;c.vz-=1.35*vn*nz;c.vx*=.85;c.vz*=.85;if(-vn>8){burst(c.x-nx*1.5,1,c.z-nz*1.5,4,.5,false);if(c===S.P){S.shake=Math.max(S.shake,cl(-vn*.03,.2,.8));snd(90,.15,'sawtooth',.05,50)}}if(-vn>20&&c.rc<=0){damage(c,-vn*.35,null);c.rc=.8}}}}
     const d0=Math.hypot(c.x,c.z);if(d0>ARENA){c.x*=ARENA/d0;c.z*=ARENA/d0;const nx=c.x/d0,nz=c.z/d0,vn=c.vx*nx+c.vz*nz;if(vn>0){c.vx-=1.4*vn*nx;c.vz-=1.4*vn*nz}}
     for(const b of S.bar)if(!b.dead&&Math.hypot(c.x-b.x,c.z-b.z)<2.2){explodeBarrel(b,null)}
     for(const q of S.pk)if(!q.dead&&Math.hypot(c.x-q.x,c.z-q.z)<2.4)grab(c,q)}
@@ -929,7 +935,7 @@ function update(dt){const P=S.P,Z=S.Z;S.t+=dt;
       if(p.hs){const v=att(p.x,p.z,80);p.hs.g.gain.setTargetAtTime(.22*v,AC.currentTime,.05);p.hs.b.frequency.setTargetAtTime(1200+v*900,AC.currentTime,.1)}}
     p.x+=p.vx*dt;p.z+=p.vz*dt;p.l-=dt;p.m.position.set(p.x,(p.y||1.9)+HT(p.x,p.z),p.z);
     let hit=p.l<=0;
-    if(!hit)for(const r of rocks)if(Math.hypot(p.x-r.x,p.z-r.z)<r.r*.95){hit=true;ev('r',p.x,p.z);burst(p.x,1.5,p.z,6,.5,false);dust(p.x,p.z);dust(p.x,p.z);break}
+    if(!hit)for(const r of rocks)if((!r.ramp||r.H>1.4)&&Math.hypot(p.x-r.x,p.z-r.z)<r.r*(r.ramp?.6:.95)){hit=true;ev('r',p.x,p.z);burst(p.x,1.5,p.z,6,.5,false);dust(p.x,p.z);dust(p.x,p.z);break}
     if(!hit)for(const b of S.bar)if(!b.dead&&Math.hypot(p.x-b.x,p.z-b.z)<1.1){hit=true;explodeBarrel(b,p.o);break}
     if(!hit)for(const c of S.cars){if(!c.alive||c===p.o)continue;if(Math.hypot(p.x-c.x,p.z-c.z)<2){hit=true;if(!p.mis){ev('h',p.x,p.z,p.o.nid);damage(c,p.dmg,p.o);burst(p.x,1.5,p.z,7,.55,false);if(p.o===S.P)snd(R(1700,2100),.05,'triangle',.05,1200)}break}}
     if(hit||p.dead){p.dead=1;hissStop(p.hs);p.hs=null;if(p.mis&&hit)blast(p.x,p.z,7,p.dmg,p.o)}}
@@ -951,7 +957,7 @@ let GA2=.6;function camTick(dt){if(mode==='garage'){GA+=dt*.35;const nar=cam.asp
   if(mode==='menu'&&S){GA2+=dt*.22;const P={x:0,z:0},nar=cam.aspect<1,r=nar?12:9;cam.position.set(P.x+Math.sin(GA2)*r,nar?4.2:3,P.z+Math.cos(GA2)*r);const off=!nar&&box.clientWidth<=760?2.4:0;cam.lookAt(P.x+Math.cos(GA2)*off,nar?.4:1,P.z-Math.sin(GA2)*off);if(Math.abs(cam.fov-baseFov)>.05){cam.fov=baseFov;cam.updateProjectionMatrix()}sky.position.copy(cam.position);sunFollow(P.x,P.z);return}
   const P=viewCar(),k=Math.min(1,dt*2.6),narrow=cam.aspect<1;
   S.cy+=wrap(P.h-S.cy)*k;const cy=S.cy,back=narrow?17:14,up=narrow?14:10.5;
-  {const cx=P.x+Math.sin(cy)*back,cz=P.z+Math.cos(cy)*back,py=HILL&&P.m?P.m.position.y:0,ty=Math.max(py+up,HT(cx,cz)+4,HT((cx+P.x)/2,(cz+P.z)/2)+5);S.camY=S.camY==null||!HILL?ty:S.camY+(ty-S.camY)*Math.min(1,dt*4);S.camLY=S.camLY==null||!HILL?py+.6:S.camLY+(py+.6-S.camLY)*Math.min(1,dt*6);cam.position.set(cx,S.camY,cz);cam.lookAt(P.x-Math.sin(cy)*7,S.camLY,P.z-Math.cos(cy)*7)}sky.position.copy(cam.position);sunFollow(P.x-Math.sin(cy)*16,P.z-Math.cos(cy)*16);
+  {const cx=P.x+Math.sin(cy)*back,cz=P.z+Math.cos(cy)*back,py=P.m?P.m.position.y:0,ty=Math.max(py+up,HT(cx,cz)+4,HT((cx+P.x)/2,(cz+P.z)/2)+5);S.camY=S.camY==null?ty:S.camY+(ty-S.camY)*Math.min(1,dt*4);S.camLY=S.camLY==null?py+.6:S.camLY+(py+.6-S.camLY)*Math.min(1,dt*6);cam.position.set(cx,S.camY,cz);cam.lookAt(P.x-Math.sin(cy)*7,S.camLY,P.z-Math.cos(cy)*7)}sky.position.copy(cam.position);sunFollow(P.x-Math.sin(cy)*16,P.z-Math.cos(cy)*16);
   const tf=baseFov+(P.boost&&P.ni>0&&mode==='play'?8:0);if(Math.abs(cam.fov-tf)>.05){cam.fov+=(tf-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix()}
   if(S.shake>.02){cam.position.x+=R(-1,1)*S.shake*.6;cam.position.y+=R(-1,1)*S.shake*.5}}
 const mp=$('map'),mctx=mp.getContext('2d');
@@ -1408,7 +1414,7 @@ function updateClient(dt){const P=S.P,Z=S.Z;S.t+=dt;
   Z.r+=(NET.zr-Z.r)*Math.min(1,dt*6);if(Z.t>0)Z.t-=dt;zoneSet();
   ctrlP(dt);
   if(P.alive){ // local collisions for own car
-    for(const r of rocks){const dx=P.x-r.x,dz=P.z-r.z,d=Math.hypot(dx,dz),md=r.r+1.5;if(d<md){const k=(md-d)/(d||1);P.x+=dx*k;P.z+=dz*k;const nx=dx/(d||1),nz=dz/(d||1),vn=P.vx*nx+P.vz*nz;if(vn<0){P.vx-=1.35*vn*nx;P.vz-=1.35*vn*nz;P.vx*=.85;P.vz*=.85;if(-vn>8){burst(P.x-nx*1.5,1,P.z-nz*1.5,4,.5,false);S.shake=Math.max(S.shake,cl(-vn*.03,.2,.8));snd(90,.15,'sawtooth',.05,50)}if(-vn>20)NET.cr=Math.max(NET.cr,-vn*.35)}}}
+    for(const r of rocks){if(r.ramp||(r.top&&P.y-HT(r.x,r.z)>r.top))continue;const dx=P.x-r.x,dz=P.z-r.z,d=Math.hypot(dx,dz),md=r.r+1.5;if(d<md){const k=(md-d)/(d||1);P.x+=dx*k;P.z+=dz*k;const nx=dx/(d||1),nz=dz/(d||1),vn=P.vx*nx+P.vz*nz;if(vn<0){P.vx-=1.35*vn*nx;P.vz-=1.35*vn*nz;P.vx*=.85;P.vz*=.85;if(-vn>8){burst(P.x-nx*1.5,1,P.z-nz*1.5,4,.5,false);S.shake=Math.max(S.shake,cl(-vn*.03,.2,.8));snd(90,.15,'sawtooth',.05,50)}if(-vn>20)NET.cr=Math.max(NET.cr,-vn*.35)}}}
     const d0=Math.hypot(P.x,P.z);if(d0>ARENA){P.x*=ARENA/d0;P.z*=ARENA/d0;const nx=P.x/d0,nz=P.z/d0,vn=P.vx*nx+P.vz*nz;if(vn>0){P.vx-=1.4*vn*nx;P.vz-=1.4*vn*nz}}
     for(const o of S.cars){if(o===P||!o.alive)continue;const dx=P.x-o.x,dz=P.z-o.z,d=Math.hypot(dx,dz);if(d<3.6&&d>0){const nx=dx/d,nz=dz/d;P.x+=nx*(3.6-d);P.z+=nz*(3.6-d);const rel=(P.vx-o.vx)*nx+(P.vz-o.vz)*nz;if(rel<0){P.vx-=1.15*rel*nx;P.vz-=1.15*rel*nz}if(-rel>10){burst(P.x-nx*1.8,1,P.z-nz*1.8,8,.6,false);snd(110,.2,'sawtooth',.07,60);S.shake=.7}}}
     box.classList.toggle('out',Math.hypot(P.x,P.z)>Z.r)}
