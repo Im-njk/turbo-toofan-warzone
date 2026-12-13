@@ -9,7 +9,7 @@ A 3D car-combat battle royale that runs entirely in the browser. Drive an armed 
 ## Features
 
 - **Battle royale:** 6, 10 or 15 cars (Aasaan / Mushkil / Toofani), shrinking zone, kill feed, minimap, name tags
-- **10 maps:** Registan, Barfistan, Hara Jungle, Jwalamukhi, Raat ka Shehar, Samundar Kinara, Mangal Grah, Prachin Khandhar, Kabadkhana, Zehreela Daldal — each with its own sky, terrain, obstacles, props and weather
+- **11 maps:** Registan, Barfistan, Hara Jungle, Jwalamukhi, Raat ka Shehar, Samundar Kinara, Mangal Grah, Prachin Khandhar, Kabadkhana, Zehreela Daldal and Pahadi Ghaati — each with its own sky, terrain, obstacles, props and weather. Pahadi Ghaati has real rolling hills and valleys: cars tilt with the slope and slow down uphill, speed up downhill
 - **Garage:** body style (Formula racer / Muscle car / Monster truck), body and accent colours, stripes, spoiler, rims, spikes, roof light, neon underglow
 - **Physics:** bicycle-model steering (a car at rest cannot turn; turning radius grows with speed), progressive steering, braking before reverse, tyre grip and drifting with skid marks, body roll and pitch, momentum-based collisions
 - **Weapons:** fixed forward twin guns (15-round magazine, 3 s reload), homing missiles, nitro ramming, explosive barrels
@@ -65,7 +65,7 @@ The `android/` folder is a small native Android app that shows the game in a ful
 
 ## Map props
 
-`models/props/` holds realistic rocks, trees, barrels, crates, tyres, a statue and road barriers used across the ten maps, plus `wreck_sports.glb`, `wreck_muscle.glb` and `wreck_offroad.glb` (burnt, dented versions of the three cars that stay on the map as solid obstacles when a car is destroyed), and `gun.glb`, the minigun mounted on every car's roof (its barrels spin while firing). Each is simplified to about 1.5–3.5k triangles with 512px textures and Draco compression; files ending `_lo` are lighter versions (a few hundred triangles, sharing the textures of the full model) used on Low graphics and for small or far objects. If the folder is missing the game falls back to its built-in low-poly shapes, so nothing breaks.
+`models/props/` holds realistic rocks, trees, barrels, crates, tyres, a statue and road barriers used across the maps, plus `wreck_sports.glb`, `wreck_muscle.glb` and `wreck_offroad.glb` (burnt, dented versions of the three cars that stay on the map as solid obstacles when a car is destroyed), and `gun.glb`, the minigun mounted on every car's roof (its barrels spin while firing). Each is simplified to about 1.5–3.5k triangles with 512px textures and Draco compression; files ending `_lo` are lighter versions (a few hundred triangles, sharing the textures of the full model) used on Low graphics and for small or far objects. If the folder is missing the game falls back to its built-in low-poly shapes, so nothing breaks.
 
 ## Credits
 
