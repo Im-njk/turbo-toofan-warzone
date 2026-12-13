@@ -65,7 +65,7 @@ The `android/` folder is a small native Android app that shows the game in a ful
 
 ## Map props
 
-`models/props/` holds realistic rocks, trees, barrels, crates, tyres, a statue and road barriers used across the ten maps. Each is simplified to about 1.5–3.5k triangles with 512px textures and Draco compression; files ending `_lo` are lighter versions (a few hundred triangles, sharing the textures of the full model) used on Low graphics and for small or far objects. If the folder is missing the game falls back to its built-in low-poly shapes, so nothing breaks.
+`models/props/` holds realistic rocks, trees, barrels, crates, tyres, a statue and road barriers used across the ten maps, plus `gun.glb`, the minigun mounted on every car's roof (its barrels spin while firing). Each is simplified to about 1.5–3.5k triangles with 512px textures and Draco compression; files ending `_lo` are lighter versions (a few hundred triangles, sharing the textures of the full model) used on Low graphics and for small or far objects. If the folder is missing the game falls back to its built-in low-poly shapes, so nothing breaks.
 
 ## Credits
 
@@ -73,3 +73,4 @@ The `android/` folder is a small native Android app that shows the game in a ful
 - Muscle car model: ["Classic Muscle car"](https://sketchfab.com/3d-models/641efc889e5f4543bae51d0922e6f4b3) by Lexyc16, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: body made paintable, wheels renamed, compressed.
 - Monster truck model: ["Old School Monster Truck"](https://sketchfab.com/3d-models/f20f4cd1f85e4b12ba26d7c275f9ec32) by Rysky, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: single mesh split into body, chassis and four wheels with new materials, compressed.
 - Map props (rocks, quiver tree, tree stump, barrels, wooden crate, old tyre, horse statue, concrete barrier): [Poly Haven](https://polyhaven.com/models), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Changes: simplified, textures resized, compressed.
+- Roof gun model: ["Low-Poly M134 Minigun"](https://sketchfab.com/3d-models/eed0c95de51b4895a48c5729582732cc) by TastyTony, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: rig baked to static mesh, barrels split out so they spin, recoloured, simplified, compressed.
