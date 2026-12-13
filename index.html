@@ -820,13 +820,14 @@ let ski=0,sqT=0;
 function skid(x,z,h){const k=SKM[ski=(ski+1)%SKM.length];k.m.visible=true;k.m.position.set(x,HILL?HT(x,z)+.1:.035,z);k.m.rotation.y=h;k.m.scale.set(.34,1,1.1);k.l=5;k.m.material.opacity=.32}
 function skidTick(dt){for(const k of SKM){if(k.l<=0)continue;k.l-=dt;k.m.material.opacity=Math.max(0,.32*Math.min(1,k.l/2));if(k.l<=0)k.m.visible=false}}
 function drive(c,thr,st,dt){const boost=c.boost&&c.ni>0;
+  if(HILL&&c.air){if(boost)c.ni=Math.max(0,c.ni-28*dt);c.h+=st*.9*dt;c.vx*=1-.04*dt;c.vz*=1-.04*dt;c.x+=c.vx*dt;c.z+=c.vz*dt;const ff=-Math.sin(c.h),fz2=-Math.cos(c.h);c.v=c.vx*ff+c.vz*fz2;c.slip=0;c.brk=false;for(const f of c.m.userData.fl){f.visible=boost&&thr>0;f.scale.y=R(1.1,2.2)}return}
   if(boost)c.ni=Math.max(0,c.ni-28*dt);else c.ni=Math.min(100,c.ni+5*dt);
   const fx=-Math.sin(c.h),fz=-Math.cos(c.h),lx=-Math.cos(c.h),lz=Math.sin(c.h);
   let vf=c.vx*fx+c.vz*fz,vl=c.vx*lx+c.vz*lz;const max=boost?36:23,pv=vf;
   if(thr>0){if(vf<-.5)vf=Math.min(0,vf+34*thr*dt);else vf+=(boost?48:28)*thr*dt*Math.max(.12,1-vf/max)}
   else if(thr<0){if(vf>.5)vf=Math.max(0,vf+34*thr*dt);else vf+=17*thr*dt*Math.max(0,1+vf/11)}
   else vf-=Math.sign(vf)*Math.min(Math.abs(vf),(3+Math.abs(vf)*.3)*dt);
-  if(HILL){const sl=(HT(c.x+fx,c.z+fz)-HT(c.x-fx,c.z-fz))/2;vf-=sl*8*dt}
+  if(HILL){const g=HN(c.x,c.z);vf-=(g[0]*fx+g[1]*fz)*11*dt;vl-=(g[0]*lx+g[1]*lz)*9*dt}
   if(vf>max)vf=Math.max(max,vf-30*dt);
   const spd=Math.abs(vf),lock=.62/(1+spd*.045);c.steer+=(st*lock-c.steer)*Math.min(1,dt*7);
   c.vx=fx*vf+lx*vl;c.vz=fz*vf+lz*vl;
@@ -879,7 +880,25 @@ function ctrlP(dt){const P=S.P;
     P.thrIn=thr;drive(P,thr,st,dt);
     P.ta=P.h;if(act&&(kbOn('fire')||mDown||fHold||padv('fire')>.5||(CTL.auto&&touchUI&&autoAim(P))))pShoot(false);{const rx=P.x-Math.sin(P.h)*22,rz=P.z-Math.cos(P.h)*22;ret.position.set(rx,.2+HT(rx,rz),rz)}ret.visible=true;
   }else ret.visible=false;}
-function syncCars(dt){  for(const c of S.cars){if(!c.alive)continue;c.m.rotation.order='YXZ';c.m.position.set(c.x,(c.hit>0?.2:0)+HT(c.x,c.z),c.z);if(HILL){const[sp,sr]=slopeRot(c.x,c.z,c.h),k=Math.min(1,dt*10);c.tp=(c.tp||0)+(sp-(c.tp||0))*k;c.tr=(c.tr||0)+(sr-(c.tr||0))*k}else c.tp=c.tr=0;c.m.rotation.set(c.pitch+c.tp,c.h,c.roll+c.tr);c.m.userData.t.rotation.y=c.ta-c.h;c.m.userData.sh.visible=c.sh>0&&!(c.sh<1.2&&Math.floor(c.sh*8)%2);const u=c.m.userData;for(const w of u.wh){w.rotation.x-=c.v*dt/(w.userData.r||.47);if(w.userData.f)w.rotation.y=c.steer}u.mf.visible=c.mft>0&&!(c===S.P&&camMode==='fp');if(u.spin){c.bsp=Math.min(28,Math.max(0,(c.bsp||0)+(c.mft>0?90:-12)*dt));u.spin.rotation.z+=c.bsp*dt}if(c.mft>0){c.mft-=dt;u.mf.rotation.z=R(0,3)}if(HQ&&Math.abs(c.v)>8&&Math.random()<dt*16&&Math.hypot(c.x-S.P.x,c.z-S.P.z)<70)dust(c.x+Math.sin(c.h)*2.1+R(-.9,.9),c.z+Math.cos(c.h)*2.1)}}
+// hill physics: vertical motion (jumps over crests), landing, suspension and body tilt from the four wheel contact points
+const HG=15;
+function hillCar(c,dt){const g=HT(c.x,c.z);dt=Math.min(dt,.05);
+  if(c.vy==null||!isFinite(c.y)||Math.abs(g-(c.gl!=null?c.gl:g))>3){c.y=g;c.vy=0;c.gl=g;c.sq=0;c.sqv=0;c.tp=c.tp||0;c.tr=c.tr||0;c.tpv=0;c.trv=0;c.air=false}
+  const gv=cl((g-c.gl)/Math.max(dt,.001),-30,30);c.gl=g;
+  c.vy-=HG*dt;c.y+=c.vy*dt;
+  if(c.y<=g){const imp=c.vy-gv;if(c.air&&imp<-4)hillLand(c,-imp);c.y=g;c.vy=gv;c.air=false;c.at=0}
+  else{c.air=c.y>g+.3;if(c.air)c.at=(c.at||0)+dt}
+  // suspension (body bob)
+  c.sqv+=(-170*c.sq-13*c.sqv)*dt;c.sq=cl(c.sq+c.sqv*dt,-.45,.3);
+  // tilt: spring toward the plane of the wheel contacts; in the air the nose slowly drops
+  const fx=-Math.sin(c.h),fz=-Math.cos(c.h),rx=Math.cos(c.h),rz=-Math.sin(c.h),hb=1.6,ht=1.05;let tp,tr,k;
+  if(c.air){tp=-.16;tr=0;k=5}else{tp=Math.atan((HT(c.x+fx*hb,c.z+fz*hb)-HT(c.x-fx*hb,c.z-fz*hb))/(2*hb));tr=Math.atan((HT(c.x+rx*ht,c.z+rz*ht)-HT(c.x-rx*ht,c.z-rz*ht))/(2*ht));k=110}
+  c.tpv+=(k*(tp-c.tp)-(c.air?2:13)*c.tpv)*dt;c.tp+=c.tpv*dt;c.trv+=(k*(tr-c.tr)-(c.air?2:13)*c.trv)*dt;c.tr+=c.trv*dt}
+function hillLand(c,imp){c.sqv-=Math.min(imp,22)*.16;c.tpv+=R(-.5,.5)*imp*.05;const near=Math.hypot(c.x-S.P.x,c.z-S.P.z);
+  if(c===S.P&&!(NET&&c!==viewCar()))S.shake=Math.max(S.shake,Math.min(.7,imp*.035));
+  if(near<70){for(let k=0;k<(imp>10?6:3);k++)dust(c.x+R(-1.4,1.4),c.z+R(-2,2));if(imp>9)boomThud(c.x,c.z,imp)}}
+function boomThud(x,z,imp){if(muted||!AC||!MG)return;const v=att(x,z,60);if(v<.02)return;snd(70+R(0,20),.18,'sine',Math.min(.12,imp*.006)*v,40)}
+function syncCars(dt){  for(const c of S.cars){if(!c.alive)continue;c.m.rotation.order='YXZ';if(HILL){hillCar(c,dt);c.m.position.set(c.x,c.y+c.sq+(c.hit>0?.2:0),c.z)}else{c.tp=c.tr=0;c.m.position.set(c.x,c.hit>0?.2:0,c.z)}c.m.rotation.set(c.pitch+c.tp,c.h,c.roll+c.tr);c.m.userData.t.rotation.y=c.ta-c.h;c.m.userData.sh.visible=c.sh>0&&!(c.sh<1.2&&Math.floor(c.sh*8)%2);const u=c.m.userData;for(const w of u.wh){w.rotation.x-=c.v*dt/(w.userData.r||.47);if(w.userData.f)w.rotation.y=c.steer}u.mf.visible=c.mft>0&&!(c===S.P&&camMode==='fp');if(u.spin){c.bsp=Math.min(28,Math.max(0,(c.bsp||0)+(c.mft>0?90:-12)*dt));u.spin.rotation.z+=c.bsp*dt}if(c.mft>0){c.mft-=dt;u.mf.rotation.z=R(0,3)}if(HQ&&Math.abs(c.v)>8&&Math.random()<dt*16&&Math.hypot(c.x-S.P.x,c.z-S.P.z)<70)dust(c.x+Math.sin(c.h)*2.1+R(-.9,.9),c.z+Math.cos(c.h)*2.1)}}
 function update(dt){const P=S.P,Z=S.Z;S.t+=dt;
   // zone
   const ph=PHASES[Math.min(Z.ph,PHASES.length-1)];Z.t-=dt;
@@ -932,7 +951,7 @@ let GA2=.6;function camTick(dt){if(mode==='garage'){GA+=dt*.35;const nar=cam.asp
   if(mode==='menu'&&S){GA2+=dt*.22;const P={x:0,z:0},nar=cam.aspect<1,r=nar?12:9;cam.position.set(P.x+Math.sin(GA2)*r,nar?4.2:3,P.z+Math.cos(GA2)*r);const off=!nar&&box.clientWidth<=760?2.4:0;cam.lookAt(P.x+Math.cos(GA2)*off,nar?.4:1,P.z-Math.sin(GA2)*off);if(Math.abs(cam.fov-baseFov)>.05){cam.fov=baseFov;cam.updateProjectionMatrix()}sky.position.copy(cam.position);sunFollow(P.x,P.z);return}
   const P=viewCar(),k=Math.min(1,dt*2.6),narrow=cam.aspect<1;
   S.cy+=wrap(P.h-S.cy)*k;const cy=S.cy,back=narrow?17:14,up=narrow?14:10.5;
-  {const cx=P.x+Math.sin(cy)*back,cz=P.z+Math.cos(cy)*back,py=HT(P.x,P.z),ty=Math.max(py+up,HT(cx,cz)+4,HT((cx+P.x)/2,(cz+P.z)/2)+5);S.camY=S.camY==null||!HILL?ty:S.camY+(ty-S.camY)*Math.min(1,dt*4);S.camLY=S.camLY==null||!HILL?py+.6:S.camLY+(py+.6-S.camLY)*Math.min(1,dt*6);cam.position.set(cx,S.camY,cz);cam.lookAt(P.x-Math.sin(cy)*7,S.camLY,P.z-Math.cos(cy)*7)}sky.position.copy(cam.position);sunFollow(P.x-Math.sin(cy)*16,P.z-Math.cos(cy)*16);
+  {const cx=P.x+Math.sin(cy)*back,cz=P.z+Math.cos(cy)*back,py=HILL&&P.m?P.m.position.y:0,ty=Math.max(py+up,HT(cx,cz)+4,HT((cx+P.x)/2,(cz+P.z)/2)+5);S.camY=S.camY==null||!HILL?ty:S.camY+(ty-S.camY)*Math.min(1,dt*4);S.camLY=S.camLY==null||!HILL?py+.6:S.camLY+(py+.6-S.camLY)*Math.min(1,dt*6);cam.position.set(cx,S.camY,cz);cam.lookAt(P.x-Math.sin(cy)*7,S.camLY,P.z-Math.cos(cy)*7)}sky.position.copy(cam.position);sunFollow(P.x-Math.sin(cy)*16,P.z-Math.cos(cy)*16);
   const tf=baseFov+(P.boost&&P.ni>0&&mode==='play'?8:0);if(Math.abs(cam.fov-tf)>.05){cam.fov+=(tf-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix()}
   if(S.shake>.02){cam.position.x+=R(-1,1)*S.shake*.6;cam.position.y+=R(-1,1)*S.shake*.5}}
 const mp=$('map'),mctx=mp.getContext('2d');
