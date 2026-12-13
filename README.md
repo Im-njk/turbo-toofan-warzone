@@ -65,7 +65,7 @@ The `android/` folder is a small native Android app that shows the game in a ful
 
 ## Map props
 
-`models/props/` holds realistic rocks, trees, barrels, crates, tyres, a statue and road barriers used across the ten maps, plus `gun.glb`, the minigun mounted on every car's roof (its barrels spin while firing). Each is simplified to about 1.5–3.5k triangles with 512px textures and Draco compression; files ending `_lo` are lighter versions (a few hundred triangles, sharing the textures of the full model) used on Low graphics and for small or far objects. If the folder is missing the game falls back to its built-in low-poly shapes, so nothing breaks.
+`models/props/` holds realistic rocks, trees, barrels, crates, tyres, a statue and road barriers used across the ten maps, plus `wreck_sports.glb`, `wreck_muscle.glb` and `wreck_offroad.glb` (burnt, dented versions of the three cars that stay on the map as solid obstacles when a car is destroyed), and `gun.glb`, the minigun mounted on every car's roof (its barrels spin while firing). Each is simplified to about 1.5–3.5k triangles with 512px textures and Draco compression; files ending `_lo` are lighter versions (a few hundred triangles, sharing the textures of the full model) used on Low graphics and for small or far objects. If the folder is missing the game falls back to its built-in low-poly shapes, so nothing breaks.
 
 ## Credits
 

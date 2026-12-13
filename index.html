@@ -522,7 +522,7 @@ function loadCarModels(){if(!T.GLTFLoader)return;const ld=new T.GLTFLoader();
     for(const[style,m]of Object.entries(man)){if(!STY[style]||!m||!m.url)continue;
       ld.load(m.url,gl=>{let tri=0;gl.scene.traverse(x=>{if(x.isMesh&&x.geometry){const gg=x.geometry;tri+=(gg.index?gg.index.count:gg.attributes.position.count)/3}});
         CARM[style]=Object.assign({scene:gl.scene},m);console.info(`[models] ${style}: ${m.url} (${Math.round(tri)} triangles)`);modelsChanged()},undefined,e=>console.warn('[models] load failed',m.url,e))}},undefined,()=>{})}
-const PROPN=['rock_a','rock_b','rock_c','rock_dark','rock_moss_a','rock_moss_b','rock_moss_c','crate','stump','statue','tyre','barrel','barrel_red','barrier','tree_desert','rock_a_lo','rock_b_lo','rock_c_lo','rock_dark_lo','rock_moss_a_lo','rock_moss_b_lo','rock_moss_c_lo','stump_lo','tree_desert_lo','crate_lo','tyre_lo','barrel_lo','barrel_red_lo','statue_lo','barrier_lo','gun'],PROPM={},ptc={};
+const PROPN=['rock_a','rock_b','rock_c','rock_dark','rock_moss_a','rock_moss_b','rock_moss_c','crate','stump','statue','tyre','barrel','barrel_red','barrier','tree_desert','rock_a_lo','rock_b_lo','rock_c_lo','rock_dark_lo','rock_moss_a_lo','rock_moss_b_lo','rock_moss_c_lo','stump_lo','tree_desert_lo','crate_lo','tyre_lo','barrel_lo','barrel_red_lo','statue_lo','barrier_lo','gun','wreck_sports','wreck_muscle','wreck_offroad'],PROPM={},ptc={};
 function loadProps(){if(!T.GLTFLoader)return;const ld=new T.GLTFLoader();if(T.DRACOLoader){const d=new T.DRACOLoader();d.setDecoderPath(DRACO_PATH);ld.setDRACOLoader(d)}let left=PROPN.length;
   const fin=()=>{if(--left)return;for(const n of Object.keys(PROPM)){if(!n.endsWith('_lo'))continue;const hi=PROPM[n.slice(0,-3)];if(!hi){delete PROPM[n];continue}const by={},all=[];hi.sc.traverse(m=>{if(m.isMesh){by[m.material.name]=m.material;all.push(m.material)}});PROPM[n].sc.traverse(m=>{if(m.isMesh)m.material=by[m.material.name]||all[0]})}console.info('[props] '+Object.keys(PROPM).length+'/'+PROPN.length+' loaded');if(Object.keys(PROPM).length&&mode==='menu'&&!NET){buildMap(MI,MSEED);if(PROPM.gun)modelsChanged()}};
   for(const n of PROPN)ld.load('models/props/'+n+'.glb',gl=>{const sc=gl.scene;sc.updateMatrixWorld(true);const b=new T.Box3().setFromObject(sc);
@@ -637,7 +637,10 @@ function mkBarrel(){{const m=prop('barrel_red',{h:1.65});if(m){part(GP,SH,[1.9,1
   for(const y of[.35,1.25])part(new T.TorusGeometry(.73,.06,6,20).rotateX(Math.PI/2),L('#8e1e10','paint'),[1,1,1],[0,y,0],g);
   part(new T.CylinderGeometry(.7,.7,.04,18),L('#9b2414','paint'),[1,1,1],[0,1.61,0],g);part(new T.CylinderGeometry(.3,.3,.05,3),G('#ffd23f',1.5),[1,1,1],[0,1.64,0],g);
   part(new T.CylinderGeometry(.73,.73,.28,18),G('#ffcc22',.9),[1,1,1],[0,.8,0],g);mergeTree(g,new Set());return g}
-function mkWreck(){const g=new T.Group(),b=L('#2a2522'),c=L('#151210');part(GP,SH,[3,1,5],[0,.03,0],g);part(GB,b,[2.1,.6,4],[0,.55,0],g);part(GB,c,[1.7,.45,1.7],[0,1.08,.25],g);
+function mkWreck(st){{const P=PROPM['wreck_'+st],MD=CARM[st];if(P&&MD){const g=new T.Group(),w=new T.Group(),c=P.sc.clone(true);c.rotation.y=MD.rotY||0;w.add(c);w.updateMatrixWorld(true);
+    let b=new T.Box3().setFromObject(w);const s=b.getSize(new T.Vector3()),k=(MD.len||CAR_LEN[st]||4.8)/Math.max(s.z,.01);w.scale.setScalar(k);w.updateMatrixWorld(true);b.setFromObject(w);
+    w.position.set(-(b.min.x+b.max.x)/2,-b.min.y-.05,-(b.min.z+b.max.z)/2);g.add(w);part(GP,SH,[s.x*k+1,1,s.z*k+.8],[0,.03,0],g);g.userData.len=s.z*k;g.userData.wid=s.x*k;mergeTree(g,new Set());return g}}
+  const g=new T.Group(),b=L('#2a2522'),c=L('#151210');part(GP,SH,[3,1,5],[0,.03,0],g);part(GB,b,[2.1,.6,4],[0,.55,0],g);part(GB,c,[1.7,.45,1.7],[0,1.08,.25],g);
   for(const x of[-1,1])for(const z of[-1.3,1.3]){const w=part(GT,c,[1,1,1],[x*1.02,.32,z],g);w.rotation.z=R(-.3,.3)}part(GB,L('#3a3634','metal'),[.9,.2,.9],[0,1.4,.2],g);mergeTree(g,new Set());return g}
 const NAMES=['Goli Raja','Pappu Pistol','Toofan Singh','Dhamaka Didi','Chhota Chetak','Babloo Bazooka','Rocket Rani','Tinku Turbo','Golu Gunner','Sultan Smash','Jhatka Jaggu','Bijli Bai','Kaalu Kraken','Lattu Lal','Masti Mohan','Pataka Pinky'];
 const COLS=['#d63a2f','#f2f2f2','#e0a21b','#7a2fd6','#2fa84f','#2b2b2f','#e0569b','#8b5a2b','#5a6b7a','#c2410c','#3f51b5','#9e9d24','#00897b','#6d4c41','#ad1457'];
@@ -743,7 +746,7 @@ function enterFull(){box.classList.add('full');document.body.classList.add('full
 function exitFull(){try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
 function toggleCam(){camMode=camMode==='fp'?'tp':'fp';camLabel();try{localStorage.setItem('ttCam',camMode)}catch(e){}if(mode==='play')msg(camMode==='fp'?'FIRST PERSON':'THIRD PERSON',900)}
 let mode='menu',S=null,keys={},nitroHold=false,mDown=false,fHold=false,last=0,mouseAim=false,mx=0,mz=0,joy=null,touchUI=false;
-function clearAll(){if(!S)return;for(const p of S.pr)hissStop(p.hs);for(const c of S.cars){scene.remove(c.m);if(c.tag)c.tag.remove()}for(const a of[S.pr,S.pk,S.bar,S.wr])for(const o of a)scene.remove(o.m);hud.feed.innerHTML='';hud.ft.innerHTML=''}
+function clearAll(){for(let i=rocks.length-1;i>=0;i--)if(rocks[i].wr)rocks.splice(i,1);if(!S)return;for(const p of S.pr)hissStop(p.hs);for(const c of S.cars){scene.remove(c.m);if(c.tag)c.tag.remove()}for(const a of[S.pr,S.pk,S.bar,S.wr])for(const o of a)scene.remove(o.m);hud.feed.innerHTML='';hud.ft.innerHTML=''}
 function mkFighter(name,col,bot,i,n){const a=i/n*Math.PI*2+.3,x=Math.sin(a)*95,z=Math.cos(a)*95,h=Math.atan2(x,z);
   const look=bot?randomLook(col):Object.assign({},CFG),m=car(look);scene.add(m);m.position.set(x,0,z);m.rotation.y=h;
   const c={m,look,name,col,bot,style:look.style,x,z,h,v:0,vx:0,vz:0,steer:0,pitch:0,roll:0,slip:0,ta:h,hp:bot?M.bhp:100,max:bot?M.bhp:100,sh:0,cd:0,mcd:0,mis:bot?1+Math.floor(R(0,2)):3,ammo:15,rl:0,ni:100,alive:true,kills:0,rc:0,hit:0,boost:false,ai:{t:0,dir:Math.random()<.5?1:-1,err:0,gx:0,gz:0}};
@@ -789,7 +792,8 @@ function blast(x,z,rad,dmg,by){ev('b',x,z);burst(x,.8,z,26,1.2);boom(true,x,z);c
 function explodeBarrel(b,by){if(b.dead)return;b.dead=1;ev('x',b.id);scene.remove(b.m);blast(b.x,b.z,8,45,by)}
 function killCar(c,by,pl){if(!c.alive)return;c.alive=false;c.hp=0;c.place=pl||aliveN()+1;ev('k',c.nid,by?by.nid:-1,c.place);if(c===S.P&&by&&by!==c)SPEC=by;
   burst(c.x,1,c.z,40,1.5);boom(true,c.x,c.z);scene.remove(c.m);if(c.tag)c.tag.remove();
-  const w=mkWreck();w.position.set(c.x,0,c.z);w.rotation.set(0,c.h,R(-.15,.15));scene.add(w);S.wr.push({m:w,x:c.x,z:c.z,t:0});
+  const w=mkWreck(c.style);w.position.set(c.x,0,c.z);w.rotation.set(0,c.h,w.userData.len?R(-.04,.04):R(-.15,.15));scene.add(w);S.wr.push({m:w,x:c.x,z:c.z,t:0});
+  {const ln=w.userData.len||4.6,wd=w.userData.wid||2.1,r=Math.max(.8,wd*.45),sx=Math.sin(c.h),sz=Math.cos(c.h);for(const d of[-ln*.27,ln*.27])rocks.push({x:c.x+sx*d,z:c.z+sz*d,r,wr:1})}
   if(!(NET&&NET.role==='client')){spawnPick(c.x,c.z,pick(['h','m','s','n']));if(by&&by!==c&&by.alive)by.kills++}
   const me=c===S.P||by===S.P;
   feed(by&&by!==c?`${by.name} ne ${c.name} ko udaaya`:`${c.name} khatam`,me);
