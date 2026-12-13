@@ -9,8 +9,8 @@ A 3D car-combat battle royale that runs entirely in the browser. Drive an armed 
 ## Features
 
 - **Battle royale:** 6, 10 or 15 cars (Aasaan / Mushkil / Toofani), shrinking zone, kill feed, minimap, name tags
-- **Rocks:** tall rocks are walls you bounce off, but about 4 in 10 rocks on the rocky maps are low and sloped — drive straight over them, or hit them fast to jump; bots drive over them too and low ones don't stop bullets
-- **11 maps:** Registan, Barfistan, Hara Jungle, Jwalamukhi, Raat ka Shehar, Samundar Kinara, Mangal Grah, Prachin Khandhar, Kabadkhana, Zehreela Daldal and Pahadi Ghaati — each with its own sky, terrain, obstacles, props and weather. Pahadi Ghaati has real rolling hills and valleys with slope physics: cars slow down uphill, speed up downhill and slide on side slopes, fly off crests at speed (little air control), land with suspension bounce, dust and camera shake, and tilt to fit all four wheels to the ground
+- **Rocks:** tall rocks are walls you bounce off, but about 4 in 10 rocks are low and sloped — drive straight over them, or hit them fast to jump; bots drive over them too and low ones don't stop bullets
+- **Map — Pahadi Ghaati:** a green hilly valley with real rolling hills and valleys and slope physics: cars slow down uphill, speed up downhill and slide on side slopes, fly off crests at speed (little air control), land with suspension bounce, dust and camera shake, and tilt to fit all four wheels to the ground
 - **Garage:** body style (Formula racer / Muscle car / Monster truck), body and accent colours, stripes, spoiler, rims, spikes, roof light, neon underglow
 - **Physics:** bicycle-model steering (a car at rest cannot turn; turning radius grows with speed), progressive steering, braking before reverse, tyre grip and drifting with skid marks, body roll and pitch, momentum-based collisions
 - **Weapons:** fixed forward twin guns (15-round magazine, 3 s reload), homing missiles, nitro ramming, explosive barrels
@@ -66,12 +66,12 @@ The `android/` folder is a small native Android app that shows the game in a ful
 
 ## Map props
 
-`models/props/` holds realistic rocks, trees, barrels, crates, tyres, a statue and road barriers used across the maps, plus `wreck_sports.glb`, `wreck_muscle.glb` and `wreck_offroad.glb` (burnt, dented versions of the three cars that stay on the map as solid obstacles when a car is destroyed), and `gun.glb`, the minigun mounted on every car's roof (its barrels spin while firing). Each is simplified to about 1.5–3.5k triangles with 512px textures and Draco compression; files ending `_lo` are lighter versions (a few hundred triangles, sharing the textures of the full model) used on Low graphics and for small or far objects. If the folder is missing the game falls back to its built-in low-poly shapes, so nothing breaks.
+`models/props/` holds the realistic rocks and explosive barrel, `wreck_sports.glb`, `wreck_muscle.glb` and `wreck_offroad.glb` (burnt, dented versions of the three cars that stay on the map as solid obstacles when a car is destroyed), and `gun.glb`, the minigun mounted on every car's roof (its barrels spin while firing). Props are simplified with Draco compression; files ending `_lo` are lighter versions sharing the full model's textures, used on Low graphics and for small objects. If the folder is missing the game falls back to its built-in low-poly shapes, so nothing breaks.
 
 ## Credits
 
 - Sports (formula) car model: ["( FREE ) Formula One LP-830 SDC"](https://sketchfab.com/3d-models/aeebdfa53e294e0390f3c2e8bbfe31b6) by Lambo_SC04, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: livery texture (with third-party logos) and branded tyre texture removed, body made paintable, compressed.
 - Muscle car model: ["Classic Muscle car"](https://sketchfab.com/3d-models/641efc889e5f4543bae51d0922e6f4b3) by Lexyc16, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: body made paintable, wheels renamed, compressed.
 - Monster truck model: ["[Monster Truck Game] Bootleg Bigfoot"](https://sketchfab.com/3d-models/33098ac994d7437f83c235033b849bc6) by Jorma Rysky, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: one of the five truck variants kept, tyres split into four wheels, red parts made paintable, simplified, textures resized, compressed.
-- Map props (rocks, quiver tree, tree stump, barrels, wooden crate, old tyre, horse statue, concrete barrier): [Poly Haven](https://polyhaven.com/models), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Changes: simplified, textures resized, compressed.
+- Map props (rocks, explosive barrel): [Poly Haven](https://polyhaven.com/models), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Changes: simplified, textures resized, compressed.
 - Roof gun model: ["Low-Poly M134 Minigun"](https://sketchfab.com/3d-models/eed0c95de51b4895a48c5729582732cc) by TastyTony, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: rig baked to static mesh, barrels split out so they spin, recoloured, simplified, compressed.
