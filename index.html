@@ -248,7 +248,7 @@ body.full{overflow:hidden}.top[hidden]{display:none}
       <div class="bars"><div id="st"></div><div class="bar"><span>HP</span><i><b id="hp"></b></i></div><div class="bar"><span>NITRO</span><i><b id="ni"></b></i></div></div>
     </div>
     <div class="joy" id="joy"><i id="knob"></i></div>
-    <div class="joyhint">Ungli rakh ke ghumao</div>
+    <div class="joyhint">Ungli rakh ke ghumao<br><small>neeche kheecho = reverse</small></div>
     <div class="tc" id="tc"><button class="rb" id="stl" aria-label="Left mudo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="rb" id="str" aria-label="Right mudo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="rb" id="gas" aria-label="Gas"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fl" d="M12 3l7.5 8.5H15V20H9v-8.5H4.5z"/></svg></button><button class="rb" id="brk" aria-label="Brake"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 12h6"/></svg></button><button class="rb" id="mis" aria-label="Missile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3 2.4 4 5.8 4 8.8v4.7H8v-4.7c0-3 1-6.4 4-8.8z"/><path d="M8 12.5l-3 3v3.5l3-2M16 12.5l3 3v3.5l-3-2"/><path d="M10.2 19l1.8 2.8 1.8-2.8"/></svg><b class="cnt" id="cnt_mis"></b></button><button class="rb" id="fire" aria-label="Fire"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/><circle class="fl" cx="12" cy="12" r="1.6"/></svg><b class="cnt" id="cnt_fire"></b></button><button class="rb" id="nitro" aria-label="Nitro boost (hold)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fl" d="M13.5 2L5 13.5h6L9.8 22 19 10h-6.2z"/></svg></button><button class="rb" id="camb" aria-label="Camera badlo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8h3.5l2-2.8h6l2 2.8h3.5V19h-17z"/><circle cx="12" cy="13" r="3.4"/></svg></button></div>
     <div class="lyt" id="lyt" hidden><span>Buttons ko drag karke jagah badlo</span><button id="lytReset">Reset</button><button id="lytDone">Done</button></div>
     <div class="garage" id="garage" hidden></div>
@@ -868,7 +868,11 @@ function bot(c,dt){const ai=c.ai,Z=S.Z;ai.t-=dt;
 function ctrlP(dt){const P=S.P;
   if(P.alive){
     let thr=0,st=0;const act=mode==='play';
-    if(!act){}else if(joy&&joy.m>.15){const cy=S.cy,wx=Math.cos(cy)*joy.x+(-Math.sin(cy))*(-joy.y),wz=(-Math.sin(cy))*joy.x+(-Math.cos(cy))*(-joy.y);const diff=wrap(Math.atan2(-wx,-wz)-P.h);st=cl(diff*2.6,-1,1);thr=joy.m*(Math.abs(diff)>2.3?.3:1)}
+    if(!act){}else if(joy&&joy.m>.15){const cy=S.cy,wx=Math.cos(cy)*joy.x+(-Math.sin(cy))*(-joy.y),wz=(-Math.sin(cy))*joy.x+(-Math.cos(cy))*(-joy.y);const tg=Math.atan2(-wx,-wz),diff=wrap(tg-P.h),ad=Math.abs(diff);
+      // stick pulled back (behind the car) = brake, then reverse; the rear swings toward the stick
+      if(ad>2.05)P.rev=true;else if(ad<1.55)P.rev=false;
+      if(P.rev){const vf=-(P.vx*Math.sin(P.h)+P.vz*Math.cos(P.h));thr=-joy.m;st=vf>1?0:-cl(wrap(tg+Math.PI-P.h)*2.6,-1,1)}
+      else{st=cl(diff*2.6,-1,1);thr=joy.m}}
     else{thr=(kbOn('gas')?1:0)-(kbOn('brake')?1:0);st=(kbOn('left')?1:0)-(kbOn('right')?1:0);
       if(tGas||tBrk||tL||tR){thr=(tGas?1:0)-(tBrk?1:0);st=(tL?1:0)-(tR?1:0)}
       if(PAD){const g=padv('gas'),b=padv('brake');if(g>.05||b>.05)thr=g-b;const ax=PAD.axes[0]||0;if(Math.abs(ax)>.18)st=-Math.sign(ax)*Math.min(1,(Math.abs(ax)-.18)/.8);if(padBtn(14))st=1;if(padBtn(15))st=-1}}
@@ -1146,7 +1150,7 @@ cv.addEventListener('pointerdown',e=>{if(mode!=='play'||!S.P.alive)return;
   if(e.pointerType==='mouse'){aimAt(e);if(e.button===0){mDown=true;pShoot(false)}else if(e.button===2)pShoot(true);return}
   if(!touchUI){touchUI=true;box.classList.add('touch')}mouseAim=false;
   const r=box.getBoundingClientRect();if(CTL.scheme==='joy'&&e.clientX<r.left+r.width*.5&&!joy){joy={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:0,y:0,m:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}jy.style.left=(e.clientX-r.left)+'px';jy.style.top=(e.clientY-r.top)+'px';jy.style.display='block';kn.style.transform=''}});
-for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{if(joy&&e.pointerId===joy.id){joy=null;jy.style.display='none'}});
+for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{if(joy&&e.pointerId===joy.id){joy=null;if(S&&S.P)S.P.rev=false;jy.style.display='none'}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 if(matchMedia('(hover:none)').matches){touchUI=true;box.classList.add('touch')}
 
