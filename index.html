@@ -1084,7 +1084,7 @@ ov.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)ret
   else if(t==='map'){buildMap(+a.dataset.i);reset();showMenu();const b=ov.querySelector('.mapc.on');if(b)b.focus({preventScroll:true})}
   else if(t==='garage')openGarage();else pause(false)});
 pb.addEventListener('click',()=>pause(mode==='play'));
-function toggleSnd(){muted=!muted;if(MG)MG.gain.setTargetAtTime(muted?0:.9,AC.currentTime,.05);mb.textContent='Sound: '+(muted?'Off':'On')}
+function toggleSnd(){muted=!muted;if(MG){MG._v=null;mixVol(false)}mb.textContent='Sound: '+(muted?'Off':'On')}
 mb.addEventListener('click',toggleSnd);
 $('pz').addEventListener('click',()=>pause(true));$('vmic').addEventListener('click',()=>vcMic());
 const SPK_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',SPK_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
@@ -1247,12 +1247,14 @@ function vcUI(){const b=document.getElementById('vmic');if(b){b.hidden=!NET;b.cl
   box.classList.toggle('mp',!!NET)}
 function vcCtl(){return `<div class="vrow"><button class="vmicb ${VC.on?'on':''}" data-act="mpmic">${MIC_SVG}<span>Mic: ${VC.on?'On':'Off'}</span></button><label class="vvol">Awaaz<input type="range" id="vvol" min="0" max="100" step="5" value="${VC.vol}" aria-label="Doosron ki awaaz"></label></div>`}
 function rms(an,buf){an.getByteTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;s+=v*v}return Math.sqrt(s/buf.length)}
-function vcTick(dt){if(!NET||(VC.t-=dt)>0)return;VC.t=.15;const talk=[];
+// multiplayer: game sounds play quieter so teammates can be heard, and dip further while someone is talking
+function mixVol(talking){if(!MG||!AC)return;const v=muted?0:.9*(NET?(talking?.25:.55):1);if(Math.abs(v-(MG._v==null?-1:MG._v))<.01)return;MG._v=v;MG.gain.setTargetAtTime(v,AC.currentTime,talking?.06:.45)}
+function vcTick(dt){if(!NET){if(MG&&MG._v!==(muted?0:.9))mixVol(false);return}if((VC.t-=dt)>0)return;VC.t=.15;const talk=[];
   for(const o of VC.peers.values()){o.lvl=o.an&&!VC.mute.has(o.pid)?rms(o.an,o.buf):0;if(o.lvl>TALK)talk.push(VC.names.get(o.pid)||'?')}
   VC.lvl=VC.on&&VC.an?rms(VC.an,VC.buf):0;
   for(const li of ov.querySelectorAll('.plist li[data-pid]')){const pid=li.dataset.pid,o=VC.peers.get(pid);li.classList.toggle('talk',pid===NET.peer.id?VC.lvl>TALK:!!(o&&o.lvl>TALK));li.classList.toggle('vc',pid===NET.peer.id||!!(o&&o.el))}
   const vt=document.getElementById('vtalk');if(vt){const t=(VC.lvl>TALK?['Aap']:[]).concat(talk);vt.innerHTML=t.map(n=>`<span>${MIC_SVG}${esc(n)}</span>`).join('')}
-  const b=document.getElementById('vmic');if(b)b.classList.toggle('talk',VC.lvl>TALK)}
+  const b=document.getElementById('vmic');if(b)b.classList.toggle('talk',VC.lvl>TALK);mixVol(talk.length>0)}
 
 // ---------- multiplayer (PeerJS, host-authoritative) ----------
 // Room creator's browser runs the full simulation (bots, bullets, zone, damage). Each guest drives its own car locally,
