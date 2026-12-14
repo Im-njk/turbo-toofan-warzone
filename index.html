@@ -595,7 +595,7 @@ function modelBody(MD,o,g,wh){const body=MD.scene.clone(true);body.rotation.y=MD
   const tops=found.filter(n=>{for(let q=n.parent;q&&q!==body;q=q.parent)if(found.includes(q))return false;return true});
   for(const n of tops){const b=new T.Box3().setFromObject(n);if(b.isEmpty())continue;const c=b.getCenter(new T.Vector3()),s2=b.getSize(new T.Vector3());
     const piv=new T.Group();piv.position.copy(c);piv.rotation.order='YXZ';piv.userData.r=Math.max(.15,s2.y/2);piv.userData.f=c.z<0;g.add(piv);piv.updateMatrixWorld(true);piv.attach(n);wh.push(piv)}
-  mergeUnder(body);
+  mergeUnder(body);g.userData.pm=[...own.values()].map(m=>({m,c:m.color.clone(),r:m.roughness,cc:m.clearcoat}));
   const w=bb.max.x-bb.min.x,h=bb.max.y-bb.min.y,l=bb.max.z-bb.min.z;
   return{w,h,l,top:MD.gunY!=null?MD.gunY:bb.max.y,gz:MD.gunZ!=null?MD.gunZ:l*.08,exY:Math.max(.35,h*.3)}}
 // ---------- loading screen: wait for the real 3D models; built-in shapes are only a fallback if a file fails ----------
@@ -723,7 +723,7 @@ function car(o){const g=new T.Group(),style=STY[o.style]?o.style:'sports',pt=L(o
   if(o.neon){const n=part(GP,ADD(o.neon),[W0+1.1,1,L0+1.1],[0,.05,0],g);n.material=n.material.clone();n.material.opacity=.55}
   const sh=part(GS,new T.MeshBasicMaterial({color:'#5fe6e6',transparent:true,opacity:.22,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}),shS,[0,shY,0],g);sh.visible=false;
   const fl=flP.map(([x,y,z,up])=>{const f=part(GK,ADD('#ff8a1f'),[.2,1.4,.2],[x,y,z],g);if(!up)f.rotation.x=Math.PI/2;f.visible=false;return f});
-  g.userData={t:G0.t,sh,fl,wh,mf:G0.mf,gy:G0.gy,spin:G0.spin};return mergeCar(g)}
+  g.userData={pm:g.userData.pm,t:G0.t,sh,fl,wh,mf:G0.mf,gy:G0.gy,spin:G0.spin};return mergeCar(g)}
 const DEF_CFG={style:'sports',col:'#12a3c4',acc:'#f6f6f6',stripes:'center',spoiler:'low',rim:'#cfd4db',spikes:false,bar:false,neon:''};
 let CFG=Object.assign({},DEF_CFG);try{const sv=JSON.parse(localStorage.getItem('ttCar')||'{}');for(const k in DEF_CFG)if(k in sv&&typeof sv[k]===typeof DEF_CFG[k])CFG[k]=sv[k]}catch(e){}
 const HEX=/^#[0-9a-f]{6}$/i;for(const k of['col','acc','rim'])if(!HEX.test(CFG[k]))CFG[k]=DEF_CFG[k];if(CFG.neon&&!HEX.test(CFG.neon))CFG.neon='';
@@ -843,7 +843,7 @@ function enterFull(){box.classList.add('full');document.body.classList.add('full
 function exitFull(){try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
 function toggleCam(){camMode=camMode==='fp'?'tp':'fp';camLabel();try{localStorage.setItem('ttCam',camMode)}catch(e){}if(mode==='play')msg(camMode==='fp'?'FIRST PERSON':'THIRD PERSON',900)}
 let mode='menu',S=null,keys={},nitroHold=false,mDown=false,fHold=false,last=0,mouseAim=false,mx=0,mz=0,joy=null,touchUI=false;
-function clearAll(){for(let i=rocks.length-1;i>=0;i--)if(rocks[i].wr)rocks.splice(i,1);if(!S)return;for(const p of S.pr)hissStop(p.hs);for(const c of S.cars){scene.remove(c.m);if(c.tag)c.tag.remove()}for(const a of[S.pr,S.pk,S.bar,S.wr])for(const o of a)scene.remove(o.m);hud.feed.innerHTML='';hud.ft.innerHTML=''}
+function clearAll(){if(DB)for(const d of DB){d.l=0;d.m.visible=false}for(let i=rocks.length-1;i>=0;i--)if(rocks[i].wr)rocks.splice(i,1);if(!S)return;for(const p of S.pr)hissStop(p.hs);for(const c of S.cars){scene.remove(c.m);if(c.tag)c.tag.remove()}for(const a of[S.pr,S.pk,S.bar,S.wr])for(const o of a)scene.remove(o.m);hud.feed.innerHTML='';hud.ft.innerHTML=''}
 function mkFighter(name,col,bot,i,n){const a=i/n*Math.PI*2+.3,x=Math.sin(a)*95,z=Math.cos(a)*95,h=Math.atan2(x,z);
   const look=bot?randomLook(col):Object.assign({},CFG),m=car(look);scene.add(m);m.position.set(x,0,z);m.rotation.y=h;
   const c={m,look,name,col,bot,style:look.style,x,z,h,v:0,vx:0,vz:0,steer:0,pitch:0,roll:0,slip:0,ta:h,hp:bot?M.bhp:100,max:bot?M.bhp:100,sh:0,cd:0,mcd:0,mis:bot?1+Math.floor(R(0,2)):3,ammo:15,rl:0,ni:100,alive:true,kills:0,rc:0,hit:0,boost:false,ai:{t:0,dir:Math.random()<.5?1:-1,err:0,gx:0,gz:0}};
@@ -995,7 +995,30 @@ function hillLand(c,imp){c.sqv-=Math.min(imp,22)*.16;c.tpv+=R(-.5,.5)*imp*.05;co
   if(c===S.P&&!(NET&&c!==viewCar()))S.shake=Math.max(S.shake,Math.min(.7,imp*.035));
   if(near<70){for(let k=0;k<(imp>10?6:3);k++)dust(c.x+R(-1.4,1.4),c.z+R(-2,2));if(imp>9)boomThud(c.x,c.z,imp)}}
 function boomThud(x,z,imp){if(muted||!AC||!MG)return;const v=att(x,z,60);if(v<.02)return;snd(70+R(0,20),.18,'sine',Math.min(.12,imp*.006)*v,40)}
-function syncCars(dt){  for(const c of S.cars){if(!c.alive)continue;c.m.rotation.order='YXZ';hillCar(c,dt);c.m.position.set(c.x,c.y+c.sq+(c.hit>0?.2:0),c.z);c.m.rotation.set(c.pitch+c.tp,c.h,c.roll+c.tr);c.m.userData.t.rotation.y=c.ta-c.h;c.m.userData.sh.visible=c.sh>0&&!(c.sh<1.2&&Math.floor(c.sh*8)%2);const u=c.m.userData;for(const w of u.wh){w.rotation.x-=c.v*dt/(w.userData.r||.47);if(w.userData.f)w.rotation.y=c.steer}u.mf.visible=c.mft>0&&!(c===S.P&&camMode==='fp');if(u.spin){c.bsp=Math.min(28,Math.max(0,(c.bsp||0)+(c.mft>0?90:-12)*dt));u.spin.rotation.z+=c.bsp*dt}if(c.mft>0){c.mft-=dt;u.mf.rotation.z=R(0,3)}if(HQ&&Math.abs(c.v)>8&&Math.random()<dt*16&&Math.hypot(c.x-S.P.x,c.z-S.P.z)<70)dust(c.x+Math.sin(c.h)*2.1+R(-.9,.9),c.z+Math.cos(c.h)*2.1)}}
+// ---------- damage look: smoke, fire, soot and bits flying off as HP drops ----------
+const DMGH={sports:.75,muscle:1.05,offroad:2.3},SOOT=new (THREE.Color)('#1c1916');let DB=null,dbi=0;
+function debris(c,n){if(!DB){DB=[];const mk=c2=>new T.MeshStandardMaterial({color:c2,roughness:.6,metalness:.4});const dk=mk('#24262a');for(let i=0;i<36;i++){const m=new T.Mesh(GB,dk);m.castShadow=true;m.visible=false;scene.add(m);DB.push({m,l:0,v:[0,0,0],w:[0,0,0]})}}
+  const pc=c.look&&c.look.col||'#888',L2=(CAR_LEN[c.style]||4.8),sh=Math.sin(c.h),ch=Math.cos(c.h),y0=c.m.position.y;
+  for(let i=0;i<n;i++){const d=DB[dbi=(dbi+1)%DB.length],side=Math.random()<.5?-1:1,along=R(-.45,.45)*L2;
+    d.m.material=Math.random()<.65?(d.pm&&d.pc===pc?d.pm:(d.pc=pc,d.pm=new T.MeshStandardMaterial({color:pc,roughness:.35,metalness:.3}))):DB[0].m.material;
+    d.m.visible=true;d.m.position.set(c.x-sh*along+ch*side*1,y0+R(.6,1.2),c.z-ch*along-sh*side*1);d.m.scale.set(R(.35,.8),R(.04,.1),R(.25,.6));d.m.rotation.set(R(0,6),R(0,6),R(0,6));
+    d.v=[c.vx*.6+ch*side*R(3,7),R(4,8),c.vz*.6-sh*side*R(3,7)];d.w=[R(-9,9),R(-9,9),R(-9,9)];d.l=R(7,10);d.rest=false}}
+function debrisTick(dt){if(!DB)return;for(const d of DB){if(d.l<=0)continue;d.l-=dt;const p=d.m.position;
+  if(!d.rest){d.v[1]-=18*dt;p.x+=d.v[0]*dt;p.y+=d.v[1]*dt;p.z+=d.v[2]*dt;d.m.rotation.x+=d.w[0]*dt;d.m.rotation.y+=d.w[1]*dt;d.m.rotation.z+=d.w[2]*dt;
+    const g=SURF(p.x,p.z)+.04;if(p.y<g){p.y=g;if(Math.abs(d.v[1])<2.5){d.rest=true;d.m.rotation.x=R(-.15,.15);d.m.rotation.z=R(-.15,.15)}else{d.v[1]*=-.35;d.v[0]*=.55;d.v[2]*=.55;d.w=d.w.map(w=>w*.5)}}}
+  if(d.l<1)d.m.scale.y=Math.max(.001,d.m.scale.y*.9);if(d.l<=0)d.m.visible=false}}
+function carDamage(c,dt){const f=cl(c.hp/(c.max||100),0,1),u=c.m.userData;
+  // paint gets sooty and dull
+  if(u.pm){const k=(1-f)*.75;if(Math.abs(k-(u.pk||0))>.02){u.pk=k;for(const p of u.pm){p.m.color.copy(p.c).lerp(SOOT,k);p.m.roughness=p.r+(1-p.r)*k*.8;p.m.clearcoat=p.cc*(1-k)}}}
+  // bits fly off at 75 / 50 / 25 %
+  const st=f<.25?3:f<.5?2:f<.75?1:0;if(st>(c.ds||0)){if(Math.hypot(c.x-S.P.x,c.z-S.P.z)<120){debris(c,st===3?4:3);burst(c.x,1,c.z,5,.45,false)}c.ds=st}else if(st<(c.ds||0))c.ds=st;
+  if(f>=.6||Math.hypot(c.x-S.P.x,c.z-S.P.z)>90)return;
+  const fx=-Math.sin(c.h),fz=-Math.cos(c.h),ln=(CAR_LEN[c.style]||4.8)*.3,ex=c.x+fx*ln,ez=c.z+fz*ln,yy=c.m.position.y+(DMGH[c.style]||1)-HT(ex,ez);
+  c.smk=(c.smk||0)+dt*(f<.15?16:f<.35?10:6);
+  while(c.smk>1){c.smk--;smoke(ex+R(-.3,.3),ez+R(-.3,.3),yy,f<.35?R(.6,.95):R(.4,.65))}
+  if(f<.15&&Math.random()<dt*14)trail(ex+R(-.25,.25),ez+R(-.25,.25),yy+HT(ex,ez)+.1);
+  if(f<.35&&Math.random()<dt*2.5)burst(ex,yy,ez,2,.3,false)}
+function syncCars(dt){debrisTick(dt);  for(const c of S.cars){if(!c.alive)continue;carDamage(c,dt);c.m.rotation.order='YXZ';hillCar(c,dt);c.m.position.set(c.x,c.y+c.sq+(c.hit>0?.2:0),c.z);c.m.rotation.set(c.pitch+c.tp,c.h,c.roll+c.tr);c.m.userData.t.rotation.y=c.ta-c.h;c.m.userData.sh.visible=c.sh>0&&!(c.sh<1.2&&Math.floor(c.sh*8)%2);const u=c.m.userData;for(const w of u.wh){w.rotation.x-=c.v*dt/(w.userData.r||.47);if(w.userData.f)w.rotation.y=c.steer}u.mf.visible=c.mft>0&&!(c===S.P&&camMode==='fp');if(u.spin){c.bsp=Math.min(28,Math.max(0,(c.bsp||0)+(c.mft>0?90:-12)*dt));u.spin.rotation.z+=c.bsp*dt}if(c.mft>0){c.mft-=dt;u.mf.rotation.z=R(0,3)}if(HQ&&Math.abs(c.v)>8&&Math.random()<dt*16&&Math.hypot(c.x-S.P.x,c.z-S.P.z)<70)dust(c.x+Math.sin(c.h)*2.1+R(-.9,.9),c.z+Math.cos(c.h)*2.1)}}
 function update(dt){const P=S.P,Z=S.Z;S.t+=dt;
   // zone
   const ph=PHASES[Math.min(Z.ph,PHASES.length-1)];Z.t-=dt;
