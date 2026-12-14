@@ -31,6 +31,8 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 </style>
 </head>
 <body>
+<div id="boot" role="status" aria-live="polite"><div class="logo"><span class="l1">Turbo</span><span class="l2">Toofan</span><span class="l3">Warzone</span></div>
+<div class="bt-bar"><i id="btBar"></i></div><div class="bt-t" id="btTxt">Game load ho raha hai…</div></div>
 <style>
 .top{max-width:1240px;margin:0 auto;padding:16px max(4vw,12px) 14px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 h1{font:400 clamp(24px,4.2vw,40px)/1.05 Bungee,sans-serif;margin:0;color:var(--brick);flex:1 1 auto}
@@ -155,6 +157,11 @@ body.full{overflow:hidden}.top[hidden]{display:none}
 .ov.menu{background:linear-gradient(90deg,rgba(18,7,2,.82) 0%,rgba(18,7,2,.45) 34%,rgba(18,7,2,0) 50%,rgba(18,7,2,.45) 66%,rgba(18,7,2,.82) 100%);padding:clamp(12px,3vh,28px) clamp(14px,3vw,40px);justify-content:center}
 .lp{width:100%;max-width:1180px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr) minmax(0,min(400px,40%));gap:16px;align-items:center;text-align:left}
 .lp-l{grid-column:1;display:grid;gap:clamp(8px,2vh,16px)}.lp-r{grid-column:3;display:grid;gap:clamp(6px,1.4vh,10px);background:rgba(18,7,2,.74);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:clamp(12px,2.4vh,20px);}
+#boot{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(120% 90% at 50% 20%,#2c4a2a 0%,#142016 55%,#0a0f0b 100%);color:#fff;transition:opacity .6s ease;font-family:system-ui,sans-serif}
+#boot.out{opacity:0;pointer-events:none}#boot .logo{transform:rotate(-3deg);transform-origin:center;text-align:center;justify-items:center}
+.bt-bar{width:min(320px,70vw);height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.bt-bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#ffd23f,#ff8a1f);transition:width .25s ease}
+.bt-t{font-size:14px;opacity:.85;letter-spacing:.3px;min-height:1.2em;text-align:center;padding:0 16px}
 .logo{display:grid;line-height:.92;transform:rotate(-3deg);transform-origin:left center}
 .logo span{font-family:Bungee,sans-serif;display:block}
 .logo .l1{font-size:clamp(26px,6vh,52px);color:#ffd23f;text-shadow:0 4px 0 #8a3a0a,0 0 26px rgba(255,170,40,.45)}
@@ -569,18 +576,33 @@ function modelBody(MD,o,g,wh){const body=MD.scene.clone(true);body.rotation.y=MD
   mergeUnder(body);
   const w=bb.max.x-bb.min.x,h=bb.max.y-bb.min.y,l=bb.max.z-bb.min.z;
   return{w,h,l,top:MD.gunY!=null?MD.gunY:bb.max.y,gz:MD.gunZ!=null?MD.gunZ:l*.08,exY:Math.max(.35,h*.3)}}
+// ---------- loading screen: wait for the real 3D models; built-in shapes are only a fallback if a file fails ----------
+const BOOT={n:0,d:0,fail:0,p:new Map(),done:false,to:0};
+function bootAdd(k){if(BOOT.done||BOOT.p.has(k))return;BOOT.n++;BOOT.p.set(k,0);bootUI()}
+function bootProg(k,e){if(BOOT.done||!BOOT.p.has(k)||!e||!e.lengthComputable||!e.total)return;BOOT.p.set(k,Math.min(.99,e.loaded/e.total));bootUI()}
+function bootDone(k,ok){if(BOOT.done||!BOOT.p.has(k)||BOOT.p.get(k)===1)return;BOOT.p.set(k,1);BOOT.d++;if(!ok)BOOT.fail++;bootUI();if(BOOT.d>=BOOT.n)setTimeout(()=>{if(BOOT.d>=BOOT.n)bootFinish()},0)}
+function bootUI(){let s=0;for(const v of BOOT.p.values())s+=v;const pc=BOOT.n?Math.round(s/BOOT.n*100):0;const b=document.getElementById('btBar'),t=document.getElementById('btTxt');
+  if(b)b.style.width=pc+'%';if(t)t.textContent=`3D models load ho rahe hain… ${pc}%`}
+function bootFinish(){if(BOOT.done)return;BOOT.done=true;clearTimeout(BOOT.to);propsFin();
+  if(BOOT.fail)console.warn('[boot] '+BOOT.fail+' model(s) failed — using built-in shapes for those');
+  if(mode==='menu'&&!NET){buildMap(MI,MSEED);showcase(true)}if(!gar.hidden)rebuildPV();
+  const b=document.getElementById('boot');if(b){const t=document.getElementById('btTxt');if(t)t.textContent=BOOT.fail&&BOOT.fail>=BOOT.n?'Simple models ke saath shuru…':'Taiyaar!';const br=document.getElementById('btBar');if(br)br.style.width='100%';
+    requestAnimationFrame(()=>setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),700)},150))}}
+function bootStart(){bootAdd('cars.json');for(const n of PROPN)bootAdd('p:'+n);BOOT.to=setTimeout(()=>{console.warn('[boot] timeout');bootFinish()},45000);
+  if(!T.GLTFLoader){bootFinish();return}loadCarModels();loadProps()}
 function loadCarModels(){if(!T.GLTFLoader)return;const ld=new T.GLTFLoader();
   if(T.DRACOLoader){const d=new T.DRACOLoader();d.setDecoderPath(DRACO_PATH);ld.setDRACOLoader(d)}
-  new T.FileLoader().setResponseType('json').load('models/cars.json',man=>{if(!man||typeof man!=='object')return;
-    for(const[style,m]of Object.entries(man)){if(!STY[style]||!m||!m.url)continue;
+  new T.FileLoader().setResponseType('json').load('models/cars.json',man=>{if(!man||typeof man!=='object'){bootDone('cars.json',false);return}
+    for(const[style,m]of Object.entries(man)){if(!STY[style]||!m||!m.url)continue;const bk='c:'+style;bootAdd(bk);
       ld.load(m.url,gl=>{let tri=0;gl.scene.traverse(x=>{if(x.isMesh&&x.geometry){const gg=x.geometry;tri+=(gg.index?gg.index.count:gg.attributes.position.count)/3}});
-        CARM[style]=Object.assign({scene:gl.scene},m);console.info(`[models] ${style}: ${m.url} (${Math.round(tri)} triangles)`);modelsChanged()},undefined,e=>console.warn('[models] load failed',m.url,e))}},undefined,()=>{})}
+        CARM[style]=Object.assign({scene:gl.scene},m);console.info(`[models] ${style}: ${m.url} (${Math.round(tri)} triangles)`);if(BOOT.done)modelsChanged();bootDone(bk,true)},e=>bootProg(bk,e),e=>{console.warn('[models] load failed',m.url,e);bootDone(bk,false)})}
+    bootDone('cars.json',true)},undefined,()=>bootDone('cars.json',false))}
 const PROPN=['rock_b','rock_c','barrel_red','rock_b_lo','rock_c_lo','barrel_red_lo','gun','wreck_sports','wreck_muscle','wreck_offroad'],PROPM={},ptc={};
-function loadProps(){if(!T.GLTFLoader)return;const ld=new T.GLTFLoader();if(T.DRACOLoader){const d=new T.DRACOLoader();d.setDecoderPath(DRACO_PATH);ld.setDRACOLoader(d)}let left=PROPN.length;
-  const fin=()=>{if(--left)return;for(const n of Object.keys(PROPM)){if(!n.endsWith('_lo'))continue;const hi=PROPM[n.slice(0,-3)];if(!hi){delete PROPM[n];continue}const by={},all=[];hi.sc.traverse(m=>{if(m.isMesh){by[m.material.name]=m.material;all.push(m.material)}});PROPM[n].sc.traverse(m=>{if(m.isMesh)m.material=by[m.material.name]||all[0]})}console.info('[props] '+Object.keys(PROPM).length+'/'+PROPN.length+' loaded');if(Object.keys(PROPM).length&&mode==='menu'&&!NET){buildMap(MI,MSEED);if(PROPM.gun)modelsChanged()}};
-  for(const n of PROPN)ld.load('models/props/'+n+'.glb',gl=>{const sc=gl.scene;sc.updateMatrixWorld(true);const b=new T.Box3().setFromObject(sc);
+function loadProps(){if(!T.GLTFLoader)return;const ld=new T.GLTFLoader();if(T.DRACOLoader){const d=new T.DRACOLoader();d.setDecoderPath(DRACO_PATH);ld.setDRACOLoader(d)}
+  for(const n of PROPN)ld.load('models/props/'+n+'.glb',gl=>{if(BOOT.done)return;const sc=gl.scene;sc.updateMatrixWorld(true);const b=new T.Box3().setFromObject(sc);
     sc.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;const mt=m.material;if(mt&&mt.map)mt.map.anisotropy=2;if(mt)mt.envMapIntensity=.6}});
-    PROPM[n]={sc,b,sz:b.getSize(new T.Vector3())};fin()},undefined,()=>fin())}
+    PROPM[n]={sc,b,sz:b.getSize(new T.Vector3())};bootDone('p:'+n,true)},e=>bootProg('p:'+n,e),()=>bootDone('p:'+n,false))}
+function propsFin(){for(const n of Object.keys(PROPM)){if(!n.endsWith('_lo'))continue;const hi=PROPM[n.slice(0,-3)];if(!hi){delete PROPM[n];continue}const by={},all=[];hi.sc.traverse(m=>{if(m.isMesh){by[m.material.name]=m.material;all.push(m.material)}});PROPM[n].sc.traverse(m=>{if(m.isMesh)m.material=by[m.material.name]||all[0]})}console.info('[props] '+Object.keys(PROPM).length+'/'+PROPN.length+' loaded')}
 const pTint=(m,c)=>{if(!c)return m;const k=m.uuid+c;if(!ptc[k]){const x=m.clone();x.color=new T.Color(c);ptc[k]=x}return ptc[k]};
 const softT=(c,w=.45)=>{const x=new T.Color(c),mx=Math.max(x.r,x.g,x.b,.01);x.multiplyScalar(1/mx);x.lerp(new T.Color(1,1,1),w);return '#'+x.getHexString()};
 // prop(name,{r: horizontal radius | h: height, minH, tint}) -> Group or null
@@ -1220,7 +1242,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 if(matchMedia('(hover:none)').matches){touchUI=true;box.classList.add('touch')}
 
 ov.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mpcode')mpJoin()});
-buildMap(MI);reset();box.classList.add('full');loadCarModels();loadProps();document.body.classList.add('full');showMenu();camLabel();
+buildMap(MI);reset();box.classList.add('full');bootStart();document.body.classList.add('full');showMenu();camLabel();
 // ---------- voice chat (mesh of PeerJS audio calls; the lower peer id calls the higher one) ----------
 const VC={on:false,mic:null,src:null,g:null,dst:null,an:null,lvl:0,peers:new Map(),names:new Map(),mute:new Set(),vol:+(localStorage.getItem('ttVoiceVol')||100),t:0};
 const TALK=.018,MIC_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/><path class="x" d="M4 4l16 16"/></svg>';
