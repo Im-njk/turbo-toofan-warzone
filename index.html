@@ -468,7 +468,34 @@ function HT(x,z){if(!HILL)return 0;const d=Math.sqrt(x*x+z*z);if(d<13||d>360)ret
 function HN(x,z){return[(HT(x+.6,z)-HT(x-.6,z))/1.2,(HT(x,z+.6)-HT(x,z-.6))/1.2]}
 const RAMPOK={rock:1,snowrock:1,mossrock:1,basalt:1};
 // ground + low sloped rocks you can drive over (smooth dome per ramp rock)
-function SURF(x,z){let h=0;for(const r of rocks){if(!r.ramp)continue;const dx=x-r.x,dz=z-r.z;if(dx>r.r||dx<-r.r||dz>r.r||dz<-r.r)continue;const d=Math.sqrt(dx*dx+dz*dz);if(d<r.r){const t=1-d/r.r,b=r.H*t*t*(3-2*t);if(b>h)h=b}}return HT(x,z)+h}
+const RF=13,rc0=new T.Raycaster(),rv0=new T.Vector3(),rd0=new T.Vector3(0,-1,0);
+// sample the rock's real top surface on a grid (rays straight down), so you drive over its actual shape
+function rampField(r,g){g.updateMatrixWorld(true);const hf=new Float32Array(RF*RF),e=r.r*1.15,g0=HT(r.x,r.z);let mx=0;
+  for(let i=0;i<RF;i++)for(let j=0;j<RF;j++){const x=r.x-e+2*e*i/(RF-1),z=r.z-e+2*e*j/(RF-1);rv0.set(x,g0+30,z);rc0.set(rv0,rd0);const h=rc0.intersectObject(g,true)[0];
+    const v=h?Math.max(0,h.point.y-HT(x,z)):0;hf[j*RF+i]=v;if(v>mx)mx=v}
+  if(mx>.2){r.hf=hf;r.e=e;r.H=Math.min(r.H*1.6,mx)}return r}
+function rampH(r,x,z){const dx=x-r.x,dz=z-r.z;
+  if(r.hf){const e=r.e;if(dx<=-e||dx>=e||dz<=-e||dz>=e)return 0;const u=(dx+e)/(2*e)*(RF-1),v=(dz+e)/(2*e)*(RF-1),i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j,H=r.hf,a=H[j*RF+i],b=H[j*RF+i+1],c=H[(j+1)*RF+i],d=H[(j+1)*RF+i+1];return (a*(1-fu)+b*fu)*(1-fv)+(c*(1-fu)+d*fu)*fv}
+  if(dx>r.r||dx<-r.r||dz>r.r||dz<-r.r)return 0;const d=Math.sqrt(dx*dx+dz*dz);if(d>=r.r)return 0;const t=1-d/r.r;return r.H*t*t*(3-2*t)}
+function SURF(x,z){let h=0;for(const r of rocks){if(!r.ramp)continue;const b=rampH(r,x,z);if(b>h)h=b}return HT(x,z)+h}
+// car (oriented box) vs rock (circle): push out at the real contact point; the impulse there also spins the car,
+// scraping along a rock slows you and throws sparks, a hard hit damages
+const CDIM={sports:[2.5,1.0],muscle:[2.3,1.0],offroad:[2.35,1.45]};
+function rockHit(c,r,cb){const dm=CDIM[c.style]||[2.35,1.05],hl=dm[0],hw=dm[1],sh=Math.sin(c.h),ch=Math.cos(c.h);
+  const dx=r.x-c.x,dz=r.z-c.z;if(dx*dx+dz*dz>(r.r+hl+.5)**2)return;
+  const lf=-dx*sh-dz*ch,lr=dx*ch-dz*sh,cf=cl(lf,-hl,hl),cr=cl(lr,-hw,hw);
+  const px=c.x-sh*cf+ch*cr,pz=c.z-ch*cf-sh*cr;let ex=px-r.x,ez=pz-r.z,d=Math.hypot(ex,ez);
+  if(d<1e-3){ex=c.x-r.x;ez=c.z-r.z;d=Math.hypot(ex,ez)||1}
+  const inside=Math.abs(lf)<=hl&&Math.abs(lr)<=hw;if(!inside&&d>=r.r)return;
+  const nx=ex/d,nz=ez/d,pen=inside?r.r+d:r.r-d;c.x+=nx*pen;c.z+=nz*pen;
+  const ax=px-c.x,az=pz-c.z,w=c.yr||0,vcx=c.vx+w*az,vcz=c.vz-w*ax,vn=vcx*nx+vcz*nz;if(vn>=0)return;
+  const k=az*nx-ax*nz,I=(hl*hl+hw*hw)/3,j=-(1.3)*vn/(1+k*k/I);
+  c.vx+=j*nx;c.vz+=j*nz;c.yr=cl(w+j*k/I*.55,-2.6,2.6);
+  const tx=-nz,tz=nx,vt=c.vx*tx+c.vz*tz,f=Math.min(Math.abs(vt),.35*j)*Math.sign(vt);c.vx-=f*tx;c.vz-=f*tz;
+  const imp=-vn;if(cb)cb(imp,px,pz,nx,nz,Math.abs(vt))}
+function rockFx(c,imp,px,pz,nx,nz,vt){const me=c===S.P;
+  if(imp>7){burst(px,1,pz,imp>16?8:4,.5,false);dust(px,pz);if(me){S.shake=Math.max(S.shake,cl(imp*.03,.2,.8));snd(90,.15,'sawtooth',.05,50)}}
+  else if(vt>6&&Math.random()<.5){burst(px,.8,pz,2,.35,false);if(me&&Math.random()<.25)snd(R(1800,2600),.05,'square',.02,900)}}
 function SN(x,z){return[(SURF(x+.6,z)-SURF(x-.6,z))/1.2,(SURF(x,z+.6)-SURF(x,z-.6))/1.2]}
 function slopeRot(x,z,h){if(!HILL)return[0,0];const g=HN(x,z),fx=-Math.sin(h),fz=-Math.cos(h),rx=Math.cos(h),rz=-Math.sin(h);return[Math.atan(g[0]*fx+g[1]*fz),Math.atan(g[0]*rx+g[1]*rz)]}
 let MSEED=0;function buildMap(i,seed){MI=i;MSEED=seed||Math.floor(Math.random()*1e9);const rr=mulb(MSEED),RR=(a,b)=>a+rr()*(b-a);MP=MAPS[i]||MAPS[0];try{localStorage.setItem('ttMap',String(MI))}catch(e){}
@@ -486,7 +513,7 @@ let MSEED=0;function buildMap(i,seed){MI=i;MSEED=seed||Math.floor(Math.random()*
     if(d<15||rocks.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+r+5)||Math.abs(d-95)<r+5)continue;
     const fr=rr(),fl=RAMPOK[MP.obs]&&fr<.4,fh=fl?r*(.28+rr()*.17):0;const o=OBS[MP.obs](r,MP.oc);
     if(fl){o.g.updateMatrixWorld(true);const bh=new T.Box3().setFromObject(o.g).max.y;if(bh>.1)o.g.scale.y*=fh/bh}
-    o.g.position.set(x,HT(x,z)-(HILL?.35:0)*(fl?.4:1),z);o.g.rotation.y=R(0,6);world.add(o.g);if(!HILL)part(GP,SH,[o.r*2.5,1,o.r*2.5],[x,.03,z],world);rocks.push(fl?{x,z,r:o.r,H:fh,ramp:1}:{x,z,r:o.r,top:o.r*.95})}
+    o.g.position.set(x,HT(x,z)-(HILL?.35:0)*(fl?.4:1),z);o.g.rotation.y=R(0,6);world.add(o.g);if(!HILL)part(GP,SH,[o.r*2.5,1,o.r*2.5],[x,.03,z],world);rocks.push(fl?rampField({x,z,r:o.r,H:fh,ramp:1},o.g):{x,z,r:o.r,top:o.r*.95})}
   for(const[t,n0,ins]of MP.dec){const n=(GQ===0&&(t==='qtree'||t==='tires'||t==='barrelold'))?Math.ceil(n0*.6):n0;for(let k=0;k<n;k++){const a=R(0,Math.PI*2),d=ins?Math.sqrt(Math.random())*120:R(ARENA+8,230),x=Math.sin(a)*d,z=Math.cos(a)*d;
     if(ins&&(d<12||rocks.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+2)))continue;const o=DEC[t](ins);o.position.set(x,HT(x,z)-(HILL?.15:0),z);o.rotation.y=R(0,6);world.add(o)}}
   for(let k=0;k<72;k++){const a=k/72*Math.PI*2,g=new T.Group();
@@ -820,7 +847,7 @@ let ski=0,sqT=0;
 function skid(x,z,h){const k=SKM[ski=(ski+1)%SKM.length];k.m.visible=true;k.m.position.set(x,HILL?HT(x,z)+.1:.035,z);k.m.rotation.y=h;k.m.scale.set(.34,1,1.1);k.l=5;k.m.material.opacity=.32}
 function skidTick(dt){for(const k of SKM){if(k.l<=0)continue;k.l-=dt;k.m.material.opacity=Math.max(0,.32*Math.min(1,k.l/2));if(k.l<=0)k.m.visible=false}}
 function drive(c,thr,st,dt){const boost=c.boost&&c.ni>0;
-  if(c.air){if(boost)c.ni=Math.max(0,c.ni-28*dt);c.h+=st*.9*dt;c.vx*=1-.04*dt;c.vz*=1-.04*dt;c.x+=c.vx*dt;c.z+=c.vz*dt;const ff=-Math.sin(c.h),fz2=-Math.cos(c.h);c.v=c.vx*ff+c.vz*fz2;c.slip=0;c.brk=false;for(const f of c.m.userData.fl){f.visible=boost&&thr>0;f.scale.y=R(1.1,2.2)}return}
+  if(c.air){if(boost)c.ni=Math.max(0,c.ni-28*dt);c.h+=(st*.9+(c.yr||0))*dt;c.yr=(c.yr||0)*Math.exp(-1.5*dt);c.vx*=1-.04*dt;c.vz*=1-.04*dt;c.x+=c.vx*dt;c.z+=c.vz*dt;const ff=-Math.sin(c.h),fz2=-Math.cos(c.h);c.v=c.vx*ff+c.vz*fz2;c.slip=0;c.brk=false;for(const f of c.m.userData.fl){f.visible=boost&&thr>0;f.scale.y=R(1.1,2.2)}return}
   if(boost)c.ni=Math.max(0,c.ni-28*dt);else c.ni=Math.min(100,c.ni+5*dt);
   const fx=-Math.sin(c.h),fz=-Math.cos(c.h),lx=-Math.cos(c.h),lz=Math.sin(c.h);
   let vf=c.vx*fx+c.vz*fz,vl=c.vx*lx+c.vz*lz;const max=boost?36:23,pv=vf;
@@ -831,7 +858,7 @@ function drive(c,thr,st,dt){const boost=c.boost&&c.ni>0;
   if(vf>max)vf=Math.max(max,vf-30*dt);
   const spd=Math.abs(vf),lock=.62/(1+spd*.045);c.steer+=(st*lock-c.steer)*Math.min(1,dt*7);
   c.vx=fx*vf+lx*vl;c.vz=fz*vf+lz*vl;
-  const yaw=vf/2.6*Math.tan(c.steer);c.h+=yaw*dt;
+  const yaw=vf/2.6*Math.tan(c.steer);c.h+=(yaw+(c.yr||0))*dt;c.yr=(c.yr||0)*Math.exp(-4.5*dt);
   const nfx=-Math.sin(c.h),nfz=-Math.cos(c.h),nlx=-Math.cos(c.h),nlz=Math.sin(c.h);
   let nf=c.vx*nfx+c.vz*nfz,nl=c.vx*nlx+c.vz*nlz;nl*=Math.exp(-(boost?3.2:6.5)*dt);
   c.vx=nfx*nf+nlx*nl;c.vz=nfz*nf+nlz*nl;c.x+=c.vx*dt;c.z+=c.vz*dt;c.v=nf;c.slip=nl;c.brk=(thr<0&&nf>4)||(thr>0&&nf<-4);
@@ -916,7 +943,7 @@ function update(dt){const P=S.P,Z=S.Z;S.t+=dt;
   box.classList.toggle('out',P.alive&&Math.hypot(P.x,P.z)>Z.r);
   // collisions: rocks, arena, cars
   for(const c of S.cars){if(!c.alive)continue;
-    for(const r of rocks){if(r.ramp||(r.top&&c.y-HT(r.x,r.z)>r.top))continue;const dx=c.x-r.x,dz=c.z-r.z,d=Math.hypot(dx,dz),md=r.r+1.5;if(d<md){const k=(md-d)/(d||1);c.x+=dx*k;c.z+=dz*k;const nx=dx/(d||1),nz=dz/(d||1),vn=c.vx*nx+c.vz*nz;if(vn<0){c.vx-=1.35*vn*nx;c.vz-=1.35*vn*nz;c.vx*=.85;c.vz*=.85;if(-vn>8){burst(c.x-nx*1.5,1,c.z-nz*1.5,4,.5,false);if(c===S.P){S.shake=Math.max(S.shake,cl(-vn*.03,.2,.8));snd(90,.15,'sawtooth',.05,50)}}if(-vn>20&&c.rc<=0){damage(c,-vn*.35,null);c.rc=.8}}}}
+    for(const r of rocks){if(r.ramp||(r.top&&c.y-HT(r.x,r.z)>r.top))continue;rockHit(c,r,(imp,px,pz,nx,nz,vt)=>{rockFx(c,imp,px,pz,nx,nz,vt);if(imp>18&&c.rc<=0){damage(c,(imp-10)*.5,null);c.rc=.8}})}
     const d0=Math.hypot(c.x,c.z);if(d0>ARENA){c.x*=ARENA/d0;c.z*=ARENA/d0;const nx=c.x/d0,nz=c.z/d0,vn=c.vx*nx+c.vz*nz;if(vn>0){c.vx-=1.4*vn*nx;c.vz-=1.4*vn*nz}}
     for(const b of S.bar)if(!b.dead&&Math.hypot(c.x-b.x,c.z-b.z)<2.2){explodeBarrel(b,null)}
     for(const q of S.pk)if(!q.dead&&Math.hypot(c.x-q.x,c.z-q.z)<2.4)grab(c,q)}
@@ -1424,7 +1451,7 @@ function updateClient(dt){const P=S.P,Z=S.Z;S.t+=dt;
   Z.r+=(NET.zr-Z.r)*Math.min(1,dt*6);if(Z.t>0)Z.t-=dt;zoneSet();
   ctrlP(dt);
   if(P.alive){ // local collisions for own car
-    for(const r of rocks){if(r.ramp||(r.top&&P.y-HT(r.x,r.z)>r.top))continue;const dx=P.x-r.x,dz=P.z-r.z,d=Math.hypot(dx,dz),md=r.r+1.5;if(d<md){const k=(md-d)/(d||1);P.x+=dx*k;P.z+=dz*k;const nx=dx/(d||1),nz=dz/(d||1),vn=P.vx*nx+P.vz*nz;if(vn<0){P.vx-=1.35*vn*nx;P.vz-=1.35*vn*nz;P.vx*=.85;P.vz*=.85;if(-vn>8){burst(P.x-nx*1.5,1,P.z-nz*1.5,4,.5,false);S.shake=Math.max(S.shake,cl(-vn*.03,.2,.8));snd(90,.15,'sawtooth',.05,50)}if(-vn>20)NET.cr=Math.max(NET.cr,-vn*.35)}}}
+    for(const r of rocks){if(r.ramp||(r.top&&P.y-HT(r.x,r.z)>r.top))continue;rockHit(P,r,(imp,px,pz,nx,nz,vt)=>{rockFx(P,imp,px,pz,nx,nz,vt);if(imp>18)NET.cr=Math.max(NET.cr,(imp-10)*.5)})}
     const d0=Math.hypot(P.x,P.z);if(d0>ARENA){P.x*=ARENA/d0;P.z*=ARENA/d0;const nx=P.x/d0,nz=P.z/d0,vn=P.vx*nx+P.vz*nz;if(vn>0){P.vx-=1.4*vn*nx;P.vz-=1.4*vn*nz}}
     for(const o of S.cars){if(o===P||!o.alive)continue;const dx=P.x-o.x,dz=P.z-o.z,d=Math.hypot(dx,dz);if(d<3.6&&d>0){const nx=dx/d,nz=dz/d;P.x+=nx*(3.6-d);P.z+=nz*(3.6-d);const rel=(P.vx-o.vx)*nx+(P.vz-o.vz)*nz;if(rel<0){P.vx-=1.15*rel*nx;P.vz-=1.15*rel*nz}if(-rel>10){burst(P.x-nx*1.8,1,P.z-nz*1.8,8,.6,false);snd(110,.2,'sawtooth',.07,60);S.shake=.7}}}
     box.classList.toggle('out',Math.hypot(P.x,P.z)>Z.r)}
