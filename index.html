@@ -846,7 +846,7 @@ function boom(big,x,z){const v=x===undefined?1:att(x,z,110);if(muted||!MG||v<=.0
 function clickSnd(f){snd(f,.03,'square',.05);setTimeout(()=>snd(f*.7,.04,'square',.05),70)}
 function audioTick(dt){if(!MG)return;const t=AC.currentTime,P=S&&S.P,on=mode==='play'&&P&&P.alive&&!muted;
   if(!on){engOff(ENG,t);engOff(ENG2,t);SKD.g.gain.setTargetAtTime(0,t,.05);return}
-  const spd=Math.abs(P.v),th=Math.abs(P.thrIn||0),boost=P.boost&&P.ni>0;
+  const spd=Math.abs(P.v),th=Math.abs(P.thrIn||0)*(P.cutOn?.08:1),boost=P.boost&&P.ni>0&&!P.cutOn;
   engSet(ENG,EPROF[P.style]||EPROF.sports,spd,th,boost,1,t);
   let nb=null,nd=40;for(const c of S.cars){if(c===P||!c.alive)continue;const d=Math.hypot(c.x-P.x,c.z-P.z);if(d<nd){nd=d;nb=c}}
   if(nb)engSet(ENG2,EPROF[nb.style]||EPROF.sports,Math.abs(nb.v),.6,nb.boost&&nb.ni>0,.6*(1-nd/40),t);else engOff(ENG2,t);
@@ -925,11 +925,16 @@ const SKM=[];for(let i=0;i<140;i++){const m=new T.Mesh(GP,new T.MeshBasicMateria
 let ski=0,sqT=0;
 function skid(x,z,h){const k=SKM[ski=(ski+1)%SKM.length];k.m.visible=true;k.m.position.set(x,HILL?HT(x,z)+.1:.035,z);k.m.rotation.y=h;k.m.scale.set(.34,1,1.1);k.l=5;k.m.material.opacity=.32}
 function skidTick(dt){for(const k of SKM){if(k.l<=0)continue;k.l-=dt;k.m.material.opacity=Math.max(0,.32*Math.min(1,k.l/2));if(k.l<=0)k.m.visible=false}}
-function drive(c,thr,st,dt){const boost=c.boost&&c.ni>0;
+function drive(c,thr,st,dt){let boost=c.boost&&c.ni>0;
   if(c.air){if(boost)c.ni=Math.max(0,c.ni-28*dt);c.h+=(st*.9+(c.yr||0))*dt;c.yr=(c.yr||0)*Math.exp(-1.5*dt);c.vx*=1-.04*dt;c.vz*=1-.04*dt;c.x+=c.vx*dt;c.z+=c.vz*dt;const ff=-Math.sin(c.h),fz2=-Math.cos(c.h);c.v=c.vx*ff+c.vz*fz2;c.slip=0;c.brk=false;for(const f of c.m.userData.fl){f.visible=boost&&thr>0;f.scale.y=R(1.1,2.2)}return}
   if(boost)c.ni=Math.max(0,c.ni-28*dt);else c.ni=Math.min(100,c.ni+5*dt);
+  // badly damaged engine (< 40% HP) misfires: power keeps cutting out, worse the lower the HP
+  const hf=c.hp/(c.max||100);
+  if(hf<.4){c.cutT=(c.cutT||0)-dt;if(c.cutT<=0){if(c.cutOn){c.cutOn=false;c.cutT=R(.4,1.5)*(.35+hf*1.6)}else{c.cutOn=true;c.cutT=R(.12,.32)+(.4-hf)*.7;
+      if(thr>0){c.sqv=(c.sqv||0)+.9;c.tpv=(c.tpv||0)-.6;const bx=c.x+Math.sin(c.h)*2.2,bz=c.z+Math.cos(c.h)*2.2;if(Math.hypot(c.x-S.P.x,c.z-S.P.z)<60){smoke(bx,bz,.6,.5);if(c===S.P){pops(2,.9);S.shake=Math.max(S.shake,.12)}}}}}
+    if(c.cutOn&&thr>0){thr*=.06;boost=false}}else c.cutOn=false;
   const fx=-Math.sin(c.h),fz=-Math.cos(c.h),lx=-Math.cos(c.h),lz=Math.sin(c.h);
-  let vf=c.vx*fx+c.vz*fz,vl=c.vx*lx+c.vz*lz;const max=boost?36:23,pv=vf;
+  let vf=c.vx*fx+c.vz*fz,vl=c.vx*lx+c.vz*lz;const max=(boost?36:23)*(hf<.4?.78+hf*.55:1),pv=vf;
   if(thr>0){if(vf<-.5)vf=Math.min(0,vf+34*thr*dt);else vf+=(boost?48:28)*thr*dt*Math.max(.12,1-vf/max)}
   else if(thr<0){if(vf>.5)vf=Math.max(0,vf+34*thr*dt);else vf+=17*thr*dt*Math.max(0,1+vf/11)}
   else vf-=Math.sign(vf)*Math.min(Math.abs(vf),(3+Math.abs(vf)*.3)*dt);
