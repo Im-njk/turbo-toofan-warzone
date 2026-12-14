@@ -28,6 +28,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-
 button{font:600 16px Rubik,sans-serif;cursor:pointer}
 button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* overlay tint always reaches the screen edges; notch / home-bar safe areas become padding instead */
+.ov,.full .ov{inset:0}
+.full .ov{padding-top:max(12px,env(safe-area-inset-top,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-bottom:max(12px,env(safe-area-inset-bottom,0px));padding-left:max(12px,env(safe-area-inset-left,0px))}
+.ov.menu,.full .ov.menu{padding-top:max(clamp(12px,3vh,28px),env(safe-area-inset-top,0px));padding-bottom:max(clamp(12px,3vh,28px),env(safe-area-inset-bottom,0px));padding-left:max(clamp(14px,3vw,40px),env(safe-area-inset-left,0px));padding-right:max(clamp(14px,3vw,40px),env(safe-area-inset-right,0px))}
 </style>
 </head>
 <body>
@@ -138,7 +143,7 @@ body.pad .ov button:focus,body.pad .garage button:focus,body.pad .ov input:focus
 .game.full{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none;z-index:50}
 html,body{touch-action:manipulation}.game,.game *{touch-action:manipulation}.full,.full .tc,.full .tc *,.full canvas{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none}.full input,.full textarea{touch-action:manipulation}
 body.full{position:fixed;inset:0;overscroll-behavior:none}html:has(body.full){overscroll-behavior:none;background:#000}
-.full .hud,.full .tc,.full .ov{top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);left:env(safe-area-inset-left,0px)}
+.full .hud,.full .tc{top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);left:env(safe-area-inset-left,0px)}
 .full .ov,.full .garage,.full .rtab{touch-action:pan-y;-webkit-overflow-scrolling:touch}.full .garage{top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px)}
 .credits{font-size:11.5px;color:#cdb79a;max-width:460px;text-align:center;margin:2px 0 6px}
 .iostip{display:flex;align-items:center;gap:8px;margin-top:10px;max-width:340px;background:rgba(18,7,2,.78);border:1px solid rgba(255,210,63,.6);border-radius:14px;padding:8px 8px 8px 12px;font:600 13px/1.35 Rubik,sans-serif;color:#fff3dc;text-align:left;pointer-events:auto}
