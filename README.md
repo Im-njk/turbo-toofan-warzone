@@ -8,7 +8,7 @@ A 3D car-combat battle royale that runs entirely in the browser. Drive an armed 
 
 ## Features
 
-- **Battle royale:** 6, 10 or 15 cars (Aasaan / Mushkil / Toofani), shrinking zone, kill feed, minimap, name tags
+- **Battle royale:** 6, 10 or 15 cars (Aasaan / Mushkil / Toofani), shrinking zone, kill feed, name tags
 - **Rocks:** tall rocks are solid walls — collisions use the car's real shape, so clipping a rock with a corner spins you round, scraping along one slows you and throws sparks, and a hard crash costs HP — while but about 4 in 10 rocks are low and sloped — drive over their real surface (sampled from the rock model), or hit them fast to jump; bots drive over them too and low ones don't stop bullets
 - **Map — Pahadi Ghaati:** a green hilly valley with real rolling hills and valleys and slope physics: cars slow down uphill, speed up downhill and slide on side slopes, fly off crests at speed (little air control), land with suspension bounce, dust and camera shake, and tilt to fit all four wheels to the ground
 - **Garage:** body style (Formula racer / Muscle car / Monster truck), body and accent colours, stripes, spoiler, rims, spikes, roof light, neon underglow

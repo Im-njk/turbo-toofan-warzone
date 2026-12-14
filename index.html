@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Turbo Toofan Warzone</title>
-<meta name="claude:search" content="Turbo Toofan Warzone is an original 3D car combat battle royale game that runs in the browser with Three.js. The player drives an armed car across a hilly valley arena with rolling slopes, rocks to jump off and explosive barrels, fires fixed forward guns with clicks or a fire button by steering the car toward enemies, launches homing missiles, and fights AI cars that also fight each other while a shrinking zone forces everyone together until the last car standing wins. Green hills and pine trees with a minimap, kill feed and name tags. Similar to vehicular combat games like Twisted Metal mixed with battle royale games.">
+<meta name="claude:search" content="Turbo Toofan Warzone is an original 3D car combat battle royale game that runs in the browser with Three.js. The player drives an armed car across a hilly valley arena with rolling slopes, rocks to jump off and explosive barrels, fires fixed forward guns with clicks or a fire button by steering the car toward enemies, launches homing missiles, and fights AI cars that also fight each other while a shrinking zone forces everyone together until the last car standing wins. Green hills and pine trees with a kill feed and name tags. Similar to vehicular combat games like Twisted Metal mixed with battle royale games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -45,7 +45,7 @@ h1{font:400 clamp(24px,4.2vw,40px)/1.05 Bungee,sans-serif;margin:0;color:var(--b
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{background:rgba(32,14,4,.6);border-radius:10px;padding:5px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chip b{color:#ffd23f}
-#map{width:132px;height:132px;border-radius:50%;background:rgba(32,14,4,.55);box-shadow:0 0 0 3px rgba(255,255,255,.5)}
+#map{display:none!important;width:132px;height:132px;border-radius:50%;background:rgba(32,14,4,.55);box-shadow:0 0 0 3px rgba(255,255,255,.5)}
 .zone{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(120,10,70,.7);border-radius:10px;padding:5px 12px;font-size:15px;white-space:nowrap}
 .feed{position:absolute;right:14px;top:64px;display:grid;gap:4px;justify-items:end;font:700 14px Rubik,sans-serif;max-width:46%}
 .feed div{background:rgba(32,14,4,.6);border-radius:8px;padding:4px 9px;text-align:right}
@@ -990,7 +990,7 @@ let GA2=.6;function camTick(dt){if(mode==='garage'){GA+=dt*.35;const nar=cam.asp
   const tf=baseFov+(P.boost&&P.ni>0&&mode==='play'?8:0);if(Math.abs(cam.fov-tf)>.05){cam.fov+=(tf-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix()}
   if(S.shake>.02){cam.position.x+=R(-1,1)*S.shake*.6;cam.position.y+=R(-1,1)*S.shake*.5}}
 const mp=$('map'),mctx=mp.getContext('2d');
-function drawMap(){const W=264,c=W/2,P=viewCar(),sc=c/135,cy=S.cy,co=Math.cos(cy),si=Math.sin(cy);
+function drawMap(){return;const W=264,c=W/2,P=viewCar(),sc=c/135,cy=S.cy,co=Math.cos(cy),si=Math.sin(cy);
   const tp=(x,z)=>{const dx=x-P.x,dz=z-P.z;return[c+(dx*co-dz*si)*sc,c+(dx*si+dz*co)*sc]};
   mctx.clearRect(0,0,W,W);mctx.save();mctx.beginPath();mctx.arc(c,c,c,0,7);mctx.clip();
   let [zx,zy]=tp(0,0);mctx.fillStyle='rgba(255,59,157,.18)';mctx.fillRect(0,0,W,W);mctx.globalCompositeOperation='destination-out';mctx.beginPath();mctx.arc(zx,zy,S.Z.r*sc,0,7);mctx.fill();mctx.globalCompositeOperation='source-over';
