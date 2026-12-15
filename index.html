@@ -747,6 +747,7 @@ function car(o){const g=new T.Group(),style=STY[o.style]?o.style:'sports',pt=L(o
   g.userData={pm:g.userData.pm,t:G0.t,sh,fl,wh,mf:G0.mf,gy:G0.gy,spin:G0.spin};return mergeCar(g)}
 const DEF_CFG={style:'sports',col:'#12a3c4',acc:'#f6f6f6',stripes:'center',spoiler:'low',rim:'#cfd4db',spikes:false,bar:false,neon:''};
 let CFG=Object.assign({},DEF_CFG);try{const sv=JSON.parse(localStorage.getItem('ttCar')||'{}');for(const k in DEF_CFG)if(k in sv&&typeof sv[k]===typeof DEF_CFG[k])CFG[k]=sv[k]}catch(e){}
+CFG.spikes=false;CFG.bar=false;CFG.neon='';
 const HEX=/^#[0-9a-f]{6}$/i;for(const k of['col','acc','rim'])if(!HEX.test(CFG[k]))CFG[k]=DEF_CFG[k];if(CFG.neon&&!HEX.test(CFG.neon))CFG.neon='';
 function saveCfg(){try{localStorage.setItem('ttCar',JSON.stringify(CFG))}catch(e){}}
 function randomLook(col){return{style:pick(['sports','sports','muscle','offroad']),col,acc:pick(['#f6f6f6','#1b1c20','#ffd23f','#e0342a']),stripes:pick(['none','none','center','side']),spoiler:pick(['none','low','wing']),rim:pick(['#cfd4db','#222226','#d4a93a']),spikes:Math.random()<.4,bar:Math.random()<.25,neon:Math.random()<.15?pick(['#38e0ff','#ff4fd8','#7dff3a']):''}}
@@ -1145,7 +1146,7 @@ const GSW={col:['#12a3c4','#d63a2f','#f2f2f2','#1b1c20','#e0a21b','#2fa84f','#7a
 const GOPT={style:[['sports','Formula racer'],['muscle','Muscle car'],['offroad','Monster truck']],stripes:[['none','Koi nahi'],['center','Beech mein'],['side','Side mein']],spoiler:[['none','Nahi'],['low','Chhota'],['wing','Bada wing']],rim:[['#cfd4db','Chrome'],['#222226','Kaala'],['#d4a93a','Sona'],['#d63a2f','Laal']],neon:[['','Nahi'],['#38e0ff','Neela'],['#ff4fd8','Gulaabi'],['#7dff3a','Hara'],['#b06cff','Baingani']],spikes:[['0','Nahi'],['1','Haan']],bar:[['0','Nahi'],['1','Haan']]};
 function garageHTML(){const opt=(k,lab)=>`<div class="gs"><span>${lab}</span><div class="opts">${GOPT[k].map(([v,t])=>`<button data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
   const sw=(k,lab)=>`<div class="gs"><span>${lab}</span><div class="sw">${GSW[k].map(c=>`<button data-k="${k}" data-v="${c}" style="background:${c}" aria-label="Rang ${c}"></button>`).join('')}<input type="color" data-k="${k}" aria-label="Apna rang chuno"></div></div>`;
-  return `<h3>Garage</h3><p class="gp">Apni gaadi sajao, badlaav turant dikhenge.</p>${opt('style','Body style')}${sw('col','Body ka rang')}${sw('acc','Stripes aur spoiler ka rang')}${opt('stripes','Stripes')}${opt('spoiler','Spoiler')}${opt('rim','Rims')}${opt('spikes','Spikes')}${opt('bar','Roof light')}${opt('neon','Neon underglow')}<div class="modes"><button class="big" data-gact="done">Save karo</button><button class="big alt" data-gact="reset">Default</button></div>`}
+  return `<h3>Garage</h3><p class="gp">Gaadi chuno aur uska rang badlo.</p>${opt('style','Gaadi')}${sw('col','Rang')}<div class="modes"><button class="big" data-gact="done">Save karo</button><button class="big alt" data-gact="reset">Default</button></div>`}
 const gar=$('garage');gar.innerHTML=garageHTML();
 function syncGarage(){for(const b of gar.querySelectorAll('button[data-k]')){const k=b.dataset.k;let v=CFG[k];if(typeof v==='boolean')v=v?'1':'0';b.classList.toggle('on',b.dataset.v===v)}for(const i of gar.querySelectorAll('input[data-k]'))i.value=CFG[i.dataset.k]}
 let PV=null,PED=null,GA=0;
