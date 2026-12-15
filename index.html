@@ -910,7 +910,12 @@ function killCar(c,by,pl){if(!c.alive)return;c.alive=false;c.hp=0;c.place=pl||al
   burst(c.x,1,c.z,40,1.5);boom(true,c.x,c.z);scene.remove(c.m);if(c.tag)c.tag.remove();
   const w=mkWreck(c.style);w.position.set(c.x,HT(c.x,c.z),c.z);{const[sp,sr]=slopeRot(c.x,c.z,c.h);w.rotation.order='YXZ';w.rotation.set(sp,c.h,sr+(w.userData.len?R(-.04,.04):R(-.15,.15)))}scene.add(w);S.wr.push({m:w,x:c.x,z:c.z,t:0});
   {const ln=w.userData.len||4.6,wd=w.userData.wid||2.1,r=Math.max(.8,wd*.45),sx=Math.sin(c.h),sz=Math.cos(c.h);for(const d of[-ln*.27,ln*.27])rocks.push({x:c.x+sx*d,z:c.z+sz*d,r,wr:1})}
-  if(!(NET&&NET.role==='client')){spawnPick(c.x,c.z,pick(['h','m','s','n']));if(by&&by!==c&&by.alive)by.kills++}
+  if(!(NET&&NET.role==='client')){
+    // drop the loot beside the wreck (the wreck itself is solid now), on whichever side is clear
+    const wd=w.userData.wid||2.1,rx=Math.cos(c.h),rz=-Math.sin(c.h);let px=c.x,pz=c.z;
+    for(const sd of(Math.random()<.5?[1,-1]:[-1,1])){const d=wd*.5+2.4,qx=c.x+rx*d*sd,qz=c.z+rz*d*sd;if(!rocks.some(o=>Math.hypot(o.x-qx,o.z-qz)<o.r+1.6)){px=qx;pz=qz;break}}
+    if(px===c.x){const d=(w.userData.len||4.6)*.5+2.6,fx=-Math.sin(c.h),fz=-Math.cos(c.h);px=c.x+fx*d;pz=c.z+fz*d}
+    spawnPick(px,pz,pick(['h','m','s','n']));if(by&&by!==c&&by.alive)by.kills++}
   const me=c===S.P||by===S.P;
   feed(by&&by!==c?`${by.name} ne ${c.name} ko udaaya`:`${c.name} khatam`,me);
   if(by===S.P){snd(880,.2,'triangle',.06,1760);msg('DUSHMAN KHATAM!',1100)}
