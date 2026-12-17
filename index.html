@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi-Latn" translate="no">
+<html lang="en" translate="no">
 <head>
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
@@ -39,7 +39,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 </head>
 <body>
 <div id="boot" role="status" aria-live="polite"><div class="logo"><span class="l1">Turbo</span><span class="l2">Toofan</span><span class="l3">Warzone</span></div>
-<div class="bt-bar"><i id="btBar"></i></div><div class="bt-t" id="btTxt">Game load ho raha hai…</div></div>
+<div class="bt-bar"><i id="btBar"></i></div><div class="bt-t" id="btTxt">Loading game…</div></div>
 <style>
 .top{max-width:1240px;margin:0 auto;padding:16px max(4vw,12px) 14px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 h1{font:400 clamp(24px,4.2vw,40px)/1.05 Bungee,sans-serif;margin:0;color:var(--brick);flex:1 1 auto}
@@ -254,7 +254,7 @@ body.full{overflow:hidden}.top[hidden]{display:none}
 </style>
 <header class="top" hidden>
   <h1>Turbo Toofan Warzone</h1>
-  <span class="bst">Jeet (<span id="bm">Mushkil</span>)<b id="best">0</b></span>
+  <span class="bst">Wins (<span id="bm">Hard</span>)<b id="best">0</b></span>
   <button id="camt">Cam: 3rd</button><button id="gfx">Gfx: High</button><button id="pause">Pause</button><button id="mute">Sound: On</button>
 </header>
 <div class="stage">
@@ -262,10 +262,10 @@ body.full{overflow:hidden}.top[hidden]{display:none}
     <canvas id="c" aria-label="Turbo Toofan Warzone game screen"></canvas>
     <div class="hud">
       <div id="tags"></div>
-      <div class="tl"><div class="chips"><span class="chip">Zinda <b id="alive">0</b></span><span class="chip">Kills <b id="kills">0</b></span></div><canvas id="map" width="264" height="264"></canvas></div>
+      <div class="tl"><div class="chips"><span class="chip">Alive <b id="alive">0</b></span><span class="chip">Kills <b id="kills">0</b></span></div><canvas id="map" width="264" height="264"></canvas></div>
       <div class="zone" id="zone">Zone</div>
       <div class="feed" id="feed"></div>
-      <button class="pz vmb off" id="vmic" hidden aria-label="Mic chalu karo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/><path class="x" d="M4 4l16 16"/></svg></button><div class="vtalk" id="vtalk"></div>
+      <button class="pz vmb off" id="vmic" hidden aria-label="Turn mic on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/><path class="x" d="M4 4l16 16"/></svg></button><div class="vtalk" id="vtalk"></div>
       <button class="pz" id="pz" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg></button>
       <div class="msg" id="msg"></div>
       <div class="xh" id="xh"></div>
@@ -273,18 +273,18 @@ body.full{overflow:hidden}.top[hidden]{display:none}
       <div class="bars"><div id="st"></div><div class="bar"><span>HP</span><i><b id="hp"></b></i></div><div class="bar"><span>NITRO</span><i><b id="ni"></b></i></div></div>
     </div>
     <div class="joy" id="joy"><i id="knob"></i></div>
-    <div class="joyhint">Ungli rakh ke ghumao<br><small>neeche kheecho = reverse</small></div>
+    <div class="joyhint">Hold and drag to steer<br><small>pull down = reverse</small></div>
     <div class="tc" id="tc"><button class="rb whl" id="whl" aria-label="Steering"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="wr1" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#4a4d55"/><stop offset=".7" stop-color="#1b1d22"/><stop offset="1" stop-color="#0d0e11"/></radialGradient><linearGradient id="wr2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8c929c"/><stop offset=".5" stop-color="#3b3f46"/><stop offset="1" stop-color="#22252a"/></linearGradient><radialGradient id="wr3" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#5a5e66"/><stop offset="1" stop-color="#15171b"/></radialGradient></defs>
 <circle cx="100" cy="100" r="86" fill="none" stroke="#0b0c0e" stroke-width="26"/><circle cx="100" cy="100" r="86" fill="none" stroke="url(#wr1)" stroke-width="21"/><circle cx="100" cy="100" r="86" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1.4" stroke-dasharray="3 4"/><circle cx="100" cy="100" r="95" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/>
 <path d="M90 14h20v15H90z" fill="#ffd23f"/><path d="M28 112c18-6 40-8 52-6l8 10H112l8-10c12-2 34 0 52 6l-2-18c-20-6-44-8-70-8s-50 2-70 8z" fill="url(#wr2)" stroke="#0b0c0e" stroke-width="2"/><path d="M88 118h24l6 64H82z" fill="url(#wr2)" stroke="#0b0c0e" stroke-width="2"/>
-<circle cx="100" cy="104" r="30" fill="url(#wr3)" stroke="#0b0c0e" stroke-width="3"/><circle cx="100" cy="104" r="21" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1.5"/><path d="M89 104l11-12 11 12-11 12z" fill="#ffd23f" opacity=".85"/></svg></button><button class="rb" id="stl" aria-label="Left mudo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="rb" id="str" aria-label="Right mudo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="rb" id="gas" aria-label="Gas"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fl" d="M12 3l7.5 8.5H15V20H9v-8.5H4.5z"/></svg></button><button class="rb" id="brk" aria-label="Brake"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 12h6"/></svg></button><button class="rb" id="mis" aria-label="Missile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3 2.4 4 5.8 4 8.8v4.7H8v-4.7c0-3 1-6.4 4-8.8z"/><path d="M8 12.5l-3 3v3.5l3-2M16 12.5l3 3v3.5l-3-2"/><path d="M10.2 19l1.8 2.8 1.8-2.8"/></svg><b class="cnt" id="cnt_mis"></b></button><button class="rb" id="fire" aria-label="Fire"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/><circle class="fl" cx="12" cy="12" r="1.6"/></svg><b class="cnt" id="cnt_fire"></b></button><button class="rb" id="nitro" aria-label="Nitro boost (hold)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fl" d="M13.5 2L5 13.5h6L9.8 22 19 10h-6.2z"/></svg></button><button class="rb" id="camb" aria-label="Camera badlo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8h3.5l2-2.8h6l2 2.8h3.5V19h-17z"/><circle cx="12" cy="13" r="3.4"/></svg></button></div>
-    <div class="lyt" id="lyt" hidden><span>Buttons ko drag karke jagah badlo</span><button id="lytReset">Reset</button><button id="lytDone">Done</button></div>
+<circle cx="100" cy="104" r="30" fill="url(#wr3)" stroke="#0b0c0e" stroke-width="3"/><circle cx="100" cy="104" r="21" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1.5"/><path d="M89 104l11-12 11 12-11 12z" fill="#ffd23f" opacity=".85"/></svg></button><button class="rb" id="stl" aria-label="Steer left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="rb" id="str" aria-label="Steer right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="rb" id="gas" aria-label="Gas"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fl" d="M12 3l7.5 8.5H15V20H9v-8.5H4.5z"/></svg></button><button class="rb" id="brk" aria-label="Brake"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 12h6"/></svg></button><button class="rb" id="mis" aria-label="Missile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3 2.4 4 5.8 4 8.8v4.7H8v-4.7c0-3 1-6.4 4-8.8z"/><path d="M8 12.5l-3 3v3.5l3-2M16 12.5l3 3v3.5l-3-2"/><path d="M10.2 19l1.8 2.8 1.8-2.8"/></svg><b class="cnt" id="cnt_mis"></b></button><button class="rb" id="fire" aria-label="Fire"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/><circle class="fl" cx="12" cy="12" r="1.6"/></svg><b class="cnt" id="cnt_fire"></b></button><button class="rb" id="nitro" aria-label="Nitro boost (hold)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fl" d="M13.5 2L5 13.5h6L9.8 22 19 10h-6.2z"/></svg></button><button class="rb" id="camb" aria-label="Change camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8h3.5l2-2.8h6l2 2.8h3.5V19h-17z"/><circle cx="12" cy="13" r="3.4"/></svg></button></div>
+    <div class="lyt" id="lyt" hidden><span>Drag the buttons to move them</span><button id="lytReset">Reset</button><button id="lytDone">Done</button></div>
     <div class="garage" id="garage" hidden></div>
     <div class="ov" id="ov">
       <h2>Turbo Toofan Warzone</h2>
-      <p>Registan ke khule maidan mein gaadiyon ki jung. Sab ek doosre ko udaayenge, zone chhota hota jaayega. Jo aakhri gaadi bachegi, wahi winner.</p>
-      <div class="modes"><button class="big alt" data-act="start" data-m="easy">Aasaan<small>6 gaadiyaan</small></button><button class="big" data-act="start" data-m="hard">Mushkil<small>10 gaadiyaan</small></button><button class="big hot" data-act="start" data-m="toofan">Toofani<small>15 gaadiyaan</small></button></div>
-      <small>PC: W A S D chalao, gun seedha aage fixed hai: Click / Space dabaye rakho = lagaataar goli (15 ke baad 1.5s reload, R = reload), Right-click / F = missile, Shift = nitro, V = camera. Mobile: left side joystick, Fire, Missile, Nitro buttons.</small>
+      <p>Car combat in the open. Everyone blows everyone up while the zone keeps shrinking. The last car standing wins.</p>
+      <div class="modes"><button class="big alt" data-act="start" data-m="easy">Easy<small>6 cars</small></button><button class="big" data-act="start" data-m="hard">Hard<small>10 cars</small></button><button class="big hot" data-act="start" data-m="toofan">Insane<small>15 cars</small></button></div>
+      <small>PC: drive with W A S D. The gun faces straight ahead: hold Click / Space to keep firing (1.5 s reload after 15 shots, R = reload), Right-click / F = missile, Shift = nitro, V = camera. Mobile: joystick on the left, Fire, Missile and Nitro buttons.</small>
     </div>
   </div>
 </div>
@@ -310,12 +310,12 @@ let NET=null,SPEC=null,PID=0,QID=0;const R=(a,b)=>a+Math.random()*(b-a),cl=(v,a,
 const wrap=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
 const turnTo=(a,b,m)=>{const d=wrap(b-a);return a+cl(d,-m,m)};
 const RLT=1.5; // gun reload time (s)
-const MODES={easy:{n:'Aasaan',bots:5,err:.38,react:.95,aggro:.25,bhp:80,dmg:.55},hard:{n:'Mushkil',bots:9,err:.22,react:.62,aggro:.4,bhp:100,dmg:.7},toofan:{n:'Toofani',bots:14,err:.12,react:.4,aggro:.55,bhp:120,dmg:1.05}};
+const MODES={easy:{n:'Easy',bots:5,err:.38,react:.95,aggro:.25,bhp:80,dmg:.55},hard:{n:'Hard',bots:9,err:.22,react:.62,aggro:.4,bhp:100,dmg:.7},toofan:{n:'Insane',bots:14,err:.12,react:.4,aggro:.55,bhp:120,dmg:1.05}};
 let MK='hard',M=MODES.hard,rec={};
 try{rec=JSON.parse(localStorage.getItem('ttWarzone')||'{}')||{}}catch(e){}
 function showRec(){$('bm').textContent=M.n;$('best').textContent=(rec[MK]&&rec[MK].wins)||0}
 showRec();
-if(!window.THREE){ov.innerHTML='<h2>Oops!</h2><p>3D engine load nahi ho paaya. Internet check karke page reload karo.</p>'}else{
+if(!window.THREE){ov.innerHTML='<h2>Oops!</h2><p>The 3D engine could not load. Check your internet and reload the page.</p>'}else{
 const T=THREE;
 const LOWDEV=matchMedia('(hover:none)').matches;let GQ=LOWDEV?0:2;try{const g=localStorage.getItem('ttGfx');if(g==='lo')GQ=0;else if(g==='hi')GQ=1;else if(g==='ul')GQ=LOWDEV?1:2}catch(e){}let HQ=GQ>0;
 const ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
@@ -373,7 +373,7 @@ function part(g,m,s,p,par){const o=new T.Mesh(g,m);o.scale.set(s[0],s[1],s[2]);o
 // ---------- maps ----------
 const ARENA=128;
 const MAPS=[
-{id:'hills',n:'Pahadi Ghaati',d:'Oonche-neeche hare pahad, dhalaan aur ghaatiyan',sky:['#4f9be0','#dcecf5','#a9c98f'],fog:'#cfe0d6',fn:90,ff:340,sun:['#fff1d8',1.75],hemi:['#d8ecff','#56783a',.62],exp:.9,g:{base:'#6e9c48',dk:'48,82,28',lt:'165,205,105',grass:1},obs:'rock',oc:['#8a867c','#7a766d','#96918a'],dec:[['pine',26,1],['pine',90,0],['bush',50,1],['bush2',40,1]],far:'mount',fc:['#6f8a6a','#5f7a5c','#7d8f78'],dune:null,hills:1}
+{id:'hills',n:'Hill Valley',d:'Rolling green hills, slopes and valleys',sky:['#4f9be0','#dcecf5','#a9c98f'],fog:'#cfe0d6',fn:90,ff:340,sun:['#fff1d8',1.75],hemi:['#d8ecff','#56783a',.62],exp:.9,g:{base:'#6e9c48',dk:'48,82,28',lt:'165,205,105',grass:1},obs:'rock',oc:['#8a867c','#7a766d','#96918a'],dec:[['pine',26,1],['pine',90,0],['bush',50,1],['bush2',40,1]],far:'mount',fc:['#6f8a6a','#5f7a5c','#7d8f78'],dune:null,hills:1}
 ];
 const world=new T.Group();scene.add(world);
 const rocks=[];let MP=MAPS[0],MI=0,gTex=null,eTex=null,moons=[];
@@ -635,7 +635,7 @@ function bootAdd(k){if(BOOT.done||BOOT.p.has(k))return;BOOT.n++;BOOT.p.set(k,0);
 function bootProg(k,e){if(BOOT.done||!BOOT.p.has(k)||!e||!e.lengthComputable||!e.total)return;BOOT.p.set(k,Math.min(.99,e.loaded/e.total));bootUI()}
 function bootDone(k,ok){if(BOOT.done||!BOOT.p.has(k)||BOOT.p.get(k)===1)return;BOOT.p.set(k,1);BOOT.d++;if(!ok)BOOT.fail++;bootUI();if(BOOT.d>=BOOT.n)setTimeout(()=>{if(BOOT.d>=BOOT.n)bootFinish()},0)}
 function bootUI(){let s=0;for(const v of BOOT.p.values())s+=v;const pc=BOOT.n?Math.round(s/BOOT.n*100):0;const b=document.getElementById('btBar'),t=document.getElementById('btTxt');
-  if(b)b.style.width=pc+'%';if(t)t.textContent=`3D models load ho rahe hain… ${pc}%`}
+  if(b)b.style.width=pc+'%';if(t)t.textContent=`Loading 3D models… ${pc}%`}
 // ---------- analytics: PostHog free plan (off until PH_KEY is set) ----------
 // Put the Project API key (starts with phc_) and its region here. Never add a card in PostHog: the free plan just stops at its limit.
 const PH_KEY='phc_obx20gcujSUZzF6HCbeCAdEVoDwpJkbcF6g60pp1QZE',PH_REGION='us',GAME_VER='1.6.0',AN_CAP=150;
@@ -674,7 +674,7 @@ const T0=performance.now();anInit();
 function bootFinish(){if(BOOT.done)return;BOOT.done=true;clearTimeout(BOOT.to);propsFin();track('game_loaded',{ms:Math.round(performance.now()-T0),models:Object.keys(PROPM).length>0});
   if(BOOT.fail)console.warn('[boot] '+BOOT.fail+' model(s) failed — using built-in shapes for those');
   if(mode==='menu'&&!NET){buildMap(MI,MSEED);showcase(true)}if(!gar.hidden)rebuildPV();
-  const b=document.getElementById('boot');if(b){const t=document.getElementById('btTxt');if(t)t.textContent=BOOT.fail&&BOOT.fail>=BOOT.n?'Simple models ke saath shuru…':'Taiyaar!';const br=document.getElementById('btBar');if(br)br.style.width='100%';
+  const b=document.getElementById('boot');if(b){const t=document.getElementById('btTxt');if(t)t.textContent=BOOT.fail&&BOOT.fail>=BOOT.n?'Starting with simple models…':'Ready!';const br=document.getElementById('btBar');if(br)br.style.width='100%';
     requestAnimationFrame(()=>setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),700)},150))}}
 function bootStart(){bootAdd('cars.json');for(const n of PROPN)bootAdd('p:'+n);BOOT.to=setTimeout(()=>{console.warn('[boot] timeout');bootFinish()},45000);
   if(!T.GLTFLoader){bootFinish();return}loadCarModels();loadProps();loadDriver()}
@@ -927,7 +927,7 @@ function mkFighter(name,col,bot,i,n){const a=i/n*Math.PI*2+.3,x=Math.sin(a)*95,z
 function reset(){winClear();clearAll();
   S={cars:[],pr:[],pk:[],bar:[],wr:[],t:0,shake:0,pkT:2,Z:{r:120,from:120,ph:0,stage:'wait',t:PHASES[0].w},deadT:0,over:false,cy:0,place:0};
   const n=M.bots+1,slots=[...Array(n).keys()].sort(()=>Math.random()-.5),names=[...NAMES].sort(()=>Math.random()-.5);
-  S.P=mkFighter('Aap',CFG.col,false,slots[0],n);S.cars.push(S.P);S.P.tag.remove();S.P.tag=null;
+  S.P=mkFighter('You',CFG.col,false,slots[0],n);S.cars.push(S.P);S.P.tag.remove();S.P.tag=null;
   for(let i=0;i<M.bots;i++)S.cars.push(mkFighter(names[i],COLS[i%COLS.length],true,slots[i+1],n));
   S.cy=S.P.h;
   for(let n2=0;S.bar.length<16&&n2<300;n2++){const a=R(0,Math.PI*2),d=Math.sqrt(Math.random())*110,x=Math.sin(a)*d,z=Math.cos(a)*d;if(Math.hypot(x,z)<14||rocks.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+3)||S.bar.some(o=>Math.hypot(o.x-x,o.z-z)<8))continue;
@@ -973,10 +973,10 @@ function killCar(c,by,pl){if(!c.alive)return;c.alive=false;c.hp=0;c.place=pl||al
     if(px===c.x){const d=(w.userData.len||4.6)*.5+2.6,fx=-Math.sin(c.h),fz=-Math.cos(c.h);px=c.x+fx*d;pz=c.z+fz*d}
     spawnPick(px,pz,pick(['h','m','s','n']));if(by&&by!==c&&by.alive)by.kills++}
   const me=c===S.P||by===S.P;
-  feed(by&&by!==c?`${by.name} ne ${c.name} ko udaaya`:`${c.name} khatam`,me);
-  if(by===S.P){snd(880,.2,'triangle',.06,1760);msg('DUSHMAN KHATAM!',1100)}
-  if(c===S.P){S.place=c.place;S.deadT=1.6;msg('AAPKI GAADI UD GAYI!',1600)}
-  else if(S.P.alive&&aliveN()===1){S.place=1;S.deadT=1.4;msg('AAKHRI SHER! AAP JEETE!',3000);snd(523,.2,'triangle',.07);setTimeout(()=>snd(784,.4,'triangle',.07),200)}}
+  feed(by&&by!==c?`${by.name} wrecked ${c.name}`:`${c.name} is out`,me);
+  if(by===S.P){snd(880,.2,'triangle',.06,1760);msg('ENEMY DOWN!',1100)}
+  if(c===S.P){S.place=c.place;S.deadT=1.6;msg('YOUR CAR IS WRECKED!',1600)}
+  else if(S.P.alive&&aliveN()===1){S.place=1;S.deadT=1.4;msg('LAST ONE STANDING! YOU WIN!',3000);snd(523,.2,'triangle',.07);setTimeout(()=>snd(784,.4,'triangle',.07),200)}}
 function grab(c,q){q.dead=1;ev('g',c.nid,q.k,q.x,q.z);if(q.k==='h')c.hp=Math.min(c.max,c.hp+40);else if(q.k==='s')c.sh=6;else if(q.k==='m')c.mis+=2;else c.ni=100;
   if(c===S.P){snd(660,.15,'triangle',.06,1320);floatTxt(q.x,q.z,{h:'+40 HP',s:'SHIELD!',m:'+2 MISSILE',n:'NITRO!'}[q.k],PKC[q.k])}}
 
@@ -1107,7 +1107,7 @@ function syncCars(dt){debrisTick(dt);  for(const c of S.cars){if(!c.alive)contin
 function update(dt){const P=S.P,Z=S.Z;S.t+=dt;
   // zone
   const ph=PHASES[Math.min(Z.ph,PHASES.length-1)];Z.t-=dt;
-  if(Z.stage==='wait'){if(Z.t<=0&&Z.ph<PHASES.length){Z.stage='shrink';Z.from=Z.r;Z.to=ph.to;Z.t=ph.d;Z.d=ph.d;if(P.alive)msg('ZONE CHHOTA HO RAHA HAI!',1600);snd(180,.5,'triangle',.05,120)}}
+  if(Z.stage==='wait'){if(Z.t<=0&&Z.ph<PHASES.length){Z.stage='shrink';Z.from=Z.r;Z.to=ph.to;Z.t=ph.d;Z.d=ph.d;if(P.alive)msg('ZONE IS SHRINKING!',1600);snd(180,.5,'triangle',.05,120)}}
   else{Z.r=Z.to+(Z.from-Z.to)*Math.max(0,Z.t/Z.d);if(Z.t<=0){Z.r=Z.to;Z.ph++;Z.stage='wait';Z.t=Z.ph<PHASES.length?PHASES[Z.ph].w:1e9}}
   zoneSet();
   ctrlP(dt);
@@ -1177,8 +1177,8 @@ function drawMap(){return;const W=264,c=W/2,P=viewCar(),sc=c/135,cy=S.cy,co=Math
   mctx.restore()}
 let mapF=0;function hudTick(){const P=S.P,Z=S.Z;const xh=$('xh'),fp=camMode==='fp'&&P.alive;xh.style.display=fp?'block':'none';if(fp){v3.set(P.x-Math.sin(P.h)*30,(P.m.userData.gy||1.9)+P.m.position.y,P.z-Math.cos(P.h)*30).project(cam);xh.style.left=((v3.x+1)/2*100)+'%';xh.style.top=((1-v3.y)/2*100)+'%'}ret.visible=P.alive&&!fp;hud.alive.textContent=aliveN();if(touchUI){const fb=$('fire'),rl=P.rl>0;fb.classList.toggle('rl',rl);fb.style.setProperty('--p',rl?(1-P.rl/RLT).toFixed(3):(P.ammo/15).toFixed(3));$('cnt_fire').textContent=rl?'RELOAD':P.ammo;const mb2=$('mis');mb2.style.setProperty('--p',P.mis>0?1:0);$('cnt_mis').textContent=P.mis;$('nitro').style.setProperty('--p',(P.ni/100).toFixed(3))}hud.kills.textContent=P.kills;
   hud.hp.style.width=Math.max(0,P.hp)+'%';hud.hp.classList.toggle('low',P.hp<=30);hud.ni.style.width=P.ni+'%';
-  hud.st.textContent=(P.rl>0?`RELOAD ${P.rl.toFixed(1)}s`:`Goli ${P.ammo}/15`)+`  ·  Missile ${P.mis}`+(P.sh>0?`  ·  SHIELD ${Math.ceil(P.sh)}s`:'');
-  hud.zone.textContent=Z.stage==='shrink'?'Zone chhota ho raha hai!':Z.ph<PHASES.length?`Zone ${Math.ceil(Z.t)}s mein chhota hoga`:'Aakhri zone!';
+  hud.st.textContent=(P.rl>0?`RELOAD ${P.rl.toFixed(1)}s`:`Ammo ${P.ammo}/15`)+`  ·  Missile ${P.mis}`+(P.sh>0?`  ·  SHIELD ${Math.ceil(P.sh)}s`:'');
+  hud.zone.textContent=Z.stage==='shrink'?'Zone is shrinking!':Z.ph<PHASES.length?`Zone shrinks in ${Math.ceil(Z.t)}s`:'Final zone!';
   for(const c of S.cars){if(c===P||!c.alive||!c.tag)continue;v3.set(c.x,3.3+c.m.position.y,c.z).project(cam);const d=Math.hypot(c.x-P.x,c.z-P.z);
     const on=v3.z<1&&d<60&&Math.abs(v3.x)<1.1&&Math.abs(v3.y)<1.1;c.tag.style.display=on?'':'none';
     if(on){c.tag.style.left=((v3.x+1)/2*100)+'%';c.tag.style.top=((1-v3.y)/2*100)+'%';c.tagb.style.width=Math.max(0,c.hp/c.max*100)+'%'}}
@@ -1187,20 +1187,20 @@ let mapF=0;function hudTick(){const P=S.P,Z=S.Z;const xh=$('xh'),fp=camMode==='f
 // ---------- flow ----------
 function show(h){ov.dataset.lk='';ov.classList.remove('menu','win','winmp');ov.innerHTML=h;ov.hidden=false;const b=ov.querySelector('button');if(b)b.focus({preventScroll:true})}
 function start(mk){showcase(false);if(mk&&MODES[mk]){MK=mk;M=MODES[mk];showRec()}if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{AC&&AC.resume()}catch(e){}audioInit();
-  enterFull();reset();mode='play';box.classList.add('play');ov.hidden=true;S.anEnd=0;track('match_start',{mp:false,mode:MK,map:MP.n,car:CFG.style,color:CFG.col});keys={};joy=null;nitroHold=false;mDown=fHold=false;pb.textContent='Pause';msg(`${M.bots+1} GAADIYAAN. 7 SECOND MEIN JUNG SHURU!`,2500);setTimeout(()=>{if(mode==='play'&&S.P.alive)msg('JUNG SHURU!',1200)},7000);snd(440,.15,'triangle',.06,880)}
+  enterFull();reset();mode='play';box.classList.add('play');ov.hidden=true;S.anEnd=0;track('match_start',{mp:false,mode:MK,map:MP.n,car:CFG.style,color:CFG.col});keys={};joy=null;nitroHold=false;mDown=fHold=false;pb.textContent='Pause';msg(`${M.bots+1} CARS. FIGHT STARTS IN 7 SECONDS!`,2500);setTimeout(()=>{if(mode==='play'&&S.P.alive)msg('FIGHT!',1200)},7000);snd(440,.15,'triangle',.06,880)}
 function end(){mode='over';const P=S.P,won=S.place===1&&P.alive;if(!S.anEnd){S.anEnd=1;setTimeout(anPerson,0);track('match_end',{mp:false,won,rank:S.place,of:M.bots+1,kills:P.kills,secs:Math.round(S.t),mode:MK,map:MP.n,car:CFG.style})}
   const r=rec[MK]||(rec[MK]={wins:0,kills:0,place:99});if(won)r.wins++;r.kills=Math.max(r.kills,P.kills);r.place=Math.min(r.place,S.place||99);
   try{localStorage.setItem('ttWarzone',JSON.stringify(rec))}catch(e){}showRec();
   if(won&&W){show(winHTML());ov.classList.add('win');return}
   const mm=Math.floor(S.t/60),ss=String(Math.floor(S.t%60)).padStart(2,'0');
-  show(`<h2>${won?'Aakhri Sher!':'Gaadi Ud Gayi!'}</h2><p>${won?'Poore warzone mein sirf aap bache. Shaandaar!':`Aap ${M.bots+1} mein se #${S.place} par rahe.`}</p><div class="stats"><span>Rank</span><b>#${S.place} / ${M.bots+1}</b><span>Kills</span><b>${P.kills}</b><span>Zinda rahe</span><b>${mm}:${ss}</b><span>Map</span><b>${MP.n}</b><span>Mode</span><b>${M.n}</b><span>Kul jeet</span><b>${r.wins}</b></div><div class="modes"><button class="big" data-act="start">Phir se khelo</button><button class="big alt" data-act="menu">Menu / Map badlo</button></div>`)}
+  show(`<h2>${won?'Last One Standing!':'Wrecked!'}</h2><p>${won?'You are the last one left in the warzone. Brilliant!':`You finished #${S.place} of ${M.bots+1}.`}</p><div class="stats"><span>Rank</span><b>#${S.place} / ${M.bots+1}</b><span>Kills</span><b>${P.kills}</b><span>Survived</span><b>${mm}:${ss}</b><span>Map</span><b>${MP.n}</b><span>Mode</span><b>${M.n}</b><span>Total wins</span><b>${r.wins}</b></div><div class="modes"><button class="big" data-act="start">Play again</button><button class="big alt" data-act="menu">Menu</button></div>`)}
 function pause(on){if(on&&mode==='play'){mode='pause';pb.textContent='Resume';nitroHold=false;joy=null;$('joy').style.display='none';show(pauseHTML())}
   else if(!on&&mode==='pause'){mode='play';ov.hidden=true;pb.textContent='Pause';keys={}}}
 const GSW={col:['#12a3c4','#d63a2f','#f2f2f2','#1b1c20','#e0a21b','#2fa84f','#7a2fd6','#e0569b','#3f51b5','#ff7a1a','#8b5a2b','#00897b'],acc:['#f6f6f6','#1b1c20','#ffd23f','#e0342a','#38e0ff','#ff4fd8','#2fa84f','#c0c0c0']};
-const GOPT={style:[['sports','Formula racer'],['muscle','Muscle car'],['offroad','Monster truck']],stripes:[['none','Koi nahi'],['center','Beech mein'],['side','Side mein']],spoiler:[['none','Nahi'],['low','Chhota'],['wing','Bada wing']],rim:[['#cfd4db','Chrome'],['#222226','Kaala'],['#d4a93a','Sona'],['#d63a2f','Laal']],neon:[['','Nahi'],['#38e0ff','Neela'],['#ff4fd8','Gulaabi'],['#7dff3a','Hara'],['#b06cff','Baingani']],spikes:[['0','Nahi'],['1','Haan']],bar:[['0','Nahi'],['1','Haan']]};
+const GOPT={style:[['sports','Formula racer'],['muscle','Muscle car'],['offroad','Monster truck']],stripes:[['none','None'],['center','Center'],['side','Side']],spoiler:[['none','No'],['low','Small'],['wing','Big wing']],rim:[['#cfd4db','Chrome'],['#222226','Black'],['#d4a93a','Gold'],['#d63a2f','Red']],neon:[['','No'],['#38e0ff','Blue'],['#ff4fd8','Pink'],['#7dff3a','Green'],['#b06cff','Purple']],spikes:[['0','No'],['1','Yes']],bar:[['0','No'],['1','Yes']]};
 function garageHTML(){const opt=(k,lab)=>`<div class="gs"><span>${lab}</span><div class="opts">${GOPT[k].map(([v,t])=>`<button data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
-  const sw=(k,lab)=>`<div class="gs"><span>${lab}</span><div class="sw">${GSW[k].map(c=>`<button data-k="${k}" data-v="${c}" style="background:${c}" aria-label="Rang ${c}"></button>`).join('')}<input type="color" data-k="${k}" aria-label="Apna rang chuno"></div></div>`;
-  return `<h3>Garage</h3><p class="gp">Gaadi chuno aur uska rang badlo.</p>${opt('style','Gaadi')}${sw('col','Rang')}<div class="modes"><button class="big" data-gact="done">Save karo</button><button class="big alt" data-gact="reset">Default</button></div>`}
+  const sw=(k,lab)=>`<div class="gs"><span>${lab}</span><div class="sw">${GSW[k].map(c=>`<button data-k="${k}" data-v="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}<input type="color" data-k="${k}" aria-label="Pick your own colour"></div></div>`;
+  return `<h3>Garage</h3><p class="gp">Pick your car and its colour.</p>${opt('style','Car')}${sw('col','Colour')}<div class="modes"><button class="big" data-gact="done">Save</button><button class="big alt" data-gact="reset">Default</button></div>`}
 const gar=$('garage');gar.innerHTML=garageHTML();
 function syncGarage(){for(const b of gar.querySelectorAll('button[data-k]')){const k=b.dataset.k;let v=CFG[k];if(typeof v==='boolean')v=v?'1':'0';b.classList.toggle('on',b.dataset.v===v)}for(const i of gar.querySelectorAll('input[data-k]'))i.value=CFG[i.dataset.k]}
 let PV=null,PED=null,GA=0;
@@ -1212,19 +1212,19 @@ function openGarage(){showcase(false);mode='garage';ov.hidden=true;gar.hidden=fa
   if(!PED){PED=new T.Group();part(new T.CylinderGeometry(4,4.3,.25,40),L('#2b2d33','metal'),[1,1,1],[0,.12,0],PED);const rg=new T.Mesh(new T.TorusGeometry(4.15,.06,6,64).rotateX(Math.PI/2),ADD('#ffd23f'));rg.position.y=.26;PED.add(rg)}
   scene.add(PED);ret.visible=false;const f=gar.querySelector('button');if(f)f.focus({preventScroll:true})}
 function closeGarage(){saveCfg();track('garage_save',{car:CFG.style,color:CFG.col});gar.hidden=true;if(PV){scene.remove(PV);PV=null}if(PED)scene.remove(PED);mode='menu';reset();showMenu()}
-const MODEBTNS='<button class="big alt" data-act="start" data-m="easy">Aasaan<small>6 gaadiyaan</small></button><button class="big" data-act="start" data-m="hard">Mushkil<small>10 gaadiyaan</small></button><button class="big hot" data-act="start" data-m="toofan">Toofani<small>15 gaadiyaan</small></button>';
+const MODEBTNS='<button class="big alt" data-act="start" data-m="easy">Easy<small>6 cars</small></button><button class="big" data-act="start" data-m="hard">Hard<small>10 cars</small></button><button class="big hot" data-act="start" data-m="toofan">Insane<small>15 cars</small></button>';
 const IOS_PHONE=/iPhone|iPod/.test(navigator.userAgent),STANDALONE=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
 let IN_FRAME=false;try{IN_FRAME=window.self!==window.top}catch(e){IN_FRAME=true}
 function iosTipHTML(){if(!IOS_PHONE||STANDALONE||IN_FRAME)return '';try{if(localStorage.getItem('ttIosTip')==='0')return ''}catch(e){}
-  return `<div class="iostip" role="note"><span>Poori screen: <b>Share</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M6 11H5v10h14V11h-1"/></svg> → <b>Add to Home Screen</b>, phir wahan se kholo</span><button data-act="iosx" aria-label="Tip band karo">×</button></div>`}
-function menuHTML(){const m=MAPS[MI],r=rec[MK]||{},MD=[['easy','Aasaan',6],['hard','Mushkil',10],['toofan','Toofani',15]];
-  return `<div class="lp"><div class="lp-l"><div class="logo"><span class="l1">Turbo</span><span class="l2">Toofan</span><span class="l3">Warzone</span></div><p class="tagl">Pahadon ki ghaati me gaadiyon ki jung. Aakhri bachi gaadi jeetegi.</p>
-    <div class="lstat"><span><b>${r.wins||0}</b>Jeet</span><span><b>${r.kills||0}</b>Best kills</span><span><b>${r.place&&r.place<99?'#'+r.place:'—'}</b>Best rank</span></div>${iosTipHTML()}</div>
-  <div class="lp-r"><div class="lbl">Map</div><div class="mapsel${MAPS.length>1?'':' one'}">${MAPS.length>1?'<button class="arw" data-act="mprev" aria-label="Pichhla map">‹</button>':''}<div class="mapcur" style="--a:${m.sky[0]};--b:${m.sky[1]};--c:${m.g.base}"><b>${m.n}</b><small>${m.d}</small>${MAPS.length>1?`<i>${MI+1}/${MAPS.length}</i>`:''}</div>${MAPS.length>1?'<button class="arw" data-act="mnext" aria-label="Agla map">›</button>':''}</div>
-    <div class="lbl">Mode</div><div class="seg">${MD.map(([k,n,c])=>`<button data-act="mode" data-m="${k}" class="${k===MK?'on':''}">${n}<small>${c} gaadiyaan</small></button>`).join('')}</div>
-    <div class="prow"><button class="play" data-act="start" data-m="${MK}">Khelo<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button><button class="mpb" data-act="mp"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3"/><circle cx="17" cy="9" r="2.5"/><path d="M15.6 14.4c2.6-.3 4.8 1.3 5.4 4.6"/></svg>Multiplayer</button></div>
+  return `<div class="iostip" role="note"><span>Full screen: <b>Share</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M6 11H5v10h14V11h-1"/></svg> → <b>Add to Home Screen</b>, then open it from there</span><button data-act="iosx" aria-label="Close tip">×</button></div>`}
+function menuHTML(){const m=MAPS[MI],r=rec[MK]||{},MD=[['easy','Easy',6],['hard','Hard',10],['toofan','Insane',15]];
+  return `<div class="lp"><div class="lp-l"><div class="logo"><span class="l1">Turbo</span><span class="l2">Toofan</span><span class="l3">Warzone</span></div><p class="tagl">Car combat in a mountain valley. The last car left wins.</p>
+    <div class="lstat"><span><b>${r.wins||0}</b>Wins</span><span><b>${r.kills||0}</b>Best kills</span><span><b>${r.place&&r.place<99?'#'+r.place:'—'}</b>Best rank</span></div>${iosTipHTML()}</div>
+  <div class="lp-r"><div class="lbl">Map</div><div class="mapsel${MAPS.length>1?'':' one'}">${MAPS.length>1?'<button class="arw" data-act="mprev" aria-label="Previous map">‹</button>':''}<div class="mapcur" style="--a:${m.sky[0]};--b:${m.sky[1]};--c:${m.g.base}"><b>${m.n}</b><small>${m.d}</small>${MAPS.length>1?`<i>${MI+1}/${MAPS.length}</i>`:''}</div>${MAPS.length>1?'<button class="arw" data-act="mnext" aria-label="Next map">›</button>':''}</div>
+    <div class="lbl">Mode</div><div class="seg">${MD.map(([k,n,c])=>`<button data-act="mode" data-m="${k}" class="${k===MK?'on':''}">${n}<small>${c} cars</small></button>`).join('')}</div>
+    <div class="prow"><button class="play" data-act="start" data-m="${MK}">Play<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button><button class="mpb" data-act="mp"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3"/><circle cx="17" cy="9" r="2.5"/><path d="M15.6 14.4c2.6-.3 4.8 1.3 5.4 4.6"/></svg>Multiplayer</button></div>
     <div class="ibar"><button data-act="garage"><svg viewBox="0 0 24 24"><path d="M3 15.5l1.6-4.6A2 2 0 0 1 6.5 9.5h11a2 2 0 0 1 1.9 1.4l1.6 4.6v3H3z"/><circle cx="7" cy="18.5" r="1.8"/><circle cx="17" cy="18.5" r="1.8"/><path d="M6 12.5h12"/></svg>Garage</button><button data-act="ctl"><svg viewBox="0 0 24 24"><path d="M7 8h10a4.5 4.5 0 0 1 4.3 5.8l-1 3.3a2.4 2.4 0 0 1-4 1l-2-2.1h-4.6l-2 2.1a2.4 2.4 0 0 1-4-1l-1-3.3A4.5 4.5 0 0 1 7 8z"/><path d="M7.5 11.2v3M6 12.7h3"/><circle cx="16" cy="11.6" r=".9"/><circle cx="17.8" cy="13.6" r=".9"/></svg>Controls</button><button data-act="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9"/></svg>Settings</button></div></div></div>`}
-function setHTML(){return `<h2>Settings</h2><div class="popts"><button data-act="o-cam">Camera: ${camMode==='fp'?'1st person':'3rd person'}</button><button data-act="o-gfx">Graphics: ${GQN[GQ]}</button><button data-act="o-snd">Sound: ${muted?'Off':'On'}</button>${PH_KEY?`<button data-act="o-an">Analytics: ${anOff()?'Off':'On'}</button>`:''}</div><p class="cnote">Phone garam ho ya game atke to Graphics Low rakho.</p>${modelCredits()}<button class="big" data-act="menu">Wapas</button>`}
+function setHTML(){return `<h2>Settings</h2><div class="popts"><button data-act="o-cam">Camera: ${camMode==='fp'?'1st person':'3rd person'}</button><button data-act="o-gfx">Graphics: ${GQN[GQ]}</button><button data-act="o-snd">Sound: ${muted?'Off':'On'}</button>${PH_KEY?`<button data-act="o-an">Analytics: ${anOff()?'Off':'On'}</button>`:''}</div><p class="cnote">If your phone gets hot or the game stutters, set Graphics to Low.</p>${modelCredits()}<button class="big" data-act="menu">Back</button>`}
 function modelCredits(){const c=[...new Set(Object.values(CARM).map(m=>m.credit).filter(Boolean))];if(Object.keys(PROPM).length)c.push('Map props: Poly Haven (CC0)');if(PROPM.tr_t0)c.push('Trees: "Low Poly Forest Tree Pack" by 99.Miles (CC BY 4.0)');if(DRV)c.push('Driver: "PSX F1 Racer Full Suit Gameready" by PROJEKTSANSSTUDIOS (CC BY 4.0)');if(PROPM.gun)c.push('Minigun: "Low-Poly M134 Minigun" by TastyTony (CC BY 4.0)');return c.length?`<p class="credits">3D models: ${c.map(esc).join(' · ')}</p>`:''}
 let MV=null;function showcase(on){if(MV){scene.remove(MV);MV=null}if(on){MV=car(Object.assign({},CFG));MV.rotation.y=.5;scene.add(MV)}}
 function showMenu(){ov.dataset.lk='';ov.innerHTML=menuHTML();ov.hidden=false;ov.classList.add('menu');showcase(true);ret.visible=false}
@@ -1243,12 +1243,12 @@ mb.addEventListener('click',toggleSnd);
 $('pz').addEventListener('click',()=>pause(true));$('vmic').addEventListener('click',()=>vcMic());
 const SPK_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',SPK_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
 ov.addEventListener('input',e=>{if(e.target.id==='vvol'){VC.vol=+e.target.value;try{localStorage.setItem('ttVoiceVol',String(VC.vol))}catch(_){}for(const o of VC.peers.values())vcVol(o)}});
-function pauseHTML(){const port=touchUI&&innerHeight>innerWidth;return `<h2>Ruka Hua</h2><p>${port?'Phone ko <b>landscape</b> (aadha ghuma ke) pakdo, phir Continue dabao.':NET?'Match chal raha hai, aapki gaadi khadi hai. Jaldi wapas aao!':'Saans lo, phir toofan machao.'}</p><button class="big" data-act="resume">Continue</button><div class="popts"><button data-act="o-cam">Camera: ${camMode==='fp'?'1st person':'3rd person'}</button><button data-act="o-gfx">Graphics: ${GQN[GQ]}</button><button data-act="o-snd">Sound: ${muted?'Off':'On'}</button><button data-act="ctl">Controls</button></div>${NET?vcCtl():''}<button class="big alt" data-act="quit">${NET?'Room chhodo':'Match chhodo, Menu'}</button>`}
+function pauseHTML(){const port=touchUI&&innerHeight>innerWidth;return `<h2>Paused</h2><p>${port?'Turn your phone to <b>landscape</b>, then tap Continue.':NET?'The match is still on and your car is sitting still. Come back quick!':'Catch your breath, then raise a storm.'}</p><button class="big" data-act="resume">Continue</button><div class="popts"><button data-act="o-cam">Camera: ${camMode==='fp'?'1st person':'3rd person'}</button><button data-act="o-gfx">Graphics: ${GQN[GQ]}</button><button data-act="o-snd">Sound: ${muted?'Off':'On'}</button><button data-act="ctl">Controls</button></div>${NET?vcCtl():''}<button class="big alt" data-act="quit">${NET?'Leave room':'Quit to menu'}</button>`}
 const gb=$('gfx'),GQN=['Low','High','Ultra'];function applyGfx(){HQ=GQ>0;sun.castShadow=HQ;setPR();fit();skyMat.uniforms.lin.value=usePost()?1:0;scene.environment=GQ===2&&envOK?cubeRT.texture:null;fill.intensity=GQ===2?.3:.15;gb.textContent='Gfx: '+GQN[GQ]}
 function toggleGfx(){GQ=(GQ+1)%(LOWDEV?2:3);try{localStorage.setItem('ttGfx',['lo','hi','ul'][GQ])}catch(e){}applyGfx()}gb.addEventListener('click',toggleGfx);applyGfx();
 // ---------- controls: keyboard, mouse, touch, gamepad ----------
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ACTS=[['gas','Gas (aage)'],['brake','Brake / reverse'],['left','Left mudo'],['right','Right mudo'],['fire','Fire (dabaye rakho)'],['missile','Missile'],['nitro','Nitro'],['reload','Reload'],['cam','Camera'],['pause','Pause']];
+const ACTS=[['gas','Gas (forward)'],['brake','Brake / reverse'],['left','Steer left'],['right','Steer right'],['fire','Fire (hold)'],['missile','Missile'],['nitro','Nitro'],['reload','Reload'],['cam','Camera'],['pause','Pause']];
 const PADN=['A','B','X','Y','LB','RB','LT','RT','Back','Start','L-stick','R-stick','D-up','D-down','D-left','D-right','Home'];
 const DEF_LAY={joy:{whl:[16,70],fire:[88,74],mis:[75,85],nitro:[75,61],camb:[95,30],stl:[8,78],str:[21,78],gas:[91,78],brk:[80,88]},pedal:{whl:[16,70],stl:[8,76],str:[21,76],gas:[91,78],brk:[80,89],fire:[90,47],mis:[78,57],nitro:[67,70],camb:[95,26]}};
 const DEF_CTL={kb:{gas:['KeyW','ArrowUp'],brake:['KeyS','ArrowDown'],left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],fire:['Space',''],missile:['KeyF','KeyQ'],nitro:['ShiftLeft','ShiftRight'],reload:['KeyR',''],cam:['KeyV','KeyC'],pause:['KeyP','']},
@@ -1275,12 +1275,12 @@ function keyName(c){if(!c)return'—';const m={ArrowUp:'↑',ArrowDown:'↓',Arr
 function setKey(a,s,code){for(const[x]of ACTS)for(const i of[0,1])if(CTL.kb[x][i]===code)CTL.kb[x][i]='';CTL.kb[a][s]=code;saveCtl()}
 function setPad(a,i){for(const x in CTL.pad)if(x!==a&&CTL.pad[x]===i)CTL.pad[x]=CTL.pad[a];CTL.pad[a]=i;saveCtl()}
 function ctlHTML(){const tabs=[['kb','Keyboard'],['pad','Controller'],['touch','Touch / Mobile']].map(([k,t])=>`<button class="${ctlTab===k?'on':''}" data-act="ctab" data-t="${k}">${t}</button>`).join('');let body='';
-  if(ctlTab==='kb')body=`<table class="ctl"><tbody>${ACTS.map(([a,l])=>`<tr><td>${l}</td>${[0,1].map(s=>{const c=capKey&&capKey[0]===a&&capKey[1]===s;return`<td><button class="kslot${c?' cap':''}" data-act="kset" data-a="${a}" data-s="${s}">${c?'Key dabao…':esc(keyName(CTL.kb[a][s]))}</button></td>`}).join('')}</tr>`).join('')}</tbody></table><p class="cnote">Kisi box par click karo, phir nayi key dabao (Esc = cancel). Mouse: left-click = fire, right-click = missile. Esc hamesha pause karta hai.</p>`;
-  else if(ctlTab==='pad')body=`<p class="cnote">${PAD?'Controller juda hai: '+esc(PAD.id.slice(0,60)):'Controller (Xbox / PlayStation / koi bhi) USB ya Bluetooth se jodo aur koi button dabao.'}</p><table class="ctl"><tbody><tr><td>Steering</td><td>Left stick / D-pad</td></tr>${ACTS.filter(([a])=>a!=='left'&&a!=='right').map(([a,l])=>`<tr><td>${l}</td><td><button class="kslot${capPad===a?' cap':''}" data-act="pset" data-a="${a}">${capPad===a?'Button dabao…':(PADN[CTL.pad[a]]||'B'+CTL.pad[a])}</button></td></tr>`).join('')}</tbody></table><div class="popts"><button data-act="vib">Vibration: ${CTL.vib?'On':'Off'}</button></div><p class="cnote">RT/LT dheere dabane par gaadi dheere chalti hai. Menu mein D-pad ya stick se chuno, A = select, B = wapas, Start = pause.</p>`;
-  else body=`<div class="popts"><button data-act="scheme" data-v="joy" class="${CTL.scheme==='joy'?'on':''}">Joystick</button><button data-act="scheme" data-v="pedal" class="${CTL.scheme==='pedal'?'on':''}">Steering + Gas/Brake</button></div><p class="cnote">${CTL.scheme==='joy'?'Screen ke left hisse par ungli rakh ke ghumao, gaadi us disha mein mud kar chalegi.':'◀ ▶ buttons se mudo, Gas aur Brake alag buttons hain, jaise asli gaadi.'}</p>
-    <label class="rng">Buttons ka size <input type="range" min="0.7" max="1.4" step="0.05" value="${CTL.size}" data-r="size"></label><label class="rng">Buttons kitne dikhein <input type="range" min="0.3" max="1" step="0.05" value="${CTL.op}" data-r="op"></label>
-    <div class="popts"><button data-act="auto">Auto-fire: ${CTL.auto?'On':'Off'}</button><button data-act="vib">Vibration: ${CTL.vib?'On':'Off'}</button><button data-act="layout">Buttons ki jagah badlo</button></div><p class="cnote">Auto-fire On ho to dushman seedha saamne aate hi goli apne aap chalegi.</p>`;
-  return `<h2>Controls</h2><div class="ctabs">${tabs}</div>${body}<div class="modes"><button class="big alt" data-act="cdef">Default</button><button class="big" data-act="cback">Wapas</button></div>`}
+  if(ctlTab==='kb')body=`<table class="ctl"><tbody>${ACTS.map(([a,l])=>`<tr><td>${l}</td>${[0,1].map(s=>{const c=capKey&&capKey[0]===a&&capKey[1]===s;return`<td><button class="kslot${c?' cap':''}" data-act="kset" data-a="${a}" data-s="${s}">${c?'Press a key…':esc(keyName(CTL.kb[a][s]))}</button></td>`}).join('')}</tr>`).join('')}</tbody></table><p class="cnote">Click a box, then press the new key (Esc = cancel). Mouse: left-click = fire, right-click = missile. Esc always pauses.</p>`;
+  else if(ctlTab==='pad')body=`<p class="cnote">${PAD?'Controller connected: '+esc(PAD.id.slice(0,60)):'Connect a controller (Xbox, PlayStation or any other) by USB or Bluetooth and press any button.'}</p><table class="ctl"><tbody><tr><td>Steering</td><td>Left stick / D-pad</td></tr>${ACTS.filter(([a])=>a!=='left'&&a!=='right').map(([a,l])=>`<tr><td>${l}</td><td><button class="kslot${capPad===a?' cap':''}" data-act="pset" data-a="${a}">${capPad===a?'Press a button…':(PADN[CTL.pad[a]]||'B'+CTL.pad[a])}</button></td></tr>`).join('')}</tbody></table><div class="popts"><button data-act="vib">Vibration: ${CTL.vib?'On':'Off'}</button></div><p class="cnote">Press RT/LT gently to drive slowly. In menus pick with the D-pad or stick, A = select, B = back, Start = pause.</p>`;
+  else body=`<div class="popts"><button data-act="scheme" data-v="joy" class="${CTL.scheme==='joy'?'on':''}">Joystick</button><button data-act="scheme" data-v="pedal" class="${CTL.scheme==='pedal'?'on':''}">Steering + Gas/Brake</button></div><p class="cnote">${CTL.scheme==='joy'?'Hold a finger on the left side of the screen and drag; the car turns and drives that way.':'Steer with the ◀ ▶ buttons; Gas and Brake are separate buttons, like a real car.'}</p>
+    <label class="rng">Button size <input type="range" min="0.7" max="1.4" step="0.05" value="${CTL.size}" data-r="size"></label><label class="rng">Button opacity <input type="range" min="0.3" max="1" step="0.05" value="${CTL.op}" data-r="op"></label>
+    <div class="popts"><button data-act="auto">Auto-fire: ${CTL.auto?'On':'Off'}</button><button data-act="vib">Vibration: ${CTL.vib?'On':'Off'}</button><button data-act="layout">Move buttons</button></div><p class="cnote">With Auto-fire on, the gun fires by itself as soon as an enemy is straight ahead.</p>`;
+  return `<h2>Controls</h2><div class="ctabs">${tabs}</div>${body}<div class="modes"><button class="big alt" data-act="cdef">Default</button><button class="big" data-act="cback">Back</button></div>`}
 function sig(el){const d=el&&el.dataset;return d?[d.act,d.a,d.s,d.t,d.v,d.r].join('|'):null}
 function renderCtl(){if(!ctlOpen)return;ov.dataset.lk='';const k=sig(document.activeElement);ov.classList.remove('menu');ov.innerHTML=ctlHTML();ov.hidden=false;const el=k&&[...ov.querySelectorAll('button,input')].find(x=>sig(x)===k);(el||ov.querySelector('button')).focus({preventScroll:true})}
 function openCtl(from){ctlFrom=from;ctlOpen=true;ctlTab=PAD?'pad':touchUI?'touch':'kb';capKey=capPad=null;ov.innerHTML='';renderCtl()}
@@ -1352,7 +1352,7 @@ function padNav(p,edge,dt){const ax=p.axes[0]||0,ay=p.axes[1]||0;let dir=0;
   if(edge(1)){if(ctlOpen)closeCtl();else if(mode==='pause')pause(false);else if(mode==='garage')closeGarage()}
   if(edge(9)){if(mode==='pause'&&!ctlOpen)pause(false);else if((mode==='menu'||mode==='over')&&!ctlOpen)start(MK)}}
 function padTick(dt){let p=null;try{const ps=navigator.getGamepads?navigator.getGamepads():[];for(const q of ps)if(q&&q.connected){p=q;break}}catch(e){}
-  if(p&&!PAD){if(mode==='play')msg('CONTROLLER JUDA!',1200);if(ctlOpen)setTimeout(renderCtl,0)}else if(!p&&PAD&&ctlOpen)setTimeout(renderCtl,0);
+  if(p&&!PAD){if(mode==='play')msg('CONTROLLER CONNECTED!',1200);if(ctlOpen)setTimeout(renderCtl,0)}else if(!p&&PAD&&ctlOpen)setTimeout(renderCtl,0);
   PAD=p;if(!p){padPrev=[];return}
   const pr=i=>{const b=p.buttons[i];return!!b&&(b.pressed||b.value>.5)},edge=i=>pr(i)&&!padPrev[i];
   for(let i=0;i<p.buttons.length;i++)if(edge(i)){document.body.classList.add('pad');break}
@@ -1390,16 +1390,16 @@ function vcSync(list){if(!NET||!NET.peer||!AC)return;const me=NET.peer.id;VC.nam
   for(const[pid,o]of VC.peers)if(!VC.names.has(pid))try{o.call.close()}catch(e){}}
 function vcVol(o){if(o.el)o.el.volume=VC.mute.has(o.pid)?0:Math.max(0,Math.min(1,VC.vol/100))}
 async function vcMic(on){if(on===undefined)on=!VC.on;if(on)track('voice_on');if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{AC&&AC.resume()}catch(e){}vcStream();
-  if(on&&!VC.mic){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msgBox('Is browser mein mic nahi chal sakta');return}
-    try{VC.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){msgBox('Mic ki permission nahi mili. Browser/app settings mein Microphone allow karo.');return}
+  if(on&&!VC.mic){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msgBox("The mic doesn't work in this browser");return}
+    try{VC.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){msgBox('No mic permission. Allow the microphone in your browser or app settings.');return}
     if(!NET){VC.mic.getTracks().forEach(t=>t.stop());VC.mic=null;return}VC.src=AC.createMediaStreamSource(VC.mic);VC.src.connect(VC.g)}
   if(on){VC.g.gain.value=1;VC.on=true}else{VC.on=false;if(VC.g)VC.g.gain.value=0;if(VC.src){try{VC.src.disconnect()}catch(e){}VC.src=null}if(VC.mic){VC.mic.getTracks().forEach(t=>t.stop());VC.mic=null}}
   vcUI()}
 function vcStop(){for(const o of VC.peers.values())try{o.call.close()}catch(e){}VC.peers.clear();VC.names.clear();vcMic(false);vcUI()}
-function vcUI(){const b=document.getElementById('vmic');if(b){b.hidden=!NET;b.classList.toggle('off',!VC.on);b.setAttribute('aria-label',VC.on?'Mic band karo':'Mic chalu karo')}
+function vcUI(){const b=document.getElementById('vmic');if(b){b.hidden=!NET;b.classList.toggle('off',!VC.on);b.setAttribute('aria-label',VC.on?'Turn mic off':'Turn mic on')}
   for(const el of ov.querySelectorAll('[data-act=mpmic]')){el.classList.toggle('on',VC.on);const t=el.querySelector('span');if(t)t.textContent='Mic: '+(VC.on?'On':'Off')}
   box.classList.toggle('mp',!!NET)}
-function vcCtl(){return `<div class="vrow"><button class="vmicb ${VC.on?'on':''}" data-act="mpmic">${MIC_SVG}<span>Mic: ${VC.on?'On':'Off'}</span></button><label class="vvol">Awaaz<input type="range" id="vvol" min="0" max="100" step="5" value="${VC.vol}" aria-label="Doosron ki awaaz"></label></div>`}
+function vcCtl(){return `<div class="vrow"><button class="vmicb ${VC.on?'on':''}" data-act="mpmic">${MIC_SVG}<span>Mic: ${VC.on?'On':'Off'}</span></button><label class="vvol">Volume<input type="range" id="vvol" min="0" max="100" step="5" value="${VC.vol}" aria-label="Volume of other players"></label></div>`}
 function rms(an,buf){an.getByteTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;s+=v*v}return Math.sqrt(s/buf.length)}
 // multiplayer: game sounds play quieter so teammates can be heard, and dip further while someone is talking
 function mixVol(talking){if(!MG||!AC)return;const v=muted?0:.9*(NET?(talking?.25:.55):1);if(Math.abs(v-(MG._v==null?-1:MG._v))<.01)return;MG._v=v;MG.gain.setTargetAtTime(v,AC.currentTime,talking?.06:.45)}
@@ -1407,7 +1407,7 @@ function vcTick(dt){if(!NET){if(MG&&MG._v!==(muted?0:.9))mixVol(false);return}if
   for(const o of VC.peers.values()){o.lvl=o.an&&!VC.mute.has(o.pid)?rms(o.an,o.buf):0;if(o.lvl>TALK)talk.push(VC.names.get(o.pid)||'?')}
   VC.lvl=VC.on&&VC.an?rms(VC.an,VC.buf):0;
   for(const li of ov.querySelectorAll('.plist li[data-pid]')){const pid=li.dataset.pid,o=VC.peers.get(pid);li.classList.toggle('talk',pid===NET.peer.id?VC.lvl>TALK:!!(o&&o.lvl>TALK));li.classList.toggle('vc',pid===NET.peer.id||!!(o&&o.el))}
-  const vt=document.getElementById('vtalk');if(vt){const t=(VC.lvl>TALK?['Aap']:[]).concat(talk);vt.innerHTML=t.map(n=>`<span>${MIC_SVG}${esc(n)}</span>`).join('')}
+  const vt=document.getElementById('vtalk');if(vt){const t=(VC.lvl>TALK?['You']:[]).concat(talk);vt.innerHTML=t.map(n=>`<span>${MIC_SVG}${esc(n)}</span>`).join('')}
   const b=document.getElementById('vmic');if(b)b.classList.toggle('talk',VC.lvl>TALK);mixVol(talk.length>0)}
 
 // ---------- multiplayer (PeerJS, host-authoritative) ----------
@@ -1439,39 +1439,39 @@ function msgBox(t){const d=document.createElement('div');d.className='toast';d.t
 
 // ---- UI ----
 function mpHTML(){const nm=localStorage.getItem('ttName')||'';return `<div class="mpw"><h2>Multiplayer</h2>
-  <label class="mpl">Aapka naam<input id="mpname" maxlength="14" value="${nm.replace(/[<>"&]/g,'')}" placeholder="Naam likho" autocomplete="off"></label>
+  <label class="mpl">Your name<input id="mpname" maxlength="14" value="${nm.replace(/[<>"&]/g,'')}" placeholder="Enter your name" autocomplete="off"></label>
   <button class="play" data-act="mpq">Public match<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
-  <small>10 log ek room mein. Log kam hue to khaali jagah bots bharenge.</small>
-  <div class="mprow"><button class="big alt" data-act="mpc">Private room banao</button></div>
+  <small>10 players per room. Bots fill any empty spots.</small>
+  <div class="mprow"><button class="big alt" data-act="mpc">Create private room</button></div>
   <div class="mprow"><input id="mpcode" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="6 digit Room ID" autocomplete="off"><button class="big" data-act="mpj">Join</button></div>
   <p class="mpst" id="mpst" role="status"></p>
-  <button class="big alt" data-act="menu">Wapas</button></div>`}
-function lobbyHTML(){const L=NET.role==='host'?lobState():NET.lob;if(!L)return '<h2>Jud rahe hain...</h2>';const host=NET.role==='host',m=MAPS[L.map]||MAPS[0];
-  const slots=[];for(let i=0;i<MAXP;i++){const p=L.pl[i];slots.push(p?`<li data-pid="${esc(p.pid||'')}" class="${p.id===NET.me?'me':''}"><b>${esc(p.n)}</b>${p.id===0?'<i>Host</i>':''}${p.pid&&p.id!==NET.me?`<button class="vm ${VC.mute.has(p.pid)?'on':''}" data-act="mpvm" data-p="${esc(p.pid)}" aria-label="${esc(p.n)} ki awaaz ${VC.mute.has(p.pid)?'chalu':'band'} karo">${VC.mute.has(p.pid)?SPK_OFF:SPK_ON}</button>`:''}</li>`:`<li class="empty">${L.pub||L.fill?'Khaali · bot aayega':'Khaali'}</li>`)}
-  const MD=[['easy','Aasaan'],['hard','Mushkil'],['toofan','Toofani']];
+  <button class="big alt" data-act="menu">Back</button></div>`}
+function lobbyHTML(){const L=NET.role==='host'?lobState():NET.lob;if(!L)return '<h2>Connecting...</h2>';const host=NET.role==='host',m=MAPS[L.map]||MAPS[0];
+  const slots=[];for(let i=0;i<MAXP;i++){const p=L.pl[i];slots.push(p?`<li data-pid="${esc(p.pid||'')}" class="${p.id===NET.me?'me':''}"><b>${esc(p.n)}</b>${p.id===0?'<i>Host</i>':''}${p.pid&&p.id!==NET.me?`<button class="vm ${VC.mute.has(p.pid)?'on':''}" data-act="mpvm" data-p="${esc(p.pid)}" aria-label="${VC.mute.has(p.pid)?'Unmute':'Mute'} ${esc(p.n)}">${VC.mute.has(p.pid)?SPK_OFF:SPK_ON}</button>`:''}</li>`:`<li class="empty">${L.pub||L.fill?'Empty · a bot will join':'Empty'}</li>`)}
+  const MD=[['easy','Easy'],['hard','Hard'],['toofan','Insane']];
   return `<div class="lob"><div class="lob-l"><h2>${L.pub?'Public Room':'Private Room'}</h2>
-    ${L.pub?'':`<div class="rcode"><span>Room ID</span><b>${L.code}</b><button data-act="mpcopy">Copy</button></div><small>Doston ko ye number bhejo, wo Multiplayer mein Join karein.</small>`}
+    ${L.pub?'':`<div class="rcode"><span>Room ID</span><b>${L.code}</b><button data-act="mpcopy">Copy</button></div><small>Send this number to friends so they can join from Multiplayer.</small>`}
     <ol class="plist">${slots.join('')}</ol>${vcCtl()}</div>
-    <div class="lob-r"><p class="lst">${L.pub?(L.cd>0?`Match <b>${L.cd}s</b> mein shuru hoga`:'Shuru ho raha hai...'):host?'Sab aa jaayein to Start dabao':'Host ke Start ka intezaar...'}</p>
-    <div class="lbl">Map</div>${host&&MAPS.length>1?`<div class="mapsel"><button class="arw" data-act="mpmap" data-d="-1" aria-label="Pichhla map">‹</button><div class="mapcur" style="--a:${m.sky[0]};--b:${m.sky[1]};--c:${m.g.base}"><b>${m.n}</b><i>${L.map+1}/${MAPS.length}</i></div><button class="arw" data-act="mpmap" data-d="1" aria-label="Agla map">›</button></div>`:`<div class="mapcur solo" style="--a:${m.sky[0]};--b:${m.sky[1]};--c:${m.g.base}"><b>${m.n}</b></div>`}
+    <div class="lob-r"><p class="lst">${L.pub?(L.cd>0?`Match starts in <b>${L.cd}s</b>`:'Starting...'):host?'Press Start when everyone is in':'Waiting for the host to start...'}</p>
+    <div class="lbl">Map</div>${host&&MAPS.length>1?`<div class="mapsel"><button class="arw" data-act="mpmap" data-d="-1" aria-label="Previous map">‹</button><div class="mapcur" style="--a:${m.sky[0]};--b:${m.sky[1]};--c:${m.g.base}"><b>${m.n}</b><i>${L.map+1}/${MAPS.length}</i></div><button class="arw" data-act="mpmap" data-d="1" aria-label="Next map">›</button></div>`:`<div class="mapcur solo" style="--a:${m.sky[0]};--b:${m.sky[1]};--c:${m.g.base}"><b>${m.n}</b></div>`}
     <div class="lbl">Bots</div><div class="seg">${MD.map(([k,n])=>`<button ${host?`data-act="mpmode" data-m="${k}"`:'disabled'} class="${k===L.mk?'on':''}">${n}</button>`).join('')}</div>
-    ${!L.pub&&host?`<button class="tgl ${L.fill?'on':''}" data-act="mpfill">Khaali jagah bots: ${L.fill?'Haan':'Nahi'}</button>`:''}
+    ${!L.pub&&host?`<button class="tgl ${L.fill?'on':''}" data-act="mpfill">Fill empty spots with bots: ${L.fill?'Yes':'No'}</button>`:''}
     ${host?`<button class="play" data-act="mpstart">Start<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>`:''}
-    <button class="big alt" data-act="mpleave">Room chhodo</button></div></div>`}
+    <button class="big alt" data-act="mpleave">Leave room</button></div></div>`}
 function showMP(){show(mpHTML());ov.classList.add('menu');showcase(true)}
 function showLobby(){if(!NET)return;vcUI();const L=NET.role==='host'?lobState():NET.lob,lk=L?JSON.stringify(Object.assign({},L,{cd:0})):'';
-  const lst=ov.querySelector('.lob .lst');if(lst&&!ov.hidden&&ov.dataset.lk===lk){lst.innerHTML=L.pub?(L.cd>0?`Match <b>${L.cd}s</b> mein shuru hoga`:'Shuru ho raha hai...'):lst.innerHTML;return}
+  const lst=ov.querySelector('.lob .lst');if(lst&&!ov.hidden&&ov.dataset.lk===lk){lst.innerHTML=L.pub?(L.cd>0?`Match starts in <b>${L.cd}s</b>`:'Starting...'):lst.innerHTML;return}
   ov.dataset.lk=lk;const k=sig(document.activeElement);ov.classList.add('menu');ov.innerHTML=lobbyHTML();ov.hidden=false;showcase(true);
   const el=k&&[...ov.querySelectorAll('[data-act]')].find(b=>sig(b)===k);if(el)el.focus({preventScroll:true})}
 let specEl=null;
 function specView(){if(!NET||S.P.alive||S.over)return;if(!specEl){specEl=document.createElement('div');specEl.className='spec';box.appendChild(specEl)}
-  const host=NET.role==='host';specEl.innerHTML=`<span>Aapki gaadi ud gayi · Rank <b>#${S.place}</b> · Ab dekh rahe ho</span><button>Room chhodo</button>`;specEl.hidden=false;
-  specEl.querySelector('button').onclick=()=>netLeave('Aapne room chhod diya')}
+  const host=NET.role==='host';specEl.innerHTML=`<span>Your car is wrecked · Rank <b>#${S.place}</b> · Spectating</span><button>Leave room</button>`;specEl.hidden=false;
+  specEl.querySelector('button').onclick=()=>netLeave('You left the room')}
 function specHide(){if(specEl)specEl.hidden=true}
 function resultsHTML(st){const me=S.P.nid,mine=st.find(r=>r.id===me)||{p:'-',k:0},won=mine.p===1;
-  return `<h2>${won?'Aakhri Sher!':'Match Khatam'}</h2><p>${won?'Poore room mein sirf aap bache!':`Aap ${st.length} mein se #${mine.p} par rahe, ${mine.k} kills.`}</p>
+  return `<h2>${won?'Last One Standing!':'Match Over'}</h2><p>${won?'You are the last one left in the room!':`You finished #${mine.p} of ${st.length}, ${mine.k} kills.`}</p>
   <ol class="rtab">${st.map(r=>`<li class="${r.id===me?'me':''}"><span>#${r.p}</span><b>${esc(r.n)}</b>${r.b?'<i>bot</i>':''}<em>${r.k} kills</em></li>`).join('')}</ol>
-  ${NET&&NET.role==='host'?'<div class="modes"><button class="big" data-act="mplobby">Phir se (lobby)</button><button class="big alt" data-act="quit">Room chhodo</button></div>':'<p class="cnote">Host lobby kholega to aap apne aap wahan pahunch jaoge.</p><button class="big alt" data-act="quit">Room chhodo</button>'}`}
+  ${NET&&NET.role==='host'?'<div class="modes"><button class="big" data-act="mplobby">Play again (lobby)</button><button class="big alt" data-act="quit">Leave room</button></div>':'<p class="cnote">When the host opens the lobby, you will be taken there automatically.</p><button class="big alt" data-act="quit">Leave room</button>'}`}
 function showResults(st){if(NET)NET.lastSt=st;const won=st&&st[0]&&S.P&&st[0].id===S.P.nid&&S.P.alive;if(S&&!S.anEnd&&st){S.anEnd=1;setTimeout(anPerson,0);const me=st.find(r=>S.P&&r.id===S.P.nid)||{};track('match_end',{mp:true,won:!!won,rank:me.p,of:st.length,kills:me.k,humans:st.filter(r=>!r.b).length,secs:Math.round(S.t),mode:MK,map:MP.n,car:CFG.style})}if(won)winStart();mode='over';specHide();show(resultsHTML(st));if(won)ov.classList.add('winmp')}
 
 // ---- host side ----
@@ -1499,10 +1499,10 @@ function hostMsg(conn,d){if(!NET||!d)return;
     c.x=d.x;c.z=d.z;c.h=d.h;c.vx=d.vx;c.vz=d.vz;c.v=d.v;c.steer=d.st;c.pitch=d.pi;c.roll=d.ro;c.boost=!!d.b;c.ni=d.ni;c.inF=!!d.f;if(d.m)c.inM=1;
     if(d.r&&c.ammo<15&&c.rl<=0)c.rl=RLT;if(d.cr>0&&c.rc<=0){damage(c,Math.min(d.cr,40),null);c.rc=.8}}}
 function sanLook(l){const o=Object.assign({},CFG);if(l&&typeof l==='object')for(const k of Object.keys(CFG))if(typeof l[k]===typeof CFG[k])o[k]=l[k];return o}
-function hostDrop(conn){if(!NET||NET.role!=='host'||!conn.pl)return;const pl=conn.pl;conn.pl=null;const had=NET.pl.length;NET.pl=NET.pl.filter(p=>p!==pl);if(NET.st==='game'&&had>1&&NET.pl.length===1)msgBox('Baaki players se connection toot gaya. Ab aap bots ke saath khel rahe ho.');
-  if(NET.st==='game'&&pl.car&&pl.car.alive){feed(`${pl.n} room chhod gaya`);killCar(pl.car,null)}hostLobbyUpdate()}
+function hostDrop(conn){if(!NET||NET.role!=='host'||!conn.pl)return;const pl=conn.pl;conn.pl=null;const had=NET.pl.length;NET.pl=NET.pl.filter(p=>p!==pl);if(NET.st==='game'&&had>1&&NET.pl.length===1)msgBox('Lost connection to the other players. You are now playing against bots.');
+  if(NET.st==='game'&&pl.car&&pl.car.alive){feed(`${pl.n} left the room`);killCar(pl.car,null)}hostLobbyUpdate()}
 function fighterDesc(c){return{n:c.nid,name:c.name,col:c.col,look:c.look,bot:c.bot?1:0,x:c.x,z:c.z,h:c.h,hp:c.hp,max:c.max,mis:c.mis}}
-function hostStart(){if(!NET||NET.role!=='host'||NET.st!=='lobby')return;if(!NET.pub&&!NET.fill&&NET.pl.length<2){msgBox('Kam se kam 2 log chahiye, ya "Khaali jagah bots" chalu karo');return}if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}audioInit();
+function hostStart(){if(!NET||NET.role!=='host'||NET.st!=='lobby')return;if(!NET.pub&&!NET.fill&&NET.pl.length<2){msgBox('You need at least 2 players, or turn on "Fill empty spots with bots"');return}if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}audioInit();
   buildMap(MI);const humans=NET.pl,fillTo=NET.pub||NET.fill?MAXP:humans.length,nBots=Math.max(0,fillTo-humans.length),n=humans.length+nBots;
   clearAll();showcase(false);
   S={cars:[],pr:[],pk:[],bar:[],wr:[],t:0,shake:0,pkT:2,Z:{r:120,from:120,ph:0,stage:'wait',t:PHASES[0].w},deadT:0,over:false,cy:0,place:0};
@@ -1521,7 +1521,7 @@ function hostStart(){if(!NET||NET.role!=='host'||NET.st!=='lobby')return;if(!NET
 function mkFighterL(name,col,bot,i,n,look){const save=Object.assign({},CFG);for(const k in CFG)delete CFG[k];Object.assign(CFG,look);let c;try{c=mkFighter(name,col,false,i,n)}finally{for(const k in CFG)delete CFG[k];Object.assign(CFG,save)}
   c.look=look;if(bot){c.bot=true;c.tag.className='tag'}return c}
 function beginPlay(n){S.anEnd=0;track('match_start',{mp:true,role:NET&&NET.role,pub:!!(NET&&NET.pub),mode:MK,map:MP.n,car:CFG.style,color:CFG.col,players:NET&&NET.pl?NET.pl.length:undefined});vcUI();enterFull();mode='play';box.classList.add('play');ov.hidden=true;keys={};joy=null;nitroHold=false;mDown=fHold=false;pb.textContent='Pause';specHide();SPEC=null;
-  msg(`${n} GAADIYAAN. 7 SECOND MEIN JUNG SHURU!`,2500);setTimeout(()=>{if(mode==='play'&&S.P.alive)msg('JUNG SHURU!',1200)},7000);snd(440,.15,'triangle',.06,880)}
+  msg(`${n} CARS. FIGHT STARTS IN 7 SECONDS!`,2500);setTimeout(()=>{if(mode==='play'&&S.P.alive)msg('FIGHT!',1200)},7000);snd(440,.15,'triangle',.06,880)}
 const r2=v=>Math.round(v*100)/100;
 function hostTick(dt){if(!NET||NET.st!=='game')return;
   if(!S.over&&S.t>1&&(aliveN()<=1||!S.cars.some(c=>!c.bot&&c.alive)))netEnd();
@@ -1533,7 +1533,7 @@ function hostTick(dt){if(!NET||NET.st!=='game')return;
   NET.ev=[];bcast(snap)}
 function netEnd(){if(S.over)return;S.over=true;const alive=S.cars.filter(c=>c.alive).sort((a,b)=>b.hp-a.hp);alive.forEach((c,i)=>c.place=i+1);
   const st=S.cars.map(c=>({n:c.name,p:c.place||S.cars.length,k:c.kills,b:c.bot?1:0,id:c.nid})).sort((a,b)=>a.p-b.p);
-  if(S.P.alive&&S.P.place===1)msg('AAKHRI SHER! AAP JEETE!',2500);
+  if(S.P.alive&&S.P.place===1)msg('LAST ONE STANDING! YOU WIN!',2500);
   setTimeout(()=>{if(!NET||NET.role!=='host')return;bcast({t:'end',st});NET.st='lobby';NET.cd=25;showResults(st)},2600)}
 function hostBackToLobby(){if(!NET||NET.role!=='host')return;NET.st='lobby';if(NET.pub)NET.cd=25;mode='menu';box.classList.remove('play');exitFull();reset();hostLobbyUpdate();showLobby()}
 
@@ -1551,12 +1551,12 @@ function guestAttach(conn){const n=NET;n.conn=conn;n.lastMsg=performance.now();n
 // ---- host migration: the remaining player with the lowest id takes over ----
 function hostLost(){const n=NET;if(!n||n.role!=='client'||n.migrating||n.leaving)return;n.migrating=true;const old=n.conn;n.conn=null;if(old)try{old.close()}catch(e){}
   const oldId=n.hostId;n.oldHost=oldId;n.roster=(n.roster||[]).filter(r=>r.id!==oldId);n.failed=new Set();for(const p of n.prj?n.prj.values():[])scene.remove(p.m);if(n.prj)n.prj.clear();
-  msgBox('Host chala gaya. Naya host chun rahe hain...');migrateNext()}
+  msgBox('The host left. Picking a new host...');migrateNext()}
 async function migrateNext(){const n=NET;if(!n||n.role!=='client')return;const c=n.roster.filter(r=>!n.failed.has(r.id)).sort((a,b)=>a.id-b.id)[0];
-  if(!c){netLeave('Room mein koi host nahi bacha');return}
+  if(!c){netLeave('No host left in the room');return}
   if(c.id===n.me){becomeHost();return}
   const conn=await connectHost(c.pid);if(NET!==n||n.role!=='client')return;
-  if(conn){n.hostId=c.id;n.migrating=false;msgBox(`${c.n} ab host hai. Match chalta rahega.`);return}
+  if(conn){n.hostId=c.id;n.migrating=false;msgBox(`${c.n} is now the host. The match goes on.`);return}
   n.failed.add(c.id);n.roster=n.roster.filter(r=>r.id!==c.id);migrateNext()}
 function connectHost(pid){return new Promise(res=>{const n=NET;let done=false;const conn=n.peer.connect(pid,{reliable:true,serialization:'json'});
   const fin=ok=>{if(done)return;done=true;clearTimeout(to);n.peer.off('error',onErr);if(!ok)try{conn.close()}catch(e){}res(ok?conn:null)};
@@ -1572,8 +1572,8 @@ function becomeHost(){track('host_migrated');const n=NET,L=n.lob||{},oldId=n.old
   n.nextId=Math.max(n.me,oldId||0,...(n.roster||[]).map(r=>r.id),...(L.pl||[]).map(p=>p.id))+1;
   if(n.st==='game')toHostGame(oldId);
   hostTimers();if(n.roomId)reclaimRoom(n.roomId);
-  setTimeout(()=>{if(NET!==n||!n.wait)return;for(const w of n.wait.values()){const c=n.st==='game'&&S.byId?S.byId.get(w.nid):null;if(c&&c.alive){feed(`${w.n} room chhod gaya`);killCar(c,null)}}n.wait.clear();hostLobbyUpdate()},12000);
-  msgBox('Host chala gaya. Ab aap host ho, match chalta rahega.');
+  setTimeout(()=>{if(NET!==n||!n.wait)return;for(const w of n.wait.values()){const c=n.st==='game'&&S.byId?S.byId.get(w.nid):null;if(c&&c.alive){feed(`${w.n} left the room`);killCar(c,null)}}n.wait.clear();hostLobbyUpdate()},12000);
+  msgBox('The host left. You are the host now and the match goes on.');
   if(mode==='over'&&n.lastSt)showResults(n.lastSt);else if(mode==='menu'&&!ctlOpen&&gar.hidden){ov.dataset.lk='';showLobby()}hostLobbyUpdate()}
 function toHostGame(oldId){const n=NET;
   S.pk=[...(n.pkm||new Map())].map(([id,q])=>({id,k:q.k,m:q.m,x:q.x,z:q.z}));n.pkm=new Map();QID=Math.max(QID,0,...S.pk.map(q=>q.id));
@@ -1581,7 +1581,7 @@ function toHostGame(oldId){const n=NET;
   const Z=S.Z;Z.r=n.zr||Z.r;Z.from=Z.r;Z.d=Math.max(.1,Z.t);if(Z.stage!=='shrink')Z.to=Z.to||Z.r;
   for(const c of S.cars){c.inF=false;c.inM=0;c.rem=false;if(c===S.P||c.bot)continue;
     const r=(n.roster||[]).find(r=>r.nid===c.nid);if(r&&r.id!==oldId){c.rem=true;continue}
-    if(c.alive){feed(`${c.name} room chhod gaya`);killCar(c,null)}}}
+    if(c.alive){feed(`${c.name} left the room`);killCar(c,null)}}}
 async function reclaimRoom(id){const n=NET;for(let i=0;i<24;i++){if(NET!==n||n.role!=='host')return;try{const p=await mkPeer(id);if(NET!==n){p.destroy();return}n.peer2=p;return}catch(e){}await new Promise(r=>setTimeout(r,5000))}}
 function guestMsg(d){if(!NET||NET.role!=='client')return;NET.lastMsg=performance.now();if(d.t==='hb')return;
   if(d.t==='lob'){NET.lob=d;NET.hostId=d.host;NET.roster=d.pl.map(p=>({id:p.id,n:p.n,pid:p.pid}));vcSync(d.pl);if(mode==='over'){mode='menu';box.classList.remove('play');exitFull();reset();specHide()}if(mode==='menu'&&!ctlOpen&&gar.hidden)showLobby()}
@@ -1651,21 +1651,21 @@ function updateClient(dt){const P=S.P,Z=S.Z;S.t+=dt;
   NET.acc+=dt;if(NET.acc>=.05){NET.acc=0;send(NET.conn,{t:'in',x:r2(P.x),z:r2(P.z),h:r2(P.h),vx:r2(P.vx),vz:r2(P.vz),v:r2(P.v),st:r2(P.steer),pi:r2(P.pitch),ro:r2(P.roll),b:P.boost?1:0,ni:Math.round(P.ni),f:NET.f,m:NET.m,r:NET.r,cr:r2(NET.cr)});NET.f=NET.m=NET.r=0;NET.cr=0}}
 
 // ---- entry points ----
-async function mpPrivate(){if(NET)return;mpStatus('Room bana rahe hain...');
+async function mpPrivate(){if(NET)return;mpStatus('Creating room...');
   for(let i=0;i<4;i++){const code=String(Math.floor(R(100000,999999)));try{await hostOpen(PFX+'r-'+code,false);return}catch(e){if(e!=='unavailable-id'){mpStatus(netErr(e));return}}}
-  mpStatus('Room nahi ban paaya, dobara try karo')}
-async function mpJoin(){if(NET)return;const code=((document.getElementById('mpcode')||{}).value||'').replace(/\D/g,'');if(code.length!==6){mpStatus('Room ID 6 number ka hota hai');return}
-  myName();mpStatus('Room '+code+' se jud rahe hain...');let peer;try{peer=await mkPeer()}catch(e){mpStatus(netErr(e));return}
+  mpStatus("Couldn't create a room, try again")}
+async function mpJoin(){if(NET)return;const code=((document.getElementById('mpcode')||{}).value||'').replace(/\D/g,'');if(code.length!==6){mpStatus('A Room ID has 6 digits');return}
+  myName();mpStatus('Joining room '+code+'...');let peer;try{peer=await mkPeer()}catch(e){mpStatus(netErr(e));return}
   NET={role:'client',peer,pl:[],st:'lobby'};const r=await joinRoom(PFX+'r-'+code);
   if(r==='ok'){track('mp_room_join',{pub:false});showLobby();return}track('mp_join_fail',{pub:false,why:r});
-  const n=NET;NET=null;try{n.peer.destroy()}catch(e){}mpStatus({gone:'Ye Room ID nahi mila. Number check karo.',full:'Room bhar gaya hai (10/10).',started:'Is room mein match chal raha hai, thodi der baad try karo.',timeout:'Room se connect nahi ho paaya (network). Dobara try karo.'}[r]||'Connect nahi ho paaya')}
-async function mpQuick(){if(NET)return;myName();mpStatus('Public room dhoondh rahe hain...');let peer;try{peer=await mkPeer()}catch(e){mpStatus(netErr(e));return}
+  const n=NET;NET=null;try{n.peer.destroy()}catch(e){}mpStatus({gone:'Room ID not found. Check the number.',full:'The room is full (10/10).',started:'A match is under way in this room, try again shortly.',timeout:"Couldn't reach the room (network). Try again."}[r]||"Couldn't connect")}
+async function mpQuick(){if(NET)return;myName();mpStatus('Looking for a public room...');let peer;try{peer=await mkPeer()}catch(e){mpStatus(netErr(e));return}
   NET={role:'client',peer,pl:[],st:'lobby'};
-  for(let n=1;n<=15;n++){if(!NET||NET.role!=='client')return;const id=PFX+'pub-'+n;mpStatus(`Public room ${n} dekh rahe hain...`);let r=await joinRoom(id);
+  for(let n=1;n<=15;n++){if(!NET||NET.role!=='client')return;const id=PFX+'pub-'+n;mpStatus(`Checking public room ${n}...`);let r=await joinRoom(id);
     if(r==='ok'){track('mp_room_join',{pub:true});showLobby();return}
     if(r==='gone'){const cp=NET.peer;NET=null;try{await hostOpen(id,true);try{cp.destroy()}catch(e){}return}catch(e){NET={role:'client',peer:cp,pl:[],st:'lobby'};r=await joinRoom(id);if(r==='ok'){showLobby();return}}}}
-  const n=NET;NET=null;try{n&&n.peer.destroy()}catch(e){}mpStatus('Abhi koi public room nahi mila. Thodi der baad try karo.');track('mp_join_fail',{pub:true,why:'none'})}
-function netErr(e){return e==='nolib'?'Multiplayer ke liye internet chahiye (server load nahi hua).':e==='network'||e==='server-error'||e==='timeout'?'Server se connect nahi ho paaya. Internet check karo.':'Connect nahi ho paaya ('+e+')'}
+  const n=NET;NET=null;try{n&&n.peer.destroy()}catch(e){}mpStatus('No public room found right now. Try again shortly.');track('mp_join_fail',{pub:true,why:'none'})}
+function netErr(e){return e==='nolib'?'Multiplayer needs the internet (the server did not load).':e==='network'||e==='server-error'||e==='timeout'?"Couldn't reach the server. Check your internet.":"Couldn't connect ("+e+')'}
 function mpAct(t,a){if(!t.startsWith('mp'))return false;if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
   if(t==='mp')showMP();else if(t==='mpq')mpQuick();else if(t==='mpc'){myName();mpPrivate()}else if(t==='mpj')mpJoin();
   else if(t==='mpleave'){netLeave();mode='menu';showMenu()}
@@ -1782,9 +1782,9 @@ function winCam(dt){const t=W.t,P=S.P;W.ang+=dt*.18;const nar=cam.aspect<1,r=nar
 function winClear(){if(!W)return;W=null;if(DRV)DRV.root.visible=false;if(CONF){for(const p of CONF.p)p.l=0;CONF.im.visible=false}
   for(const f of FW){scene.remove(f.pt);f.pt.geometry.dispose();f.pt.material.dispose()}FW.length=0}
 function winHTML(){const P=S.P,mm=Math.floor(S.t/60),ss=String(Math.floor(S.t%60)).padStart(2,'0'),r=rec[MK]||{wins:1};
-  return `<div class="win-top"><div class="win-k">#1 &middot; ${M.bots+1} mein se</div><h2>Aakhri Sher!</h2><p>Poore warzone mein sirf aap bache. Shaandaar!</p></div>
-  <div class="win-bot"><div class="win-st"><div><b>${P.kills}</b><span>Kills</span></div><div><b>${mm}:${ss}</b><span>Zinda rahe</span></div><div><b>${r.wins}</b><span>Kul jeet</span></div><div><b>${MP.n}</b><span>Map</span></div></div>
-  <div class="modes"><button class="big" data-act="start">Phir se khelo</button><button class="big alt" data-act="menu">Menu / Map badlo</button></div></div>`}
+  return `<div class="win-top"><div class="win-k">#1 &middot; of ${M.bots+1}</div><h2>Last One Standing!</h2><p>You are the last one left in the warzone. Brilliant!</p></div>
+  <div class="win-bot"><div class="win-st"><div><b>${P.kills}</b><span>Kills</span></div><div><b>${mm}:${ss}</b><span>Survived</span></div><div><b>${r.wins}</b><span>Total wins</span></div><div><b>${MP.n}</b><span>Map</span></div></div>
+  <div class="modes"><button class="big" data-act="start">Play again</button><button class="big alt" data-act="menu">Menu</button></div></div>`}
 
 
 // welcome screen: the racer stands beside the showcase car and cycles through gestures

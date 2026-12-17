@@ -8,10 +8,10 @@ A 3D car-combat battle royale that runs entirely in the browser. Drive an armed 
 
 ## Features
 
-- **Battle royale:** 6, 10 or 15 cars (Aasaan / Mushkil / Toofani), shrinking zone, kill feed, name tags
+- **Battle royale:** 6, 10 or 15 cars (Easy / Hard / Insane), shrinking zone, kill feed, name tags
 - **Damage you can see:** as HP drops scratches and chipped paint spread over the body and the paint turns sooty and dull, pieces of the body fly off at 75 / 50 / 25 % and stay on the ground, the engine smokes (thicker and darker the worse it gets), sparks pop, and below ~15 % it catches fire; below 40 % the engine misfires — power keeps cutting out with a jolt, exhaust pops and a puff of smoke, and top speed drops
 - **Rocks:** tall rocks are solid walls — collisions use the car's real shape against the rock model's real footprint, so clipping a rock with a corner spins you round, scraping along one slows you and throws sparks, and a hard crash costs HP — while but about 4 in 10 rocks are low and sloped — drive over their real surface (sampled from the rock model); each of the four wheels rests on the ground under it, so tyres don't sink into rocks, or hit them fast to jump; bots drive over them too and low ones don't stop bullets
-- **Map — Pahadi Ghaati:** a green hilly valley with real rolling hills and valleys and slope physics: cars slow down uphill, speed up downhill and slide on side slopes, fly off crests at speed (little air control), land with suspension bounce, dust and camera shake, and tilt to fit all four wheels to the ground
+- **Map — Hill Valley:** a green hilly valley with real rolling hills and valleys and slope physics: cars slow down uphill, speed up downhill and slide on side slopes, fly off crests at speed (little air control), land with suspension bounce, dust and camera shake, and tilt to fit all four wheels to the ground
 - **Garage:** pick your car (Formula racer / Muscle car / Monster truck) and its colour
 - **Physics:** bicycle-model steering (a car at rest cannot turn; turning radius grows with speed), progressive steering, braking before reverse, tyre grip and drifting with skid marks, body roll and pitch, momentum-based collisions
 - **Weapons:** roof minigun (15-round magazine, 1.5 s reload), homing missiles, nitro ramming, explosive barrels
@@ -25,17 +25,17 @@ A 3D car-combat battle royale that runs entirely in the browser. Drive an armed 
 
 ## Multiplayer
 
-Menu mein **Multiplayer** dabao:
+Tap **Multiplayer** on the menu:
 
-- **Public match**: ek room mein 10 log tak. 25 second ke countdown tak jitne log judte hain, unke saath match shuru hota hai; khaali jagah bots bharte hain.
-- **Private room banao**: aapko 6 digit ka Room ID milta hai. Dost Multiplayer mein wo number daal kar **Join** karte hain. Host map aur bots ki mushkil chunta hai, chaahe to khaali jagah bots se bhar sakta hai, aur **Start** dabata hai.
+- **Public match**: up to 10 players per room. Whoever joins before the 25-second countdown ends plays; bots fill the empty spots.
+- **Create private room**: you get a 6-digit Room ID. Friends enter that number in Multiplayer and tap **Join**. The host picks the map and the bot difficulty, can fill empty spots with bots, and taps **Start**.
 
-**Voice chat**: room mein sab ek doosre se baat kar sakte hain. Lobby ya pause menu mein **Mic** button se apna mic chalu/band karo, **Awaaz** slider se doosron ki awaaz kam-zyada karo, aur player list mein kisi ke speaker button se sirf usko mute karo. Game ke dauraan upar pause ke paas mic button hai, aur jo bol raha hai uska naam upar hara dikhta hai. Mic shuru mein band rehta hai; pehli baar chalu karne par phone/browser permission maangega. Multiplayer mein game ki awaaz (goli, engine, dhamake) apne aap aadhi rehti hai, aur jab koi teammate bol raha ho tab aur dheemi ho jaati hai, taaki baat saaf sunayi de.
+**Voice chat**: everyone in a room can talk. In the lobby or the pause menu, the **Mic** button turns your mic on or off, the **Volume** slider sets how loud the others are, and the speaker button next to a player mutes just them. During a match the mic button sits next to pause, and whoever is talking shows up in green at the top. The mic starts off; the first time you turn it on, the phone or browser asks for permission. In multiplayer the game sounds (gunfire, engines, explosions) play at half volume and drop further while a teammate is talking, so speech stays clear.
 
-Kaise kaam karta hai: koi alag game server nahi hai. Room banane wale (host) ka browser/app poora match chalata hai (bots, goliyan, zone, damage), aur baaki players WebRTC se seedhe host se judte hain ([PeerJS](https://peerjs.com/) ka free public server sirf milwane ka kaam karta hai). Isliye:
+How it works: there is no separate game server. The host's browser or app runs the whole match (bots, bullets, zone, damage), and the other players connect straight to the host over WebRTC (the free public [PeerJS](https://peerjs.com/) server only introduces them). So:
 
-- Host chala jaaye (room chhode, app band kare ya net chala jaaye) to bache players mein se ek apne aap naya host ban jaata hai aur match wahin se chalta rehta hai. Room ID bhi wahi rehta hai.
-- Internet chahiye. Kuch strict networks (jaise kuch office/college WiFi) par connect hone mein dikkat ho sakti hai.
+- If the host leaves (leaves the room, closes the app or loses the network), one of the remaining players becomes the new host automatically and the match carries on from where it was. The Room ID stays the same.
+- An internet connection is needed. Some strict networks (such as some office or college Wi-Fi) can have trouble connecting.
 
 ## 3D car models
 
