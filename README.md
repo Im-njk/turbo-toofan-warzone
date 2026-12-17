@@ -39,7 +39,7 @@ How it works: there is no separate game server. The host's browser or app runs t
 
 ## 3D car models
 
-Game realistic `.glb` car models le sakta hai: `models/` folder mein file daalo aur `models/cars.json` mein likho. Jis car type ka model nahi, uske liye built-in car banti hai. Poori guide: [models/README.md](models/README.md).
+The game can use realistic `.glb` car models: put the file in the `models/` folder and list it in `models/cars.json`. A car type with no model gets the built-in car. Full guide: [models/README.md](models/README.md).
 
 ## Controls
 

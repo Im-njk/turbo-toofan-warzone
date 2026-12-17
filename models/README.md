@@ -1,10 +1,10 @@
 # 3D car models
 
-Is folder mein `.glb` car models daalo, aur `cars.json` file mein batao ki kaunsa model kis car type ka hai. Jis type ka model nahi hai, uske liye game apni built-in car banata hai. `cars.json` hi na ho to saari cars built-in rehti hain.
+Put `.glb` car models in this folder and say in `cars.json` which model belongs to which car type. For a type with no model, the game builds its own built-in car. If there is no `cars.json` at all, every car stays built-in.
 
 ## cars.json
 
-`cars.example.json` ko copy karke `cars.json` banao:
+Copy `cars.example.json` to `cars.json`:
 
 ```json
 {
@@ -14,21 +14,21 @@ Is folder mein `.glb` car models daalo, aur `cars.json` file mein batao ki kauns
 }
 ```
 
-| Field | Zaroori? | Matlab |
+| Field | Required? | Meaning |
 | --- | --- | --- |
-| `url` | Haan | Model file ka path |
-| `rotY` | Nahi | Model ko ghumaana (radian). Car ka aage wala hissa ulta dikhe to `3.14159` |
-| `len` | Nahi | Car ki lambai game units mein (default: sports 5.2, muscle 4.7, offroad 4.9) |
-| `paint` | Nahi | Kin materials par garage ka rang lagega. Default: jinke naam mein paint/body/exterior ho |
-| `wheel` | Nahi | Pahiyon ke node naam ka pattern (regex). Default: wheel/tire/tyre |
-| `gunY`, `gunZ` | Nahi | Gun ki oonchai aur aage-peeche jagah, agar default jagah achhi na lage |
-| `tintMap` | Nahi | `false` rakho to paint wale hisse ka texture hata kar saaf rang lagega |
+| `url` | Yes | Path to the model file |
+| `rotY` | No | Turns the model (radians). Use `3.14159` if the car faces backwards |
+| `len` | No | Car length in game units (default: sports 5.2, muscle 4.7, offroad 4.9) |
+| `paint` | No | Materials that take the garage colour. Default: those with paint/body/exterior in the name |
+| `wheel` | No | Name pattern (regex) for the wheel nodes. Default: wheel/tire/tyre |
+| `gunY`, `gunZ` | No | Gun height and front/back position, if the default spot looks wrong |
+| `tintMap` | No | Set `false` to drop the paint texture and use a clean colour |
 
-## Achha model kaisa ho
+## What makes a good model
 
-- **Format:** `.glb` (glTF binary). Draco compression chalega.
-- **License:** CC0, ya CC-BY (CC-BY par README aur game ke credits mein naam dena zaroori hai). Kisi asli brand (Ferrari, Ford Mustang, Lamborghini) ka model, naam ya logo nahi.
-- **Pahiye alag:** chaaron pahiye alag node hone chahiye, aur unke naam mein wheel/tire/tyre ho, taaki wo ghoomein aur aage wale mudein.
-- **Paint alag:** body ka paint ek alag material ho, taaki garage ka rang lag sake.
-- **Halka:** har car 10,000-20,000 triangles tak aur textures 1024px tak, warna mobile par lag aayega. Game console mein har model ke triangles likhta hai: `[models] muscle: ... (12866 triangles)`.
-- **Size:** saare models milakar 10-15MB ke andar. [gltf.report](https://gltf.report) ya `gltf-transform` se compress karo.
+- **Format:** `.glb` (glTF binary). Draco compression works.
+- **Licence:** CC0, or CC-BY (CC-BY needs the author named in the README and in the game's credits). No real brand's model, name or logo (Ferrari, Ford Mustang, Lamborghini).
+- **Separate wheels:** all four wheels are separate nodes with wheel/tire/tyre in their names, so they spin and the front ones steer.
+- **Separate paint:** the body paint is its own material, so the garage colour can be applied.
+- **Light:** up to 10,000-20,000 triangles per car and textures up to 1024px, or phones will lag. The game logs each model's triangles in the console: `[models] muscle: ... (12866 triangles)`.
+- **Size:** all models together under 10-15MB. Compress with [gltf.report](https://gltf.report) or `gltf-transform`.
