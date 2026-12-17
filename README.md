@@ -81,4 +81,4 @@ The `android/` folder is a small native Android app that shows the game in a ful
 
 ## Analytics
 
-The game sends a few anonymous events (load, match start/end, rooms, errors) to PostHog Cloud (US, free plan), only from the GitHub Pages site and the Android app, at most 150 per player per day. Players can turn it off in Settings. Session replay is switched on or off in the PostHog project settings.
+The game sends a few anonymous events (load, match start/end, rooms, errors) to PostHog Cloud (US, free plan), only from the game site (turbotoofan.online) and the Android app, at most 150 per player per day. Players can turn it off in Settings. Session replay is switched on or off in the PostHog project settings.
