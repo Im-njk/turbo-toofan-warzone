@@ -7,6 +7,8 @@ import android.webkit.PermissionRequest;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
+import android.provider.Settings;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -54,6 +56,14 @@ public class MainActivity extends Activity {
                 });
             }
         });
+        // gives the game a stable ID for this phone (analytics), which survives reinstalls of the app
+        web.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public String deviceId() {
+                String id = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+                return id == null ? "" : id;
+            }
+        }, "TTApp");
         web.setWebViewClient(new WebViewClient());
         hideSystemBars();
         web.loadUrl("file:///android_asset/www/index.html");

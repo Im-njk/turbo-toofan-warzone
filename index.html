@@ -642,13 +642,21 @@ const PH_KEY='phc_obx20gcujSUZzF6HCbeCAdEVoDwpJkbcF6g60pp1QZE',PH_REGION='us',GA
 const PLAT=location.protocol==='file:'?'apk':((navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))?'pwa':'web');
 let AN_ON=false,AN_ERR=0;
 function anOff(){try{return localStorage.getItem('ttNoAn')==='1'}catch(e){return false}}
+// one ID per device: the phone's Android ID in the app; on the web a random ID kept in localStorage and IndexedDB (either can restore the other)
+function idbKV(op,v){return new Promise(res=>{try{const r=indexedDB.open('ttDevice',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>res(null);
+  r.onsuccess=()=>{try{const tx=r.result.transaction('kv',op==='get'?'readonly':'readwrite'),st=tx.objectStore('kv');if(op==='get'){const g=st.get('did');g.onsuccess=()=>res(g.result||null);g.onerror=()=>res(null)}else{st.put(v,'did');tx.oncomplete=()=>res(v);tx.onerror=()=>res(null)}}catch(e){res(null)}}}catch(e){res(null)}})}
+function newId(){try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}
+async function deviceId(){try{if(window.TTApp&&TTApp.deviceId){const a=TTApp.deviceId();if(a)return 'and-'+a}}catch(e){}
+  let id=null;try{id=localStorage.getItem('ttDid')}catch(e){}
+  if(!id)id=await idbKV('get');
+  if(!id){try{const o=JSON.parse(localStorage.getItem('ph_'+PH_KEY+'_posthog')||'null');if(o&&o.distinct_id)id=o.distinct_id}catch(e){}}
+  if(!id)id=newId();try{localStorage.setItem('ttDid',id)}catch(e){}idbKV('put',id);return id}
 function anInit(){if(!PH_KEY||anOff()||window.posthog||!(PLAT==='apk'||/(^|\.)turbotoofan\.online$|github\.io$/.test(location.hostname)))return;try{
   const host=`https://${PH_REGION}.i.posthog.com`,ph=window.posthog=[];ph._i=[];ph.__SV=1;
   for(const m of['capture','register','opt_in_capturing','opt_out_capturing','startSessionRecording','stopSessionRecording','captureException'])ph[m]=function(){ph.push([m].concat([].slice.call(arguments)))};
   ph.init=(k,c,n)=>{ph._i.push([k,c,n])};
-  const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src=`https://${PH_REGION}-assets.i.posthog.com/static/array.js`;document.head.appendChild(s);
-  ph.init(PH_KEY,{api_host:host,ui_host:`https://${PH_REGION}.posthog.com`,autocapture:false,capture_pageview:true,capture_pageleave:true,capture_dead_clicks:false,capture_performance:false,disable_surveys:true,enable_heatmaps:false,capture_exceptions:false,
-    persistence:'localStorage',person_profiles:'identified_only',disable_session_recording:false,session_recording:{maskAllInputs:true}});
+  deviceId().then(did=>{window.TT_DID=did;const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src=`https://${PH_REGION}-assets.i.posthog.com/static/array.js`;document.head.appendChild(s);ph.init(PH_KEY,{bootstrap:{distinctID:did,isIdentifiedID:false},persistence_name:'tt_ph',api_host:host,ui_host:`https://${PH_REGION}.posthog.com`,autocapture:false,capture_pageview:true,capture_pageleave:true,capture_dead_clicks:false,capture_performance:false,disable_surveys:true,enable_heatmaps:false,capture_exceptions:false,
+    persistence:'localStorage',person_profiles:'identified_only',disable_session_recording:false,session_recording:{maskAllInputs:true}})});
   ph.register({game_ver:GAME_VER,platform:PLAT,touch:!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)});AN_ON=true}catch(e){}}
 function track(ev,p){if(!AN_ON||!window.posthog)return;try{const d=new Date().toISOString().slice(0,10);let c={};try{c=JSON.parse(localStorage.getItem('ttAnC')||'{}')}catch(e){}
   if(c.d!==d)c={d,n:0};if(c.n>=AN_CAP)return;c.n++;try{localStorage.setItem('ttAnC',JSON.stringify(c))}catch(e){}window.posthog.capture(ev,p||{})}catch(e){}}
