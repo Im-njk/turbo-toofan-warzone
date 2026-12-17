@@ -78,3 +78,7 @@ The `android/` folder is a small native Android app that shows the game in a ful
 - Map props (rocks, explosive barrel): [Poly Haven](https://polyhaven.com/models), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Changes: simplified, textures resized, compressed.
 - Roof gun model: ["Low-Poly M134 Minigun"](https://sketchfab.com/3d-models/eed0c95de51b4895a48c5729582732cc) by TastyTony, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: rig baked to static mesh, barrels split out so they spin, recoloured, simplified, compressed.
 - Trees and bushes: ["Low Poly Forest Tree Pack"](https://sketchfab.com/3d-models/5ff5a51e74324845a4e4905f182dfb2b) by 99.Miles, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: background trees split into separate models, textures resized, compressed.
+
+## Analytics
+
+The game sends a few anonymous events (load, match start/end, rooms, errors) to PostHog Cloud (US, free plan), only from the GitHub Pages site and the Android app, at most 150 per player per day. Players can turn it off in Settings. Session replay is switched on or off in the PostHog project settings.

@@ -638,11 +638,11 @@ function bootUI(){let s=0;for(const v of BOOT.p.values())s+=v;const pc=BOOT.n?Ma
   if(b)b.style.width=pc+'%';if(t)t.textContent=`3D models load ho rahe hain… ${pc}%`}
 // ---------- analytics: PostHog free plan (off until PH_KEY is set) ----------
 // Put the Project API key (starts with phc_) and its region here. Never add a card in PostHog: the free plan just stops at its limit.
-const PH_KEY='',PH_REGION='us',GAME_VER='1.6.0',AN_CAP=150;
+const PH_KEY='phc_obx20gcujSUZzF6HCbeCAdEVoDwpJkbcF6g60pp1QZE',PH_REGION='us',GAME_VER='1.6.0',AN_CAP=150;
 const PLAT=location.protocol==='file:'?'apk':((navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))?'pwa':'web');
 let AN_ON=false,AN_ERR=0;
 function anOff(){try{return localStorage.getItem('ttNoAn')==='1'}catch(e){return false}}
-function anInit(){if(!PH_KEY||anOff()||window.posthog)return;try{
+function anInit(){if(!PH_KEY||anOff()||window.posthog||!(PLAT==='apk'||/github\.io$/.test(location.hostname)))return;try{
   const host=`https://${PH_REGION}.i.posthog.com`,ph=window.posthog=[];ph._i=[];ph.__SV=1;
   for(const m of['capture','register','opt_in_capturing','opt_out_capturing','startSessionRecording','stopSessionRecording','captureException'])ph[m]=function(){ph.push([m].concat([].slice.call(arguments)))};
   ph.init=(k,c,n)=>{ph._i.push([k,c,n])};
