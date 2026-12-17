@@ -636,7 +636,29 @@ function bootProg(k,e){if(BOOT.done||!BOOT.p.has(k)||!e||!e.lengthComputable||!e
 function bootDone(k,ok){if(BOOT.done||!BOOT.p.has(k)||BOOT.p.get(k)===1)return;BOOT.p.set(k,1);BOOT.d++;if(!ok)BOOT.fail++;bootUI();if(BOOT.d>=BOOT.n)setTimeout(()=>{if(BOOT.d>=BOOT.n)bootFinish()},0)}
 function bootUI(){let s=0;for(const v of BOOT.p.values())s+=v;const pc=BOOT.n?Math.round(s/BOOT.n*100):0;const b=document.getElementById('btBar'),t=document.getElementById('btTxt');
   if(b)b.style.width=pc+'%';if(t)t.textContent=`3D models load ho rahe hain… ${pc}%`}
-function bootFinish(){if(BOOT.done)return;BOOT.done=true;clearTimeout(BOOT.to);propsFin();
+// ---------- analytics: PostHog free plan (off until PH_KEY is set) ----------
+// Put the Project API key (starts with phc_) and its region here. Never add a card in PostHog: the free plan just stops at its limit.
+const PH_KEY='',PH_REGION='us',GAME_VER='1.6.0',AN_CAP=150;
+const PLAT=location.protocol==='file:'?'apk':((navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))?'pwa':'web');
+let AN_ON=false,AN_ERR=0;
+function anOff(){try{return localStorage.getItem('ttNoAn')==='1'}catch(e){return false}}
+function anInit(){if(!PH_KEY||anOff()||window.posthog)return;try{
+  const host=`https://${PH_REGION}.i.posthog.com`,ph=window.posthog=[];ph._i=[];ph.__SV=1;
+  for(const m of['capture','register','opt_in_capturing','opt_out_capturing','startSessionRecording','stopSessionRecording','captureException'])ph[m]=function(){ph.push([m].concat([].slice.call(arguments)))};
+  ph.init=(k,c,n)=>{ph._i.push([k,c,n])};
+  const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src=`https://${PH_REGION}-assets.i.posthog.com/static/array.js`;document.head.appendChild(s);
+  ph.init(PH_KEY,{api_host:host,ui_host:`https://${PH_REGION}.posthog.com`,autocapture:false,capture_pageview:true,capture_pageleave:true,capture_dead_clicks:false,
+    persistence:'localStorage',person_profiles:'identified_only',disable_session_recording:false,session_recording:{maskAllInputs:true}});
+  ph.register({game_ver:GAME_VER,platform:PLAT,touch:!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)});AN_ON=true}catch(e){}}
+function track(ev,p){if(!AN_ON||!window.posthog)return;try{const d=new Date().toISOString().slice(0,10);let c={};try{c=JSON.parse(localStorage.getItem('ttAnC')||'{}')}catch(e){}
+  if(c.d!==d)c={d,n:0};if(c.n>=AN_CAP)return;c.n++;try{localStorage.setItem('ttAnC',JSON.stringify(c))}catch(e){}window.posthog.capture(ev,p||{})}catch(e){}}
+function anToggle(){const off=!anOff();try{localStorage.setItem('ttNoAn',off?'1':'0')}catch(e){}
+  if(window.posthog){try{if(off){track('analytics_off');window.posthog.opt_out_capturing()}else window.posthog.opt_in_capturing()}catch(e){}}else if(!off)anInit()}
+window.addEventListener('error',e=>{if(AN_ERR++<5)track('game_error',{msg:String(e.message||'').slice(0,160),src:String(e.filename||'').split('/').pop(),line:e.lineno})});
+window.addEventListener('unhandledrejection',e=>{if(AN_ERR++<5)track('game_error',{msg:String(e.reason&&e.reason.message||e.reason||'').slice(0,160),kind:'promise'})});
+const T0=performance.now();anInit();
+
+function bootFinish(){if(BOOT.done)return;BOOT.done=true;clearTimeout(BOOT.to);propsFin();track('game_loaded',{ms:Math.round(performance.now()-T0),models:Object.keys(PROPM).length>0});
   if(BOOT.fail)console.warn('[boot] '+BOOT.fail+' model(s) failed — using built-in shapes for those');
   if(mode==='menu'&&!NET){buildMap(MI,MSEED);showcase(true)}if(!gar.hidden)rebuildPV();
   const b=document.getElementById('boot');if(b){const t=document.getElementById('btTxt');if(t)t.textContent=BOOT.fail&&BOOT.fail>=BOOT.n?'Simple models ke saath shuru…':'Taiyaar!';const br=document.getElementById('btBar');if(br)br.style.width='100%';
@@ -1152,8 +1174,8 @@ let mapF=0;function hudTick(){const P=S.P,Z=S.Z;const xh=$('xh'),fp=camMode==='f
 // ---------- flow ----------
 function show(h){ov.dataset.lk='';ov.classList.remove('menu','win','winmp');ov.innerHTML=h;ov.hidden=false;const b=ov.querySelector('button');if(b)b.focus({preventScroll:true})}
 function start(mk){showcase(false);if(mk&&MODES[mk]){MK=mk;M=MODES[mk];showRec()}if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{AC&&AC.resume()}catch(e){}audioInit();
-  enterFull();reset();mode='play';box.classList.add('play');ov.hidden=true;keys={};joy=null;nitroHold=false;mDown=fHold=false;pb.textContent='Pause';msg(`${M.bots+1} GAADIYAAN. 7 SECOND MEIN JUNG SHURU!`,2500);setTimeout(()=>{if(mode==='play'&&S.P.alive)msg('JUNG SHURU!',1200)},7000);snd(440,.15,'triangle',.06,880)}
-function end(){mode='over';const P=S.P,won=S.place===1&&P.alive;
+  enterFull();reset();mode='play';box.classList.add('play');ov.hidden=true;S.anEnd=0;track('match_start',{mp:false,mode:MK,map:MP.n,car:CFG.style,color:CFG.col});keys={};joy=null;nitroHold=false;mDown=fHold=false;pb.textContent='Pause';msg(`${M.bots+1} GAADIYAAN. 7 SECOND MEIN JUNG SHURU!`,2500);setTimeout(()=>{if(mode==='play'&&S.P.alive)msg('JUNG SHURU!',1200)},7000);snd(440,.15,'triangle',.06,880)}
+function end(){mode='over';const P=S.P,won=S.place===1&&P.alive;if(!S.anEnd){S.anEnd=1;track('match_end',{mp:false,won,rank:S.place,of:M.bots+1,kills:P.kills,secs:Math.round(S.t),mode:MK,map:MP.n,car:CFG.style})}
   const r=rec[MK]||(rec[MK]={wins:0,kills:0,place:99});if(won)r.wins++;r.kills=Math.max(r.kills,P.kills);r.place=Math.min(r.place,S.place||99);
   try{localStorage.setItem('ttWarzone',JSON.stringify(rec))}catch(e){}showRec();
   if(won&&W){show(winHTML());ov.classList.add('win');return}
@@ -1176,7 +1198,7 @@ gar.addEventListener('input',e=>{const i=e.target.closest('input[data-k]');if(!i
 function openGarage(){showcase(false);mode='garage';ov.hidden=true;gar.hidden=false;syncGarage();rebuildPV();
   if(!PED){PED=new T.Group();part(new T.CylinderGeometry(4,4.3,.25,40),L('#2b2d33','metal'),[1,1,1],[0,.12,0],PED);const rg=new T.Mesh(new T.TorusGeometry(4.15,.06,6,64).rotateX(Math.PI/2),ADD('#ffd23f'));rg.position.y=.26;PED.add(rg)}
   scene.add(PED);ret.visible=false;const f=gar.querySelector('button');if(f)f.focus({preventScroll:true})}
-function closeGarage(){saveCfg();gar.hidden=true;if(PV){scene.remove(PV);PV=null}if(PED)scene.remove(PED);mode='menu';reset();showMenu()}
+function closeGarage(){saveCfg();track('garage_save',{car:CFG.style,color:CFG.col});gar.hidden=true;if(PV){scene.remove(PV);PV=null}if(PED)scene.remove(PED);mode='menu';reset();showMenu()}
 const MODEBTNS='<button class="big alt" data-act="start" data-m="easy">Aasaan<small>6 gaadiyaan</small></button><button class="big" data-act="start" data-m="hard">Mushkil<small>10 gaadiyaan</small></button><button class="big hot" data-act="start" data-m="toofan">Toofani<small>15 gaadiyaan</small></button>';
 const IOS_PHONE=/iPhone|iPod/.test(navigator.userAgent),STANDALONE=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
 let IN_FRAME=false;try{IN_FRAME=window.self!==window.top}catch(e){IN_FRAME=true}
@@ -1189,13 +1211,14 @@ function menuHTML(){const m=MAPS[MI],r=rec[MK]||{},MD=[['easy','Aasaan',6],['har
     <div class="lbl">Mode</div><div class="seg">${MD.map(([k,n,c])=>`<button data-act="mode" data-m="${k}" class="${k===MK?'on':''}">${n}<small>${c} gaadiyaan</small></button>`).join('')}</div>
     <div class="prow"><button class="play" data-act="start" data-m="${MK}">Khelo<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button><button class="mpb" data-act="mp"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3"/><circle cx="17" cy="9" r="2.5"/><path d="M15.6 14.4c2.6-.3 4.8 1.3 5.4 4.6"/></svg>Multiplayer</button></div>
     <div class="ibar"><button data-act="garage"><svg viewBox="0 0 24 24"><path d="M3 15.5l1.6-4.6A2 2 0 0 1 6.5 9.5h11a2 2 0 0 1 1.9 1.4l1.6 4.6v3H3z"/><circle cx="7" cy="18.5" r="1.8"/><circle cx="17" cy="18.5" r="1.8"/><path d="M6 12.5h12"/></svg>Garage</button><button data-act="ctl"><svg viewBox="0 0 24 24"><path d="M7 8h10a4.5 4.5 0 0 1 4.3 5.8l-1 3.3a2.4 2.4 0 0 1-4 1l-2-2.1h-4.6l-2 2.1a2.4 2.4 0 0 1-4-1l-1-3.3A4.5 4.5 0 0 1 7 8z"/><path d="M7.5 11.2v3M6 12.7h3"/><circle cx="16" cy="11.6" r=".9"/><circle cx="17.8" cy="13.6" r=".9"/></svg>Controls</button><button data-act="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9"/></svg>Settings</button></div></div></div>`}
-function setHTML(){return `<h2>Settings</h2><div class="popts"><button data-act="o-cam">Camera: ${camMode==='fp'?'1st person':'3rd person'}</button><button data-act="o-gfx">Graphics: ${GQN[GQ]}</button><button data-act="o-snd">Sound: ${muted?'Off':'On'}</button></div><p class="cnote">Phone garam ho ya game atke to Graphics Low rakho.</p>${modelCredits()}<button class="big" data-act="menu">Wapas</button>`}
+function setHTML(){return `<h2>Settings</h2><div class="popts"><button data-act="o-cam">Camera: ${camMode==='fp'?'1st person':'3rd person'}</button><button data-act="o-gfx">Graphics: ${GQN[GQ]}</button><button data-act="o-snd">Sound: ${muted?'Off':'On'}</button>${PH_KEY?`<button data-act="o-an">Analytics: ${anOff()?'Off':'On'}</button>`:''}</div><p class="cnote">Phone garam ho ya game atke to Graphics Low rakho.</p>${modelCredits()}<button class="big" data-act="menu">Wapas</button>`}
 function modelCredits(){const c=[...new Set(Object.values(CARM).map(m=>m.credit).filter(Boolean))];if(Object.keys(PROPM).length)c.push('Map props: Poly Haven (CC0)');if(PROPM.tr_t0)c.push('Trees: "Low Poly Forest Tree Pack" by 99.Miles (CC BY 4.0)');if(DRV)c.push('Driver: "PSX F1 Racer Full Suit Gameready" by PROJEKTSANSSTUDIOS (CC BY 4.0)');if(PROPM.gun)c.push('Minigun: "Low-Poly M134 Minigun" by TastyTony (CC BY 4.0)');return c.length?`<p class="credits">3D models: ${c.map(esc).join(' · ')}</p>`:''}
 let MV=null;function showcase(on){if(MV){scene.remove(MV);MV=null}if(on){MV=car(Object.assign({},CFG));MV.rotation.y=.5;scene.add(MV)}}
 function showMenu(){ov.dataset.lk='';ov.innerHTML=menuHTML();ov.hidden=false;ov.classList.add('menu');showcase(true);ret.visible=false}
 ov.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const t=a.dataset.act;if(t==='iosx'){try{localStorage.setItem('ttIosTip','0')}catch(e){}const tip=a.closest('.iostip');if(tip)tip.remove();return}if(ctlAct(t,a))return;if(mpAct(t,a))return;
-  if(t==='start')start(a.dataset.m);else if(t==='menu'||t==='quit'){if(NET)netLeave();mode='menu';box.classList.remove('play');exitFull();reset();showMenu()}
+  if(t==='start')start(a.dataset.m);else if(t==='menu'||t==='quit'){if(mode==='pause'&&S&&!S.anEnd){S.anEnd=1;track('match_quit',{mp:!!NET,secs:Math.round(S.t),mode:MK,alive:!!(S.P&&S.P.alive)})}if(NET)netLeave();mode='menu';box.classList.remove('play');exitFull();reset();showMenu()}
   else if(t==='o-cam'||t==='o-gfx'||t==='o-snd'){if(t==='o-cam')toggleCam();else if(t==='o-gfx')toggleGfx();else toggleSnd();const k=t;show(mode==='pause'?pauseHTML():setHTML());const b=ov.querySelector(`[data-act=${k}]`);if(b)b.focus({preventScroll:true})}
+  else if(t==='o-an'){anToggle();show(setHTML());const b=ov.querySelector('[data-act=o-an]');if(b)b.focus({preventScroll:true})}
   else if(t==='set')show(setHTML());
   else if(t==='mode'){MK=a.dataset.m;M=MODES[MK];showRec();showMenu();const b=ov.querySelector('.seg .on');if(b)b.focus({preventScroll:true})}
   else if(t==='mprev'||t==='mnext'){buildMap((MI+(t==='mnext'?1:MAPS.length-1))%MAPS.length);reset();showMenu();const b=ov.querySelector(`[data-act=${t}]`);if(b)b.focus({preventScroll:true})}
@@ -1353,7 +1376,7 @@ function vcSync(list){if(!NET||!NET.peer||!AC)return;const me=NET.peer.id;VC.nam
   for(const p of list){if(!p.pid||p.pid===me||VC.peers.has(p.pid)||me>p.pid)continue;const st=vcStream();if(!st)break;try{vcHook(NET.peer.call(p.pid,st))}catch(e){}}
   for(const[pid,o]of VC.peers)if(!VC.names.has(pid))try{o.call.close()}catch(e){}}
 function vcVol(o){if(o.el)o.el.volume=VC.mute.has(o.pid)?0:Math.max(0,Math.min(1,VC.vol/100))}
-async function vcMic(on){if(on===undefined)on=!VC.on;if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{AC&&AC.resume()}catch(e){}vcStream();
+async function vcMic(on){if(on===undefined)on=!VC.on;if(on)track('voice_on');if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{AC&&AC.resume()}catch(e){}vcStream();
   if(on&&!VC.mic){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msgBox('Is browser mein mic nahi chal sakta');return}
     try{VC.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){msgBox('Mic ki permission nahi mili. Browser/app settings mein Microphone allow karo.');return}
     if(!NET){VC.mic.getTracks().forEach(t=>t.stop());VC.mic=null;return}VC.src=AC.createMediaStreamSource(VC.mic);VC.src.connect(VC.g)}
@@ -1436,12 +1459,12 @@ function resultsHTML(st){const me=S.P.nid,mine=st.find(r=>r.id===me)||{p:'-',k:0
   return `<h2>${won?'Aakhri Sher!':'Match Khatam'}</h2><p>${won?'Poore room mein sirf aap bache!':`Aap ${st.length} mein se #${mine.p} par rahe, ${mine.k} kills.`}</p>
   <ol class="rtab">${st.map(r=>`<li class="${r.id===me?'me':''}"><span>#${r.p}</span><b>${esc(r.n)}</b>${r.b?'<i>bot</i>':''}<em>${r.k} kills</em></li>`).join('')}</ol>
   ${NET&&NET.role==='host'?'<div class="modes"><button class="big" data-act="mplobby">Phir se (lobby)</button><button class="big alt" data-act="quit">Room chhodo</button></div>':'<p class="cnote">Host lobby kholega to aap apne aap wahan pahunch jaoge.</p><button class="big alt" data-act="quit">Room chhodo</button>'}`}
-function showResults(st){if(NET)NET.lastSt=st;const won=st&&st[0]&&S.P&&st[0].id===S.P.nid&&S.P.alive;if(won)winStart();mode='over';specHide();show(resultsHTML(st));if(won)ov.classList.add('winmp')}
+function showResults(st){if(NET)NET.lastSt=st;const won=st&&st[0]&&S.P&&st[0].id===S.P.nid&&S.P.alive;if(S&&!S.anEnd&&st){S.anEnd=1;const me=st.find(r=>S.P&&r.id===S.P.nid)||{};track('match_end',{mp:true,won:!!won,rank:me.p,of:st.length,kills:me.k,humans:st.filter(r=>!r.b).length,secs:Math.round(S.t),mode:MK,map:MP.n,car:CFG.style})}if(won)winStart();mode='over';specHide();show(resultsHTML(st));if(won)ov.classList.add('winmp')}
 
 // ---- host side ----
 function lobState(){return{t:'lob',host:NET.me,pub:NET.pub,code:NET.code,map:MI,mk:MK,fill:NET.fill,cd:NET.cd,pl:NET.pl.map(p=>({id:p.id,n:p.n,pid:p.conn?p.conn.peer:NET.peer.id}))}}
 function hostLobbyUpdate(){if(NET&&NET.role==='host')vcSync(lobState().pl);if(!NET||NET.role!=='host'||NET.st!=='lobby')return;bcast(lobState());if(mode==='menu'&&!ctlOpen&&gar.hidden)showLobby()}
-async function hostOpen(id,pub){const peer=await mkPeer(id);
+async function hostOpen(id,pub){const peer=await mkPeer(id);track('mp_room_create',{pub:!!pub});
   NET={role:'host',peer,pub,code:pub?'':id.slice(PFX.length+2),pl:[{id:0,n:myName(),look:Object.assign({},CFG),conn:null}],me:0,nextId:1,st:'lobby',fill:false,cd:pub?25:0,ev:[],acc:0};
   peer.on('disconnected',()=>{if(peer.destroyed||!NET||NET.peer!==peer)return;setTimeout(()=>{if(!peer.destroyed&&NET&&NET.peer===peer)try{peer.reconnect()}catch(e){}},1000)});NET.roomId=id;hostTimers();
   showLobby();return true}
@@ -1484,7 +1507,7 @@ function hostStart(){if(!NET||NET.role!=='host'||NET.st!=='lobby')return;if(!NET
   beginPlay(n)}
 function mkFighterL(name,col,bot,i,n,look){const save=Object.assign({},CFG);for(const k in CFG)delete CFG[k];Object.assign(CFG,look);let c;try{c=mkFighter(name,col,false,i,n)}finally{for(const k in CFG)delete CFG[k];Object.assign(CFG,save)}
   c.look=look;if(bot){c.bot=true;c.tag.className='tag'}return c}
-function beginPlay(n){vcUI();enterFull();mode='play';box.classList.add('play');ov.hidden=true;keys={};joy=null;nitroHold=false;mDown=fHold=false;pb.textContent='Pause';specHide();SPEC=null;
+function beginPlay(n){S.anEnd=0;track('match_start',{mp:true,role:NET&&NET.role,pub:!!(NET&&NET.pub),mode:MK,map:MP.n,car:CFG.style,color:CFG.col,players:NET&&NET.pl?NET.pl.length:undefined});vcUI();enterFull();mode='play';box.classList.add('play');ov.hidden=true;keys={};joy=null;nitroHold=false;mDown=fHold=false;pb.textContent='Pause';specHide();SPEC=null;
   msg(`${n} GAADIYAAN. 7 SECOND MEIN JUNG SHURU!`,2500);setTimeout(()=>{if(mode==='play'&&S.P.alive)msg('JUNG SHURU!',1200)},7000);snd(440,.15,'triangle',.06,880)}
 const r2=v=>Math.round(v*100)/100;
 function hostTick(dt){if(!NET||NET.st!=='game')return;
@@ -1528,7 +1551,7 @@ function connectHost(pid){return new Promise(res=>{const n=NET;let done=false;co
   const to=setTimeout(()=>fin(false),9000);
   conn.on('open',()=>send(conn,{t:'re',id:n.me,n:myName(),look:CFG}));
   conn.on('data',d=>{if(!done){if(d.t==='wel'){guestAttach(conn);fin(true)}else if(d.t==='no')fin(false);return}if(NET===n&&n.conn===conn)guestMsg(d)})})}
-function becomeHost(){const n=NET,L=n.lob||{},oldId=n.oldHost;n.role='host';n.migrating=false;n.conn=null;clearInterval(n.wd);n.wd=null;
+function becomeHost(){track('host_migrated');const n=NET,L=n.lob||{},oldId=n.oldHost;n.role='host';n.migrating=false;n.conn=null;clearInterval(n.wd);n.wd=null;
   n.pub=!!L.pub;n.code=L.code||'';n.fill=!!L.fill;n.cd=25;n.ev=[];n.acc=0;n.hostId=n.me;
   const oldPl=(L.pl||[]).find(p=>p.id===oldId);n.roomId=oldPl&&String(oldPl.pid||'').startsWith(PFX)?oldPl.pid:'';
   n.pl=[{id:n.me,n:myName(),look:Object.assign({},CFG),conn:null,car:n.st==='game'?S.P:null}];
@@ -1621,14 +1644,14 @@ async function mpPrivate(){if(NET)return;mpStatus('Room bana rahe hain...');
 async function mpJoin(){if(NET)return;const code=((document.getElementById('mpcode')||{}).value||'').replace(/\D/g,'');if(code.length!==6){mpStatus('Room ID 6 number ka hota hai');return}
   myName();mpStatus('Room '+code+' se jud rahe hain...');let peer;try{peer=await mkPeer()}catch(e){mpStatus(netErr(e));return}
   NET={role:'client',peer,pl:[],st:'lobby'};const r=await joinRoom(PFX+'r-'+code);
-  if(r==='ok'){showLobby();return}
+  if(r==='ok'){track('mp_room_join',{pub:false});showLobby();return}track('mp_join_fail',{pub:false,why:r});
   const n=NET;NET=null;try{n.peer.destroy()}catch(e){}mpStatus({gone:'Ye Room ID nahi mila. Number check karo.',full:'Room bhar gaya hai (10/10).',started:'Is room mein match chal raha hai, thodi der baad try karo.',timeout:'Room se connect nahi ho paaya (network). Dobara try karo.'}[r]||'Connect nahi ho paaya')}
 async function mpQuick(){if(NET)return;myName();mpStatus('Public room dhoondh rahe hain...');let peer;try{peer=await mkPeer()}catch(e){mpStatus(netErr(e));return}
   NET={role:'client',peer,pl:[],st:'lobby'};
   for(let n=1;n<=15;n++){if(!NET||NET.role!=='client')return;const id=PFX+'pub-'+n;mpStatus(`Public room ${n} dekh rahe hain...`);let r=await joinRoom(id);
-    if(r==='ok'){showLobby();return}
+    if(r==='ok'){track('mp_room_join',{pub:true});showLobby();return}
     if(r==='gone'){const cp=NET.peer;NET=null;try{await hostOpen(id,true);try{cp.destroy()}catch(e){}return}catch(e){NET={role:'client',peer:cp,pl:[],st:'lobby'};r=await joinRoom(id);if(r==='ok'){showLobby();return}}}}
-  const n=NET;NET=null;try{n&&n.peer.destroy()}catch(e){}mpStatus('Abhi koi public room nahi mila. Thodi der baad try karo.')}
+  const n=NET;NET=null;try{n&&n.peer.destroy()}catch(e){}mpStatus('Abhi koi public room nahi mila. Thodi der baad try karo.');track('mp_join_fail',{pub:true,why:'none'})}
 function netErr(e){return e==='nolib'?'Multiplayer ke liye internet chahiye (server load nahi hua).':e==='network'||e==='server-error'||e==='timeout'?'Server se connect nahi ho paaya. Internet check karo.':'Connect nahi ho paaya ('+e+')'}
 function mpAct(t,a){if(!t.startsWith('mp'))return false;if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
   if(t==='mp')showMP();else if(t==='mpq')mpQuick();else if(t==='mpc'){myName();mpPrivate()}else if(t==='mpj')mpJoin();
