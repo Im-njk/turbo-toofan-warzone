@@ -1114,7 +1114,7 @@ let GA2=.6;function camTick(dt){if(W){if(mode==='win'||mode==='over'){winCam(dt)
   if(camMode==='fp'&&(mode==='play'||mode==='pause'||mode==='over')&&!(NET&&!S.P.alive)){const P=S.P,gy=(P.m.userData.gy||1.9),fx=-Math.sin(P.h),fz=-Math.cos(P.h);S.cy=P.h;
     {const yc=P.m?P.m.position.y:0;cam.position.set(P.x-fx*.9,gy+.85+yc,P.z-fz*.9);cam.lookAt(P.x+fx*25,gy-.3+yc+(HT(P.x+fx*25,P.z+fz*25)-HT(P.x,P.z))*.6,P.z+fz*25)}const tf=baseFov+14+(P.boost&&P.ni>0&&mode==='play'?8:0);if(Math.abs(cam.fov-tf)>.05){cam.fov+=(tf-cam.fov)*Math.min(1,dt*5);cam.updateProjectionMatrix()}
     if(S.shake>.02){cam.position.x+=R(-1,1)*S.shake*.15;cam.position.y+=R(-1,1)*S.shake*.12}sky.position.copy(cam.position);sunFollow(P.x+fx*16,P.z+fz*16);return}
-  if(mode==='menu'&&S){GA2+=dt*.22;const P={x:0,z:0},nar=cam.aspect<1,r=nar?12:9;cam.position.set(P.x+Math.sin(GA2)*r,nar?4.2:3,P.z+Math.cos(GA2)*r);const off=!nar&&box.clientWidth<=760?2.4:0;cam.lookAt(P.x+Math.cos(GA2)*off,nar?.4:1,P.z-Math.sin(GA2)*off);if(Math.abs(cam.fov-baseFov)>.05){cam.fov=baseFov;cam.updateProjectionMatrix()}sky.position.copy(cam.position);sunFollow(P.x,P.z);return}
+  if(mode==='menu'&&S){if(!DRV)GA2+=dt*.22;const P={x:0,z:0},nar=cam.aspect<1,r=nar?12:9;cam.position.set(P.x+Math.sin(GA2)*r,nar?4.2:3,P.z+Math.cos(GA2)*r);const off=!nar&&box.clientWidth<=760?2.4:0;cam.lookAt(P.x+Math.cos(GA2)*off,nar?.4:1,P.z-Math.sin(GA2)*off);if(Math.abs(cam.fov-baseFov)>.05){cam.fov=baseFov;cam.updateProjectionMatrix()}sky.position.copy(cam.position);sunFollow(P.x,P.z);return}
   const P=viewCar(),k=Math.min(1,dt*2.6),narrow=cam.aspect<1;
   S.cy+=wrap(P.h-S.cy)*k;const cy=S.cy,back=narrow?17:14,up=narrow?14:10.5;
   {const cx=P.x+Math.sin(cy)*back,cz=P.z+Math.cos(cy)*back,py=P.m?P.m.position.y:0,ty=Math.max(py+up,HT(cx,cz)+4,HT((cx+P.x)/2,(cz+P.z)/2)+5);S.camY=S.camY==null?ty:S.camY+(ty-S.camY)*Math.min(1,dt*4);S.camLY=S.camLY==null?py+.6:S.camLY+(py+.6-S.camLY)*Math.min(1,dt*6);cam.position.set(cx,S.camY,cz);cam.lookAt(P.x-Math.sin(cy)*7,S.camLY,P.z-Math.cos(cy)*7)}sky.position.copy(cam.position);sunFollow(P.x-Math.sin(cy)*16,P.z-Math.cos(cy)*16);
@@ -1657,7 +1657,7 @@ const RIGCH=[['LA','LeftArm','LeftForeArm'],['LF','LeftForeArm','LeftHand'],['RA
   ['LU','LeftUpLeg','LeftLeg'],['LL','LeftLeg','LeftFoot'],['RU','RightUpLeg','RightLeg'],['RL','RightLeg','RightFoot'],['SP','Spine1','Neck']];
 const sn=Math.sin,mx0=v=>Math.max(0,v);
 const POSES={
-  stand:t=>({LA:[.3,-1,.05],LF:[.15,-1,.2],RA:[-.3,-1,.05],RF:[-.15,-1,.2]}),
+  stand:t=>({LA:[.3,-1,.05+.04*sn(t*2)],LF:[.15,-1,.25],RA:[-.3,-1,.05+.04*sn(t*2+1)],RF:[-.15,-1,.25],SP:[0,1,.02*sn(t*1.6)]}),
   sit:t=>({LA:[.25,-.6,.8],LF:[.05,-.1,1],RA:[-.25,-.6,.8],RF:[-.05,-.1,1],LU:[.12,-.05,1],LL:[.05,-1,.2],RU:[-.12,-.05,1],RL:[-.05,-1,.2]}),
   leap:t=>({LA:[.8,.6,.1],LF:[.3,1,.1],RA:[-.8,.6,.1],RF:[-.3,1,.1],LU:[.15,-.45,.9],LL:[.05,-1,-.15],RU:[-.15,-.45,.9],RL:[-.05,-1,-.15]}),
   wave:t=>({LA:[.3,-1,.05],LF:[.15,-1,.2],RA:[-.8,.6,.15],RF:[-.15+.55*sn(t*11),1,.25]}),
@@ -1704,7 +1704,7 @@ function fwTick(dt){for(let i=FW.length-1;i>=0;i--){const f=FW[i];f.l-=dt;const 
   for(let k=0;k<f.v.length;k++){const v=f.v[k];v[1]-=4*dt;v[0]*=.985;v[1]*=.985;v[2]*=.985;a.array[k*3]+=v[0]*dt;a.array[k*3+1]+=v[1]*dt;a.array[k*3+2]+=v[2]*dt}
   a.needsUpdate=true;f.pt.material.opacity=Math.min(1,f.l*1.2);if(f.l<=0){scene.remove(f.pt);f.pt.geometry.dispose();f.pt.material.dispose();FW.splice(i,1)}}}
 function fanfare(){[[523,0],[659,.13],[784,.26],[1047,.42],[784,.62],[1047,.78]].forEach(([f,t],i)=>setTimeout(()=>snd(f,i>4?.6:.16,'triangle',.07),t*1000));setTimeout(()=>snd(1568,.5,'sine',.03),900)}
-function winStart(){const P=S.P;if(!P||W)return;W={t:0,ph:0,a0:0,fw:2.2,cf:4.2,act:null,ord:0};mode='win';
+function winStart(){const P=S.P;if(!P||W)return;MD=null;W={t:0,ph:0,a0:0,fw:2.2,cf:4.2,act:null,ord:0};mode='win';
   P.v=P.vx=P.vz=0;P.boost=false;S.shake=0;keys={};nitroHold=false;mDown=fHold=false;
   // where the driver ends up: beside the car, on whichever side is clear
   const rx=Math.cos(P.h),rz=-Math.sin(P.h),fx=-Math.sin(P.h),fz=-Math.cos(P.h),wd=(P.m&&P.m.userData.wid)||2.1;let sd=1;
@@ -1742,10 +1742,19 @@ function winHTML(){const P=S.P,mm=Math.floor(S.t/60),ss=String(Math.floor(S.t%60
   <div class="win-bot"><div class="win-st"><div><b>${P.kills}</b><span>Kills</span></div><div><b>${mm}:${ss}</b><span>Zinda rahe</span></div><div><b>${r.wins}</b><span>Kul jeet</span></div><div><b>${MP.n}</b><span>Map</span></div></div>
   <div class="modes"><button class="big" data-act="start">Phir se khelo</button><button class="big alt" data-act="menu">Menu / Map badlo</button></div></div>`}
 
+
+// welcome screen: the racer stands beside the showcase car and cycles through gestures
+const MSEQ=[['wave',2.6],['stand',1.2],['point',2.2],['stand',.9],['pump',2.2],['dance',3.6],['stand',1],['hop',1.7],['wave',2]];let MD=null;
+function menuDrv(dt){if(!DRV||W)return;const on=mode==='menu'&&MV&&gar.hidden;const r=DRV.root;if(!on){if(MD){r.visible=false;MD=null}return}
+  if(!MD){MD={i:0,t:0};DRV.R.cur={};}MV.rotation.y+=dt*.25;
+  const nar=cam.aspect<1,ca=Math.sin(GA2),cb=Math.cos(GA2),rx=cb,rz=-ca,d=nar?-1.6:-2.5,x=ca*2.2+rx*d,z=cb*2.2+rz*d;
+  r.visible=true;r.position.set(x,HT(x,z),z);const ty=Math.atan2(cam.position.x-x,cam.position.z-z);r.rotation.y=ty;
+  const pc=MV.userData.pm&&MV.userData.pm[0];for(const m of DRV.mats){m.userData.amt.value=pc?1:0;if(pc)m.userData.tint.value.copy(pc.c)}
+  MD.t+=dt;if(MD.t>MSEQ[MD.i][1]){MD.t=0;MD.i=(MD.i+1)%MSEQ.length}rigPose(DRV.R,MSEQ[MD.i][0],MD.t,Math.min(1,dt*8));rigApply(DRV.R)}
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;padTick(dt);
   if(mode==='play'&&touchUI&&innerHeight>innerWidth*1.05)pause(true);
   if(mode==='play'||(NET&&NET.st==='game'&&mode==='pause'))(NET&&NET.role==='client'?updateClient:update)(dt);else if(mode==='menu'){S.cy+=dt*.15;S.P.h=S.cy}
-  winTick(dt);if(mode!=='pause'||NET){fxTick(dt);fxpTick(dt);treeTick(dt);skidTick(dt);casTick(dt);if(sqT>0)sqT-=dt}
+  winTick(dt);menuDrv(dt);if(mode!=='pause'||NET){fxTick(dt);fxpTick(dt);treeTick(dt);skidTick(dt);casTick(dt);if(sqT>0)sqT-=dt}
   audioTick(dt);vcTick(dt);
   camTick(dt);if(mode==='play')hudTick();if(usePost()){gradeP.uniforms.time.value=ts/1000;composer.render()}else ren.render(scene,cam);requestAnimationFrame(loop)}
 requestAnimationFrame(t=>{last=t;loop(t)});
