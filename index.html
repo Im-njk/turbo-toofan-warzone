@@ -653,11 +653,16 @@ async function deviceId(){try{if(window.TTApp&&TTApp.deviceId){const a=TTApp.dev
   if(!id)id=newId();try{localStorage.setItem('ttDid',id)}catch(e){}idbKV('put',id);return id}
 function anInit(){if(!PH_KEY||anOff()||window.posthog||!(PLAT==='apk'||/(^|\.)turbotoofan\.online$|github\.io$/.test(location.hostname)))return;try{
   const host=`https://${PH_REGION}.i.posthog.com`,ph=window.posthog=[];ph._i=[];ph.__SV=1;
-  for(const m of['capture','register','opt_in_capturing','opt_out_capturing','startSessionRecording','stopSessionRecording','captureException'])ph[m]=function(){ph.push([m].concat([].slice.call(arguments)))};
+  for(const m of['capture','register','setPersonProperties','opt_in_capturing','opt_out_capturing','startSessionRecording','stopSessionRecording','captureException'])ph[m]=function(){ph.push([m].concat([].slice.call(arguments)))};
   ph.init=(k,c,n)=>{ph._i.push([k,c,n])};
-  deviceId().then(did=>{window.TT_DID=did;const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src=`https://${PH_REGION}-assets.i.posthog.com/static/array.js`;document.head.appendChild(s);ph.init(PH_KEY,{bootstrap:{distinctID:did,isIdentifiedID:false},persistence_name:'tt_ph',api_host:host,ui_host:`https://${PH_REGION}.posthog.com`,autocapture:false,capture_pageview:true,capture_pageleave:true,capture_dead_clicks:false,capture_performance:false,disable_surveys:true,enable_heatmaps:false,capture_exceptions:false,
-    persistence:'localStorage',person_profiles:'identified_only',disable_session_recording:false,session_recording:{maskAllInputs:true}})});
+  deviceId().then(did=>{window.TT_DID=did;const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src=`https://${PH_REGION}-assets.i.posthog.com/static/array.js`;document.head.appendChild(s);ph.init(PH_KEY,{bootstrap:{distinctID:did,isIdentifiedID:true},persistence_name:'tt_ph',api_host:host,ui_host:`https://${PH_REGION}.posthog.com`,autocapture:false,capture_pageview:true,capture_pageleave:true,capture_dead_clicks:false,capture_performance:false,disable_surveys:true,enable_heatmaps:false,capture_exceptions:false,
+    persistence:'localStorage',person_profiles:'identified_only',disable_session_recording:false,session_recording:{maskAllInputs:true}});setTimeout(anPerson,0)});
   ph.register({game_ver:GAME_VER,platform:PLAT,touch:!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)});AN_ON=true}catch(e){}}
+// the player's profile in PostHog (People): their device, version, name and totals
+function anPerson(){if(!AN_ON||!window.posthog)return;try{let nm='';try{nm=(localStorage.getItem('ttName')||'').slice(0,14)}catch(e){}
+  const R0=typeof rec==='object'&&rec?rec:{},wins=Object.values(R0).reduce((a,r)=>a+(r&&r.wins||0),0),best=Object.values(R0).reduce((a,r)=>Math.max(a,r&&r.kills||0),0);
+  const set={platform:PLAT,game_ver:GAME_VER,wins_total:wins,best_kills:best};if(nm)set.name=nm;
+  window.posthog.setPersonProperties(set,{first_platform:PLAT,first_ver:GAME_VER,first_seen_day:new Date().toISOString().slice(0,10)})}catch(e){}}
 function track(ev,p){if(!AN_ON||!window.posthog)return;try{const d=new Date().toISOString().slice(0,10);let c={};try{c=JSON.parse(localStorage.getItem('ttAnC')||'{}')}catch(e){}
   if(c.d!==d)c={d,n:0};if(c.n>=AN_CAP)return;c.n++;try{localStorage.setItem('ttAnC',JSON.stringify(c))}catch(e){}window.posthog.capture(ev,p||{})}catch(e){}}
 function anToggle(){const off=!anOff();try{localStorage.setItem('ttNoAn',off?'1':'0')}catch(e){}
@@ -1183,7 +1188,7 @@ let mapF=0;function hudTick(){const P=S.P,Z=S.Z;const xh=$('xh'),fp=camMode==='f
 function show(h){ov.dataset.lk='';ov.classList.remove('menu','win','winmp');ov.innerHTML=h;ov.hidden=false;const b=ov.querySelector('button');if(b)b.focus({preventScroll:true})}
 function start(mk){showcase(false);if(mk&&MODES[mk]){MK=mk;M=MODES[mk];showRec()}if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{AC&&AC.resume()}catch(e){}audioInit();
   enterFull();reset();mode='play';box.classList.add('play');ov.hidden=true;S.anEnd=0;track('match_start',{mp:false,mode:MK,map:MP.n,car:CFG.style,color:CFG.col});keys={};joy=null;nitroHold=false;mDown=fHold=false;pb.textContent='Pause';msg(`${M.bots+1} GAADIYAAN. 7 SECOND MEIN JUNG SHURU!`,2500);setTimeout(()=>{if(mode==='play'&&S.P.alive)msg('JUNG SHURU!',1200)},7000);snd(440,.15,'triangle',.06,880)}
-function end(){mode='over';const P=S.P,won=S.place===1&&P.alive;if(!S.anEnd){S.anEnd=1;track('match_end',{mp:false,won,rank:S.place,of:M.bots+1,kills:P.kills,secs:Math.round(S.t),mode:MK,map:MP.n,car:CFG.style})}
+function end(){mode='over';const P=S.P,won=S.place===1&&P.alive;if(!S.anEnd){S.anEnd=1;setTimeout(anPerson,0);track('match_end',{mp:false,won,rank:S.place,of:M.bots+1,kills:P.kills,secs:Math.round(S.t),mode:MK,map:MP.n,car:CFG.style})}
   const r=rec[MK]||(rec[MK]={wins:0,kills:0,place:99});if(won)r.wins++;r.kills=Math.max(r.kills,P.kills);r.place=Math.min(r.place,S.place||99);
   try{localStorage.setItem('ttWarzone',JSON.stringify(rec))}catch(e){}showRec();
   if(won&&W){show(winHTML());ov.classList.add('win');return}
@@ -1467,7 +1472,7 @@ function resultsHTML(st){const me=S.P.nid,mine=st.find(r=>r.id===me)||{p:'-',k:0
   return `<h2>${won?'Aakhri Sher!':'Match Khatam'}</h2><p>${won?'Poore room mein sirf aap bache!':`Aap ${st.length} mein se #${mine.p} par rahe, ${mine.k} kills.`}</p>
   <ol class="rtab">${st.map(r=>`<li class="${r.id===me?'me':''}"><span>#${r.p}</span><b>${esc(r.n)}</b>${r.b?'<i>bot</i>':''}<em>${r.k} kills</em></li>`).join('')}</ol>
   ${NET&&NET.role==='host'?'<div class="modes"><button class="big" data-act="mplobby">Phir se (lobby)</button><button class="big alt" data-act="quit">Room chhodo</button></div>':'<p class="cnote">Host lobby kholega to aap apne aap wahan pahunch jaoge.</p><button class="big alt" data-act="quit">Room chhodo</button>'}`}
-function showResults(st){if(NET)NET.lastSt=st;const won=st&&st[0]&&S.P&&st[0].id===S.P.nid&&S.P.alive;if(S&&!S.anEnd&&st){S.anEnd=1;const me=st.find(r=>S.P&&r.id===S.P.nid)||{};track('match_end',{mp:true,won:!!won,rank:me.p,of:st.length,kills:me.k,humans:st.filter(r=>!r.b).length,secs:Math.round(S.t),mode:MK,map:MP.n,car:CFG.style})}if(won)winStart();mode='over';specHide();show(resultsHTML(st));if(won)ov.classList.add('winmp')}
+function showResults(st){if(NET)NET.lastSt=st;const won=st&&st[0]&&S.P&&st[0].id===S.P.nid&&S.P.alive;if(S&&!S.anEnd&&st){S.anEnd=1;setTimeout(anPerson,0);const me=st.find(r=>S.P&&r.id===S.P.nid)||{};track('match_end',{mp:true,won:!!won,rank:me.p,of:st.length,kills:me.k,humans:st.filter(r=>!r.b).length,secs:Math.round(S.t),mode:MK,map:MP.n,car:CFG.style})}if(won)winStart();mode='over';specHide();show(resultsHTML(st));if(won)ov.classList.add('winmp')}
 
 // ---- host side ----
 function lobState(){return{t:'lob',host:NET.me,pub:NET.pub,code:NET.code,map:MI,mk:MK,fill:NET.fill,cd:NET.cd,pl:NET.pl.map(p=>({id:p.id,n:p.n,pid:p.conn?p.conn.peer:NET.peer.id}))}}
