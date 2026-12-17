@@ -1182,7 +1182,7 @@ function menuHTML(){const m=MAPS[MI],r=rec[MK]||{},MD=[['easy','Aasaan',6],['har
     <div class="prow"><button class="play" data-act="start" data-m="${MK}">Khelo<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button><button class="mpb" data-act="mp"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3"/><circle cx="17" cy="9" r="2.5"/><path d="M15.6 14.4c2.6-.3 4.8 1.3 5.4 4.6"/></svg>Multiplayer</button></div>
     <div class="ibar"><button data-act="garage"><svg viewBox="0 0 24 24"><path d="M3 15.5l1.6-4.6A2 2 0 0 1 6.5 9.5h11a2 2 0 0 1 1.9 1.4l1.6 4.6v3H3z"/><circle cx="7" cy="18.5" r="1.8"/><circle cx="17" cy="18.5" r="1.8"/><path d="M6 12.5h12"/></svg>Garage</button><button data-act="ctl"><svg viewBox="0 0 24 24"><path d="M7 8h10a4.5 4.5 0 0 1 4.3 5.8l-1 3.3a2.4 2.4 0 0 1-4 1l-2-2.1h-4.6l-2 2.1a2.4 2.4 0 0 1-4-1l-1-3.3A4.5 4.5 0 0 1 7 8z"/><path d="M7.5 11.2v3M6 12.7h3"/><circle cx="16" cy="11.6" r=".9"/><circle cx="17.8" cy="13.6" r=".9"/></svg>Controls</button><button data-act="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9"/></svg>Settings</button></div></div></div>`}
 function setHTML(){return `<h2>Settings</h2><div class="popts"><button data-act="o-cam">Camera: ${camMode==='fp'?'1st person':'3rd person'}</button><button data-act="o-gfx">Graphics: ${GQN[GQ]}</button><button data-act="o-snd">Sound: ${muted?'Off':'On'}</button></div><p class="cnote">Phone garam ho ya game atke to Graphics Low rakho.</p>${modelCredits()}<button class="big" data-act="menu">Wapas</button>`}
-function modelCredits(){const c=[...new Set(Object.values(CARM).map(m=>m.credit).filter(Boolean))];if(Object.keys(PROPM).length)c.push('Map props: Poly Haven (CC0)');if(PROPM.tr_t0)c.push('Trees: "Low Poly Forest Tree Pack" by 99.Miles (CC BY 4.0)');if(DRV)c.push('Driver: "Robot Expressive" by Tomás Laulhé / Quaternius (CC0)');if(PROPM.gun)c.push('Minigun: "Low-Poly M134 Minigun" by TastyTony (CC BY 4.0)');return c.length?`<p class="credits">3D models: ${c.map(esc).join(' · ')}</p>`:''}
+function modelCredits(){const c=[...new Set(Object.values(CARM).map(m=>m.credit).filter(Boolean))];if(Object.keys(PROPM).length)c.push('Map props: Poly Haven (CC0)');if(PROPM.tr_t0)c.push('Trees: "Low Poly Forest Tree Pack" by 99.Miles (CC BY 4.0)');if(DRV)c.push('Driver: "PSX F1 Racer Full Suit Gameready" by PROJEKTSANSSTUDIOS (CC BY 4.0)');if(PROPM.gun)c.push('Minigun: "Low-Poly M134 Minigun" by TastyTony (CC BY 4.0)');return c.length?`<p class="credits">3D models: ${c.map(esc).join(' · ')}</p>`:''}
 let MV=null;function showcase(on){if(MV){scene.remove(MV);MV=null}if(on){MV=car(Object.assign({},CFG));MV.rotation.y=.5;scene.add(MV)}}
 function showMenu(){ov.dataset.lk='';ov.innerHTML=menuHTML();ov.hidden=false;ov.classList.add('menu');showcase(true);ret.visible=false}
 ov.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const t=a.dataset.act;if(t==='iosx'){try{localStorage.setItem('ttIosTip','0')}catch(e){}const tip=a.closest('.iostip');if(tip)tip.remove();return}if(ctlAct(t,a))return;if(mpAct(t,a))return;
@@ -1647,11 +1647,43 @@ window.ttPause=()=>{if(mode==='play')pause(true)};
 window.ttBack=()=>{if(mode==='menu'&&!ctlOpen&&gar.hidden&&(NET||ov.querySelector('.mpw'))){if(NET)netLeave();showMenu();return 1}if(capKey||capPad){capKey=capPad=null;renderCtl();return 1}if(box.classList.contains('edit')){closeLayout();return 1}if(ctlOpen){closeCtl();return 1}if(mode==='play'){pause(true);return 1}if(mode==='pause'){pause(false);return 1}if(mode==='garage'){closeGarage();return 1}if(mode==='over'){mode='menu';box.classList.remove('play');exitFull();reset();showMenu();return 1}return 0};
 // ---------- victory celebration: driver hops out of the car and celebrates ----------
 var DRV=null,W=null;
+// ---------- procedural poses for a Mixamo-rigged racer (no baked animations needed) ----------
+const RIGV=[new T.Vector3(),new T.Vector3()],RIGQ=[new T.Quaternion(),new T.Quaternion(),new T.Quaternion(),new T.Quaternion()];
+function rigOf(s){const B={};s.traverse(o=>{if(o.isBone){if(!/mixamorig/.test(o.name))return;const k=o.name.replace(/^.*mixamorig:?/,'').replace(/_\d+$/,'');if(!B[k])B[k]=o}});
+  for(const k in B)B[k].userData.q0=B[k].quaternion.clone();return B}
+function rigAim(b,c,d,cq){const a=RIGV[0],v=RIGV[1];b.getWorldPosition(a);c.getWorldPosition(v);v.sub(a).normalize();a.set(d[0],d[1],d[2]).normalize().applyQuaternion(cq);
+  const q=RIGQ[0].setFromUnitVectors(v,a),qw=b.getWorldQuaternion(RIGQ[1]);qw.premultiply(q);const qp=b.parent.getWorldQuaternion(RIGQ[2]).invert();b.quaternion.copy(qp.multiply(qw));b.updateMatrixWorld(true)}
+const RIGCH=[['LA','LeftArm','LeftForeArm'],['LF','LeftForeArm','LeftHand'],['RA','RightArm','RightForeArm'],['RF','RightForeArm','RightHand'],
+  ['LU','LeftUpLeg','LeftLeg'],['LL','LeftLeg','LeftFoot'],['RU','RightUpLeg','RightLeg'],['RL','RightLeg','RightFoot'],['SP','Spine1','Neck']];
+const sn=Math.sin,mx0=v=>Math.max(0,v);
+const POSES={
+  stand:t=>({LA:[.3,-1,.05],LF:[.15,-1,.2],RA:[-.3,-1,.05],RF:[-.15,-1,.2]}),
+  sit:t=>({LA:[.25,-.6,.8],LF:[.05,-.1,1],RA:[-.25,-.6,.8],RF:[-.05,-.1,1],LU:[.12,-.05,1],LL:[.05,-1,.2],RU:[-.12,-.05,1],RL:[-.05,-1,.2]}),
+  leap:t=>({LA:[.8,.6,.1],LF:[.3,1,.1],RA:[-.8,.6,.1],RF:[-.3,1,.1],LU:[.15,-.45,.9],LL:[.05,-1,-.15],RU:[-.15,-.45,.9],RL:[-.05,-1,-.15]}),
+  wave:t=>({LA:[.3,-1,.05],LF:[.15,-1,.2],RA:[-.8,.6,.15],RF:[-.15+.55*sn(t*11),1,.25]}),
+  pump:t=>{const s=sn(t*8);return{LA:[.5,.7+.3*s,.15],LF:[.1,1,.15-.5*mx0(-s)],RA:[-.5,.7+.3*s,.15],RF:[-.1,1,.15-.5*mx0(-s)],y:mx0(s)*.1}},
+  dance:t=>{const f=t*7,a=sn(f);return{LA:[.9,-.15+.45*a,.45],LF:[.15,.35,1],RA:[-.9,-.15-.45*a,.45],RF:[-.15,.35,1],
+    LU:[.12,-1,.45*mx0(a)],LL:[.04,-1,-.55*mx0(a)],RU:[-.12,-1,.45*mx0(-a)],RL:[-.04,-1,-.55*mx0(-a)],SP:[.12*a,1,.08],y:-.07*Math.abs(a),ry:.4*sn(f/2)}},
+  point:t=>({RA:[-.2,1,.08],RF:[-.1,1,.12],LA:[.75,-.55,-.15],LF:[-.55,-.35,.35],SP:[-.06,1,-.05],y:.02*sn(t*3)}),
+  hop:t=>{const u=mx0(sn(t*6.5));return{LA:[.35,1,.1],LF:[.2,1,.1],RA:[-.35,1,.1],RF:[-.2,1,.1],LU:[.1,-1,.9*u],LL:[.05,-1,-.6*u],RU:[-.1,-1,.9*u],RL:[-.05,-1,-.6*u],y:u*.5}}};
+function rigPose(R,name,t,blend){const P=POSES[name](t),cur=R.cur||(R.cur={});const k=blend==null?1:blend;
+  for(const [key] of RIGCH){const tgt=P[key];if(!tgt){if(cur[key])cur[key]=null;continue}
+    if(!cur[key]||k>=1)cur[key]=tgt.slice();else for(let i=0;i<3;i++)cur[key][i]+=(tgt[i]-cur[key][i])*k}
+  R.y=(R.y||0)+((P.y||0)-(R.y||0))*k;R.ry=(R.ry||0)+((P.ry||0)-(R.ry||0))*k}
+function rigApply(R){const B=R.B;for(const k in B)B[k].quaternion.copy(B[k].userData.q0);R.body.position.y=R.y0+(R.y||0);R.body.rotation.y=R.ry||0;R.root.updateMatrixWorld(true);
+  const cq=R.body.getWorldQuaternion(RIGQ[3]);for(const [key,b,c] of RIGCH)if(R.cur[key]&&B[b]&&B[c])rigAim(B[b],B[c],R.cur[key],cq)}
 function loadDriver(){if(!T.GLTFLoader)return;const ld=new T.GLTFLoader();if(T.DRACOLoader){const d=new T.DRACOLoader();d.setDecoderPath(DRACO_PATH);ld.setDRACOLoader(d)}
-  ld.load('models/driver.glb',g=>{const s=g.scene;s.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
-    const b=new T.Box3().setFromObject(s),h=b.max.y-b.min.y||1;s.scale.setScalar(1.75/h);s.visible=false;
-    DRV={s,clips:Object.fromEntries(g.animations.map(a=>[a.name,a])),mx:new T.AnimationMixer(s),mats:[]};
-    s.traverse(o=>{if(o.isMesh)for(const m of[].concat(o.material))if(/main/i.test(m.name)&&!DRV.mats.includes(m))DRV.mats.push(m)});scene.add(s)},undefined,()=>{})}
+  ld.load('models/racer.glb',g=>{const s=g.scene,root=new T.Group(),body=new T.Group();body.add(s);root.add(body);const mats=[];
+    s.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;const m=o.material;if(m&&!mats.includes(m)){mats.push(m);const mode=/1/.test(m.name)?1:2;
+      m.userData.tint={value:new T.Color(1,1,1)};m.userData.amt={value:0};
+      m.onBeforeCompile=sh=>{sh.uniforms.uTint=m.userData.tint;sh.uniforms.uAmt=m.userData.amt;
+        sh.fragmentShader='uniform vec3 uTint;uniform float uAmt;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+        float mk=${mode===1?'step(vUv.y,.5)':'step(vUv.x,.5)*step(.5,vUv.y)'};float lu=dot(diffuseColor.rgb,vec3(.3,.59,.11));
+        diffuseColor.rgb=mix(diffuseColor.rgb,uTint*lu*1.45,mk*uAmt);`)}}}});
+    const B=rigOf(s);s.updateMatrixWorld(true);const wp=o=>o.getWorldPosition(new T.Vector3());
+    if(!B.HeadTop_End||!B.LeftToe_End)return;const sc=1.72/(wp(B.HeadTop_End).y-wp(B.LeftToe_End).y);body.scale.setScalar(sc);root.updateMatrixWorld(true);
+    const y0=-wp(B.LeftToe_End).y+.03;body.position.y=y0;root.visible=false;scene.add(root);
+    DRV={root,body,R:{B,root,body,y0,sc,cur:{}},mats}},undefined,()=>{})}
 const CONF_N=260,CONF_C=['#ffd23f','#ff5a3c','#3cc8ff','#5cff7a','#ff6fd8','#ffffff','#ff9b1a'];let CONF=null;
 function confInit(){const g=new T.PlaneGeometry(.16,.1),m=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:false});
   const im=new T.InstancedMesh(g,m,CONF_N);im.frustumCulled=false;im.userData.nm=1;const col=new T.Color();
@@ -1679,29 +1711,31 @@ function winStart(){const P=S.P;if(!P||W)return;W={t:0,ph:0,a0:0,fw:2.2,cf:4.2,a
   for(const s of[1,-1]){const qx=P.x+rx*s*(wd/2+1.5),qz=P.z+rz*s*(wd/2+1.5);if(!rocks.some(o=>Math.hypot(o.x-qx,o.z-qz)<(o.r||1)+.6)){sd=s;break}}
   W.sx=P.x;W.sz=P.z;W.sy=(P.m?P.m.position.y:HT(P.x,P.z))+((P.m&&P.m.userData.gy)||1.9)-.6;
   W.ex=P.x+rx*sd*(wd/2+1.6)+fx*.6;W.ez=P.z+rz*sd*(wd/2+1.6)+fz*.6;W.ey=SURF(W.ex,W.ez);
-  W.cx=(P.x+W.ex)/2;W.cz=(P.z+W.ez)/2;W.cy=W.ey;
+  W.cx=P.x*.35+W.ex*.65;W.cz=P.z*.35+W.ez*.65;W.cy=W.ey;
   W.ang=Math.atan2(W.ex-P.x,W.ez-P.z)+.55;W.cp=cam.position.clone();
-  if(DRV){const pc=P.m&&P.m.userData.pm&&P.m.userData.pm[0];for(const m of DRV.mats){if(!m.userData.c0)m.userData.c0=m.color.clone();m.color.copy(pc?pc.c:m.userData.c0)}
-    DRV.s.visible=false;DRV.mx.stopAllAction()}
+  if(DRV){const pc=P.m&&P.m.userData.pm&&P.m.userData.pm[0];for(const m of DRV.mats){m.userData.amt.value=pc?1:0;if(pc)m.userData.tint.value.copy(pc.c)}
+    const fx2=-Math.sin(P.h),fz2=-Math.cos(P.h);W.sx-=fx2*.35;W.sz-=fz2*.35;W.sy=(P.m?P.m.position.y:HT(P.x,P.z))-.42;
+    DRV.root.visible=true;DRV.root.position.set(W.sx,W.sy,W.sz);DRV.root.rotation.y=P.h+Math.PI;DRV.R.cur={};W.pose='sit';W.pt=0;rigPose(DRV.R,'sit',0,1);rigApply(DRV.R)}
   box.classList.remove('play');fanfare()}
-function drvPlay(n,once){if(!DRV||!DRV.clips[n])return;const a=DRV.mx.clipAction(DRV.clips[n]);a.reset();a.setLoop(once?T.LoopOnce:T.LoopRepeat,Infinity);a.clampWhenFinished=!!once;
-  if(W.act&&W.act!==a)a.crossFadeFrom(W.act,.25,false);a.play();W.act=a;W.actT=0;W.actD=DRV.clips[n].duration}
-function winTick(dt){if(!W)return;W.t+=dt;const t=W.t;confTick(dt);fwTick(dt);if(DRV)DRV.mx.update(dt);
-  if(W.ph===0&&t>.9){W.ph=1;if(DRV){DRV.s.visible=true;drvPlay('Jump',true)}burst(W.sx,1,W.sz,10,.4,false)}
-  if(DRV&&W.ph>=1){const s=DRV.s;let k=Math.min(1,(t-.9)/.75);const e=k*k*(3-2*k);
-    s.position.set(W.sx+(W.ex-W.sx)*e,W.sy+(W.ey-W.sy)*e+Math.sin(k*Math.PI)*1.3,W.sz+(W.ez-W.sz)*e);
-    const ty=Math.atan2(cam.position.x-s.position.x,cam.position.z-s.position.z),fy=Math.atan2(W.ex-W.sx,W.ez-W.sz);s.rotation.y=k<1?fy:ty}
-  if(W.ph===1&&t>1.65){W.ph=2;drvPlay('Wave',true);confBurst(W.ex,W.ey+.4,W.ez,90,0,0)}
-  if(W.ph===2&&DRV&&W.act){W.actT+=dt;if(W.actT>W.actD-.2){const seq=['Dance','ThumbsUp','Dance','Yes','Jump'];const n=seq[W.ord++%seq.length];drvPlay(n,n!=='Dance');if(n==='Dance')W.actD=6;if(n==='Jump')confBurst(W.ex,W.ey+1,W.ez,40,0,0)}}
+const WSEQ=[['wave',2.2],['pump',2.2],['dance',4.2],['point',1.8],['hop',2],['dance',3.6]];
+function winTick(dt){if(!W)return;W.t+=dt;const t=W.t;confTick(dt);fwTick(dt);
+  if(W.ph===0&&t>.9){W.ph=1;W.pose='leap';W.pt=0;burst(W.sx,1,W.sz,10,.4,false)}
+  if(DRV&&W.ph>=1){const r=DRV.root;let k=Math.min(1,(t-.9)/.75);const e=k*k*(3-2*k);
+    r.position.set(W.sx+(W.ex-W.sx)*e,W.sy+(W.ey-W.sy)*e+Math.sin(k*Math.PI)*1.4,W.sz+(W.ez-W.sz)*e);
+    const ty=Math.atan2(cam.position.x-r.position.x,cam.position.z-r.position.z),fy=Math.atan2(W.ex-W.sx,W.ez-W.sz);r.rotation.y=k<1?fy:r.rotation.y+wrap(ty-r.rotation.y)*Math.min(1,dt*6)}
+  if(W.ph===1&&t>1.65){W.ph=2;W.ord=0;W.pose=WSEQ[0][0];W.pt=0;W.pd=WSEQ[0][1];confBurst(W.ex,W.ey+.4,W.ez,90,0,0)}
+  if(W.ph===2){W.pt+=dt;if(W.pt>W.pd){W.ord++;const q=WSEQ[W.ord%WSEQ.length];W.pose=q[0];W.pt=0;W.pd=q[1];if(q[0]==='hop'||q[0]==='pump')confBurst(W.ex,W.ey+1,W.ez,40,0,0)}}
+  else W.pt+=dt;
+  if(DRV){rigPose(DRV.R,W.pose,W.pt,Math.min(1,dt*9));rigApply(DRV.R)}
   if(t>W.cf){W.cf=t+R(2.2,3.4);const a=R(0,6.283);confBurst(W.cx+Math.sin(a)*4,W.cy+.3,W.cz+Math.cos(a)*4,70,-Math.sin(a)*.6,-Math.cos(a)*.6)}
   if(t>W.fw){W.fw=t+R(.6,1.4);const a=R(0,6.283),d=R(10,22);fwBurst(W.cx+Math.sin(a)*d,W.cy+R(14,22),W.cz+Math.cos(a)*d)}
   if(!W.shown&&t>2.7){W.shown=1;if(!NET)end()}}
-function winCam(dt){const t=W.t,P=S.P;W.ang+=dt*.18;const nar=cam.aspect<1,r=nar?9.5:7.2,h=nar?3.2:2.4;
+function winCam(dt){const t=W.t,P=S.P;W.ang+=dt*.18;const nar=cam.aspect<1,r=nar?8:6,h=nar?2.8:2.1;
   const tx=W.cx+Math.sin(W.ang)*r,tz=W.cz+Math.cos(W.ang)*r,ty=Math.max(W.cy+h,HT(tx,tz)+1.6),k=Math.min(1,t/1.2),e=k*k*(3-2*k);
   cam.position.set(W.cp.x+(tx-W.cp.x)*e,W.cp.y+(ty-W.cp.y)*e,W.cp.z+(tz-W.cp.z)*e);cam.lookAt(W.cx,W.cy+(nar?1.6:1.1),W.cz);
   if(Math.abs(cam.fov-baseFov)>.05){cam.fov+=(baseFov-cam.fov)*Math.min(1,dt*3);cam.updateProjectionMatrix()}
   sky.position.copy(cam.position);sunFollow(W.cx,W.cz)}
-function winClear(){if(!W)return;W=null;if(DRV){DRV.s.visible=false;DRV.mx.stopAllAction()}if(CONF){for(const p of CONF.p)p.l=0;CONF.im.visible=false}
+function winClear(){if(!W)return;W=null;if(DRV)DRV.root.visible=false;if(CONF){for(const p of CONF.p)p.l=0;CONF.im.visible=false}
   for(const f of FW){scene.remove(f.pt);f.pt.geometry.dispose();f.pt.material.dispose()}FW.length=0}
 function winHTML(){const P=S.P,mm=Math.floor(S.t/60),ss=String(Math.floor(S.t%60)).padStart(2,'0'),r=rec[MK]||{wins:1};
   return `<div class="win-top"><div class="win-k">#1 &middot; ${M.bots+1} mein se</div><h2>Aakhri Sher!</h2><p>Poore warzone mein sirf aap bache. Shaandaar!</p></div>
