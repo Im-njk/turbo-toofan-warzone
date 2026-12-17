@@ -647,7 +647,7 @@ function anInit(){if(!PH_KEY||anOff()||window.posthog||!(PLAT==='apk'||/(^|\.)tu
   for(const m of['capture','register','opt_in_capturing','opt_out_capturing','startSessionRecording','stopSessionRecording','captureException'])ph[m]=function(){ph.push([m].concat([].slice.call(arguments)))};
   ph.init=(k,c,n)=>{ph._i.push([k,c,n])};
   const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src=`https://${PH_REGION}-assets.i.posthog.com/static/array.js`;document.head.appendChild(s);
-  ph.init(PH_KEY,{api_host:host,ui_host:`https://${PH_REGION}.posthog.com`,autocapture:false,capture_pageview:true,capture_pageleave:true,capture_dead_clicks:false,
+  ph.init(PH_KEY,{api_host:host,ui_host:`https://${PH_REGION}.posthog.com`,autocapture:false,capture_pageview:true,capture_pageleave:true,capture_dead_clicks:false,capture_performance:false,disable_surveys:true,enable_heatmaps:false,capture_exceptions:false,
     persistence:'localStorage',person_profiles:'identified_only',disable_session_recording:false,session_recording:{maskAllInputs:true}});
   ph.register({game_ver:GAME_VER,platform:PLAT,touch:!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)});AN_ON=true}catch(e){}}
 function track(ev,p){if(!AN_ON||!window.posthog)return;try{const d=new Date().toISOString().slice(0,10);let c={};try{c=JSON.parse(localStorage.getItem('ttAnC')||'{}')}catch(e){}
