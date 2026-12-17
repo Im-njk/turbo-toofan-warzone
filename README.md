@@ -82,3 +82,7 @@ The `android/` folder is a small native Android app that shows the game in a ful
 ## Analytics
 
 The game sends a few anonymous events (load, match start/end, rooms, errors) to PostHog Cloud (US, free plan), only from the game site (turbotoofan.online) and the Android app, at most 150 per player per day. Players can turn it off in Settings. Session replay is switched on or off in the PostHog project settings.
+
+## Ads
+
+The website (turbotoofan.online) uses Google AdSense H5 Games Ads, in single player only: an interstitial between matches when Google has one ready (at most about every 3 minutes), and an optional rewarded ad on the results screen that gives a shield and 3 missiles in the next match. Nothing shows until AdSense approves the site. `ads.txt` lists the publisher ID, and [privacy.html](privacy.html) is the privacy policy.

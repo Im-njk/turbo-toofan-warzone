@@ -15,6 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Turbo Toofan Warzone</title>
 <meta name="claude:search" content="Turbo Toofan Warzone is an original 3D car combat battle royale game that runs in the browser with Three.js. The player drives an armed car across a hilly valley arena with rolling slopes, rocks to jump off and explosive barrels, fires fixed forward guns with clicks or a fire button by steering the car toward enemies, launches homing missiles, and fights AI cars that also fight each other while a shrinking zone forces everyone together until the last car standing wins. Green hills and pine trees with a kill feed and name tags. Similar to vehicular combat games like Twisted Metal mixed with battle royale games.">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6515243258662287" crossorigin="anonymous" data-ad-frequency-hint="180s"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -249,6 +250,7 @@ body.full{overflow:hidden}.top[hidden]{display:none}
 .ov.win .modes{margin-top:0}.ov.winmp{background:linear-gradient(rgba(18,7,2,.35),rgba(18,7,2,.78) 55%)}
 @keyframes winIn{from{transform:scale(.4);opacity:0}}@keyframes winUp{from{transform:translateY(40px);opacity:0}}
 @media(max-height:520px){.win-st>div{min-width:64px;padding:3px 8px}.win-st b{font-size:16px}.ov.win h2{font-size:32px}.ov.win p{display:none}}
+.plink{color:#ecd2ac;font-size:12px;opacity:.8;text-decoration:underline}.plink:hover{opacity:1}
 .stats{display:grid;grid-template-columns:auto auto;gap:2px 22px;font-size:18px}
 .stats b{text-align:right;font-variant-numeric:tabular-nums}
 </style>
@@ -670,6 +672,29 @@ function anToggle(){const off=!anOff();try{localStorage.setItem('ttNoAn',off?'1'
 window.addEventListener('error',e=>{if(AN_ERR++<5)track('game_error',{msg:String(e.message||'').slice(0,160),src:String(e.filename||'').split('/').pop(),line:e.lineno})});
 window.addEventListener('unhandledrejection',e=>{if(AN_ERR++<5)track('game_error',{msg:String(e.reason&&e.reason.message||e.reason||'').slice(0,160),kind:'promise'})});
 const T0=performance.now();anInit();
+
+// ---------- ads: Google AdSense H5 Games Ads (Ad Placement API), single player only ----------
+// Shows nothing until AdSense approves the site and H5 Games Ads; the game carries on as normal meanwhile.
+window.adsbygoogle=window.adsbygoogle||[];
+const ADS={pass:0,bonus:0,show:null,on:PLAT!=='apk'&&/(^|\.)turbotoofan\.online$/.test(location.hostname)};
+function adsLive(){return ADS.on&&window.adsbygoogle&&window.adsbygoogle.loaded===true}
+function adDuck(on){try{if(AC){if(on)AC.suspend();else AC.resume()}}catch(e){}}
+if(ADS.on)try{adsbygoogle.push({preloadAdBreaks:'on',sound:'on'})}catch(e){}
+// between matches: an interstitial when Google has one ready, then go on
+function adNext(go){let done=false,shown=false;const fin=()=>{if(done)return;done=true;adDuck(false);go()};
+  if(!adsLive()){fin();return}
+  try{adsbygoogle.push({type:'next',name:'after_match',beforeAd:()=>{shown=true;adDuck(true)},afterAd:()=>adDuck(false),
+    adBreakDone:i=>{track('ad_break',{type:'next',status:i&&i.breakStatus});fin()}})}catch(e){fin();return}
+  setTimeout(()=>{if(!shown)fin()},1500)}
+// on the results screen: offer a rewarded ad for a bonus in the next match
+function adOffer(){if(NET||!adsLive()||ADS.bonus)return;
+  const rm=()=>{const b=ov.querySelector('[data-act=adrw]');if(b)b.remove()};
+  try{adsbygoogle.push({type:'reward',name:'match_bonus',beforeAd:()=>adDuck(true),afterAd:()=>adDuck(false),
+    beforeReward:show=>{ADS.show=show;const m=ov.querySelector('.modes');if(!m||ov.querySelector('[data-act=adrw]'))return;
+      const b=document.createElement('button');b.className='big hot';b.dataset.act='adrw';b.innerHTML='&#9654; Watch an ad<small>Next match: shield + 3 missiles</small>';m.appendChild(b)},
+    adDismissed:()=>{ADS.show=null;rm()},
+    adViewed:()=>{ADS.bonus=1;ADS.show=null;const b=ov.querySelector('[data-act=adrw]');if(b){b.disabled=true;b.innerHTML='Bonus ready<small>for your next match</small>'}track('ad_reward')},
+    adBreakDone:i=>track('ad_break',{type:'reward',status:i&&i.breakStatus})})}catch(e){}}
 
 function bootFinish(){if(BOOT.done)return;BOOT.done=true;clearTimeout(BOOT.to);propsFin();track('game_loaded',{ms:Math.round(performance.now()-T0),models:Object.keys(PROPM).length>0});
   if(BOOT.fail)console.warn('[boot] '+BOOT.fail+' model(s) failed — using built-in shapes for those');
@@ -1187,13 +1212,13 @@ let mapF=0;function hudTick(){const P=S.P,Z=S.Z;const xh=$('xh'),fp=camMode==='f
 // ---------- flow ----------
 function show(h){ov.dataset.lk='';ov.classList.remove('menu','win','winmp');ov.innerHTML=h;ov.hidden=false;const b=ov.querySelector('button');if(b)b.focus({preventScroll:true})}
 function start(mk){showcase(false);if(mk&&MODES[mk]){MK=mk;M=MODES[mk];showRec()}if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{AC&&AC.resume()}catch(e){}audioInit();
-  enterFull();reset();mode='play';box.classList.add('play');ov.hidden=true;S.anEnd=0;track('match_start',{mp:false,mode:MK,map:MP.n,car:CFG.style,color:CFG.col});keys={};joy=null;nitroHold=false;mDown=fHold=false;pb.textContent='Pause';msg(`${M.bots+1} CARS. FIGHT STARTS IN 7 SECONDS!`,2500);setTimeout(()=>{if(mode==='play'&&S.P.alive)msg('FIGHT!',1200)},7000);snd(440,.15,'triangle',.06,880)}
+  enterFull();reset();mode='play';box.classList.add('play');ov.hidden=true;S.anEnd=0;track('match_start',{mp:false,mode:MK,map:MP.n,car:CFG.style,color:CFG.col,bonus:!!ADS.bonus});if(ADS.bonus){ADS.bonus=0;S.P.sh=12;S.P.mis=(S.P.mis||0)+3;setTimeout(()=>msg('BONUS: SHIELD + 3 MISSILES',2000),2600)}keys={};joy=null;nitroHold=false;mDown=fHold=false;pb.textContent='Pause';msg(`${M.bots+1} CARS. FIGHT STARTS IN 7 SECONDS!`,2500);setTimeout(()=>{if(mode==='play'&&S.P.alive)msg('FIGHT!',1200)},7000);snd(440,.15,'triangle',.06,880)}
 function end(){mode='over';const P=S.P,won=S.place===1&&P.alive;if(!S.anEnd){S.anEnd=1;setTimeout(anPerson,0);track('match_end',{mp:false,won,rank:S.place,of:M.bots+1,kills:P.kills,secs:Math.round(S.t),mode:MK,map:MP.n,car:CFG.style})}
   const r=rec[MK]||(rec[MK]={wins:0,kills:0,place:99});if(won)r.wins++;r.kills=Math.max(r.kills,P.kills);r.place=Math.min(r.place,S.place||99);
   try{localStorage.setItem('ttWarzone',JSON.stringify(rec))}catch(e){}showRec();
-  if(won&&W){show(winHTML());ov.classList.add('win');return}
+  if(won&&W){show(winHTML());ov.classList.add('win');adOffer();return}
   const mm=Math.floor(S.t/60),ss=String(Math.floor(S.t%60)).padStart(2,'0');
-  show(`<h2>${won?'Last One Standing!':'Wrecked!'}</h2><p>${won?'You are the last one left in the warzone. Brilliant!':`You finished #${S.place} of ${M.bots+1}.`}</p><div class="stats"><span>Rank</span><b>#${S.place} / ${M.bots+1}</b><span>Kills</span><b>${P.kills}</b><span>Survived</span><b>${mm}:${ss}</b><span>Map</span><b>${MP.n}</b><span>Mode</span><b>${M.n}</b><span>Total wins</span><b>${r.wins}</b></div><div class="modes"><button class="big" data-act="start">Play again</button><button class="big alt" data-act="menu">Menu</button></div>`)}
+  show(`<h2>${won?'Last One Standing!':'Wrecked!'}</h2><p>${won?'You are the last one left in the warzone. Brilliant!':`You finished #${S.place} of ${M.bots+1}.`}</p><div class="stats"><span>Rank</span><b>#${S.place} / ${M.bots+1}</b><span>Kills</span><b>${P.kills}</b><span>Survived</span><b>${mm}:${ss}</b><span>Map</span><b>${MP.n}</b><span>Mode</span><b>${M.n}</b><span>Total wins</span><b>${r.wins}</b></div><div class="modes"><button class="big" data-act="start">Play again</button><button class="big alt" data-act="menu">Menu</button></div>`);adOffer()}
 function pause(on){if(on&&mode==='play'){mode='pause';pb.textContent='Resume';nitroHold=false;joy=null;$('joy').style.display='none';show(pauseHTML())}
   else if(!on&&mode==='pause'){mode='play';ov.hidden=true;pb.textContent='Pause';keys={}}}
 const GSW={col:['#12a3c4','#d63a2f','#f2f2f2','#1b1c20','#e0a21b','#2fa84f','#7a2fd6','#e0569b','#3f51b5','#ff7a1a','#8b5a2b','#00897b'],acc:['#f6f6f6','#1b1c20','#ffd23f','#e0342a','#38e0ff','#ff4fd8','#2fa84f','#c0c0c0']};
@@ -1219,16 +1244,18 @@ function iosTipHTML(){if(!IOS_PHONE||STANDALONE||IN_FRAME)return '';try{if(local
   return `<div class="iostip" role="note"><span>Full screen: <b>Share</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M6 11H5v10h14V11h-1"/></svg> → <b>Add to Home Screen</b>, then open it from there</span><button data-act="iosx" aria-label="Close tip">×</button></div>`}
 function menuHTML(){const m=MAPS[MI],r=rec[MK]||{},MD=[['easy','Easy',6],['hard','Hard',10],['toofan','Insane',15]];
   return `<div class="lp"><div class="lp-l"><div class="logo"><span class="l1">Turbo</span><span class="l2">Toofan</span><span class="l3">Warzone</span></div><p class="tagl">Car combat in a mountain valley. The last car left wins.</p>
-    <div class="lstat"><span><b>${r.wins||0}</b>Wins</span><span><b>${r.kills||0}</b>Best kills</span><span><b>${r.place&&r.place<99?'#'+r.place:'—'}</b>Best rank</span></div>${iosTipHTML()}</div>
+    <div class="lstat"><span><b>${r.wins||0}</b>Wins</span><span><b>${r.kills||0}</b>Best kills</span><span><b>${r.place&&r.place<99?'#'+r.place:'—'}</b>Best rank</span></div><a class="plink" href="https://www.turbotoofan.online/privacy.html" target="_blank" rel="noopener">Privacy</a>${iosTipHTML()}</div>
   <div class="lp-r"><div class="lbl">Map</div><div class="mapsel${MAPS.length>1?'':' one'}">${MAPS.length>1?'<button class="arw" data-act="mprev" aria-label="Previous map">‹</button>':''}<div class="mapcur" style="--a:${m.sky[0]};--b:${m.sky[1]};--c:${m.g.base}"><b>${m.n}</b><small>${m.d}</small>${MAPS.length>1?`<i>${MI+1}/${MAPS.length}</i>`:''}</div>${MAPS.length>1?'<button class="arw" data-act="mnext" aria-label="Next map">›</button>':''}</div>
     <div class="lbl">Mode</div><div class="seg">${MD.map(([k,n,c])=>`<button data-act="mode" data-m="${k}" class="${k===MK?'on':''}">${n}<small>${c} cars</small></button>`).join('')}</div>
     <div class="prow"><button class="play" data-act="start" data-m="${MK}">Play<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button><button class="mpb" data-act="mp"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3"/><circle cx="17" cy="9" r="2.5"/><path d="M15.6 14.4c2.6-.3 4.8 1.3 5.4 4.6"/></svg>Multiplayer</button></div>
     <div class="ibar"><button data-act="garage"><svg viewBox="0 0 24 24"><path d="M3 15.5l1.6-4.6A2 2 0 0 1 6.5 9.5h11a2 2 0 0 1 1.9 1.4l1.6 4.6v3H3z"/><circle cx="7" cy="18.5" r="1.8"/><circle cx="17" cy="18.5" r="1.8"/><path d="M6 12.5h12"/></svg>Garage</button><button data-act="ctl"><svg viewBox="0 0 24 24"><path d="M7 8h10a4.5 4.5 0 0 1 4.3 5.8l-1 3.3a2.4 2.4 0 0 1-4 1l-2-2.1h-4.6l-2 2.1a2.4 2.4 0 0 1-4-1l-1-3.3A4.5 4.5 0 0 1 7 8z"/><path d="M7.5 11.2v3M6 12.7h3"/><circle cx="16" cy="11.6" r=".9"/><circle cx="17.8" cy="13.6" r=".9"/></svg>Controls</button><button data-act="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9"/></svg>Settings</button></div></div></div>`}
-function setHTML(){return `<h2>Settings</h2><div class="popts"><button data-act="o-cam">Camera: ${camMode==='fp'?'1st person':'3rd person'}</button><button data-act="o-gfx">Graphics: ${GQN[GQ]}</button><button data-act="o-snd">Sound: ${muted?'Off':'On'}</button>${PH_KEY?`<button data-act="o-an">Analytics: ${anOff()?'Off':'On'}</button>`:''}</div><p class="cnote">If your phone gets hot or the game stutters, set Graphics to Low.</p>${modelCredits()}<button class="big" data-act="menu">Back</button>`}
+function setHTML(){return `<h2>Settings</h2><div class="popts"><button data-act="o-cam">Camera: ${camMode==='fp'?'1st person':'3rd person'}</button><button data-act="o-gfx">Graphics: ${GQN[GQ]}</button><button data-act="o-snd">Sound: ${muted?'Off':'On'}</button>${PH_KEY?`<button data-act="o-an">Analytics: ${anOff()?'Off':'On'}</button>`:''}</div><p class="cnote">If your phone gets hot or the game stutters, set Graphics to Low.</p><p class="cnote"><a class="plink" href="https://www.turbotoofan.online/privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>${modelCredits()}<button class="big" data-act="menu">Back</button>`}
 function modelCredits(){const c=[...new Set(Object.values(CARM).map(m=>m.credit).filter(Boolean))];if(Object.keys(PROPM).length)c.push('Map props: Poly Haven (CC0)');if(PROPM.tr_t0)c.push('Trees: "Low Poly Forest Tree Pack" by 99.Miles (CC BY 4.0)');if(DRV)c.push('Driver: "PSX F1 Racer Full Suit Gameready" by PROJEKTSANSSTUDIOS (CC BY 4.0)');if(PROPM.gun)c.push('Minigun: "Low-Poly M134 Minigun" by TastyTony (CC BY 4.0)');return c.length?`<p class="credits">3D models: ${c.map(esc).join(' · ')}</p>`:''}
 let MV=null;function showcase(on){if(MV){scene.remove(MV);MV=null}if(on){MV=car(Object.assign({},CFG));MV.rotation.y=.5;scene.add(MV)}}
 function showMenu(){ov.dataset.lk='';ov.innerHTML=menuHTML();ov.hidden=false;ov.classList.add('menu');showcase(true);ret.visible=false}
 ov.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const t=a.dataset.act;if(t==='iosx'){try{localStorage.setItem('ttIosTip','0')}catch(e){}const tip=a.closest('.iostip');if(tip)tip.remove();return}if(ctlAct(t,a))return;if(mpAct(t,a))return;
+  if(t==='adrw'){if(ADS.show)ADS.show();return}
+  if(mode==='over'&&!NET&&(t==='start'||t==='menu')&&!ADS.pass){adNext(()=>{ADS.pass=1;try{a.click()}finally{ADS.pass=0}});return}
   if(t==='start')start(a.dataset.m);else if(t==='menu'||t==='quit'){if(mode==='pause'&&S&&!S.anEnd){S.anEnd=1;track('match_quit',{mp:!!NET,secs:Math.round(S.t),mode:MK,alive:!!(S.P&&S.P.alive)})}if(NET)netLeave();mode='menu';box.classList.remove('play');exitFull();reset();showMenu()}
   else if(t==='o-cam'||t==='o-gfx'||t==='o-snd'){if(t==='o-cam')toggleCam();else if(t==='o-gfx')toggleGfx();else toggleSnd();const k=t;show(mode==='pause'?pauseHTML():setHTML());const b=ov.querySelector(`[data-act=${k}]`);if(b)b.focus({preventScroll:true})}
   else if(t==='o-an'){anToggle();show(setHTML());const b=ov.querySelector('[data-act=o-an]');if(b)b.focus({preventScroll:true})}
