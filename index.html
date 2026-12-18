@@ -720,7 +720,8 @@ function cgSettings(st){if(!st)return;CG.mute=!!st.muteAudio;CG.noChat=!!st.disa
 async function cgInit(){if(!CG.on||!window.CrazyGames||!CrazyGames.SDK)return;try{await CrazyGames.SDK.init();CG.sdk=CrazyGames.SDK;const g=CG.sdk.game;
   try{if(!BOOT.done)g.loadingStart()}catch(e){}
   try{cgSettings(g.settings);g.addSettingsChangeListener(cgSettings)}catch(e){}
-  try{const r=g.getInviteParam('roomId');if(r&&/^\d{6}$/.test(r))CG.invite=r}catch(e){}
+  try{const ip=g.inviteParams,r=(ip&&ip.roomId)||g.getInviteParam('roomId');if(r&&/^\d{6}$/.test(String(r)))CG.invite=String(r)}catch(e){}
+  try{g.addJoinRoomListener(ip=>{const r=ip&&ip.roomId;if(r)cgJoinCode(String(r))})}catch(e){}
   if(BOOT.done)cgBooted()}catch(e){CG.sdk=null}}
 function cgBooted(){if(!CG.sdk)return;try{CG.sdk.game.loadingStop()}catch(e){}
   if(CG.invite&&mode==='menu'&&!NET){const code=CG.invite;CG.invite=null;showMP();setTimeout(()=>{const i=document.getElementById('mpcode');if(i){i.value=code;mpJoin()}},50)}
@@ -731,7 +732,15 @@ function cgPlay(on){if(!CG.sdk||CG.play===on)return;CG.play=on;try{on?CG.sdk.gam
 // an ad through the SDK; cb(true) only when it played to the end
 function cgAd(type,cb){if(!CG.sdk){cb(false);return}let done=false;const fin=ok=>{if(done)return;done=true;adDuck(false);cb(ok)};
   try{CG.sdk.ad.requestAd(type,{adStarted:()=>adDuck(true),adFinished:()=>fin(true),adError:()=>fin(false)})}catch(e){fin(false)}}
-function cgInvite(on,code){if(!CG.sdk||CG.inv===on)return;CG.inv=on;try{on?CG.sdk.game.showInviteButton({roomId:code}):CG.sdk.game.hideInviteButton()}catch(e){}}
+// CrazyGames room data: which private room the player is in and whether friends can still join it
+function cgRoomCode(){if(!NET||NET.pub)return null;const L=NET.role==='host'?(NET.code?{code:NET.code}:null):NET.lob;return L&&L.code?String(L.code):null}
+function cgRoom(){if(!CG.sdk)return;const g=CG.sdk.game,code=cgRoomCode();try{
+  if(!code){if(CG.room){CG.room=null;g.leftRoom()}return}
+  const n=NET.role==='host'?NET.pl.length:((NET.lob&&NET.lob.pl)||[]).length,join=NET.st==='lobby'&&n<10,key=code+'|'+join;
+  if(CG.room===key)return;CG.room=key;g.updateRoom({roomId:code,isJoinable:join,inviteParams:{roomId:code}})}catch(e){}}
+function cgLink(){const code=cgRoomCode();if(!CG.sdk||!code)return '';try{return CG.sdk.game.inviteLink({roomId:code})||''}catch(e){return ''}}
+function cgJoinCode(code){if(!code||!/^\d{6}$/.test(code))return;if(NET){if(cgRoomCode()===code)return;netLeave()}
+  if(mode==='play'||mode==='pause'||mode==='over'){mode='menu';box.classList.remove('play');reset()}showMP();setTimeout(()=>{const i=document.getElementById('mpcode');if(i){i.value=code;mpJoin()}},50)}
 
 cgInit();
 function bootFinish(){if(BOOT.done)return;BOOT.done=true;clearTimeout(BOOT.to);propsFin();cgBooted();track('game_loaded',{ms:Math.round(performance.now()-T0),models:Object.keys(PROPM).length>0});
@@ -1509,7 +1518,7 @@ function mpStatus(t){const el=document.getElementById('mpst');if(el)el.textConte
 const pubWord=()=>NET&&NET.pub;
 
 // ---- leaving / teardown ----
-function netLeave(why){if(!NET)return;cgInvite(false);const n=NET;NET=null;n.leaving=true;vcStop();clearInterval(n.iv);clearInterval(n.hb);clearInterval(n.wd);setTimeout(()=>{try{n.peer2&&n.peer2.destroy()}catch(e){}},300);clrGuest(n);
+function netLeave(why){if(!NET)return;setTimeout(cgRoom,0);const n=NET;NET=null;n.leaving=true;vcStop();clearInterval(n.iv);clearInterval(n.hb);clearInterval(n.wd);setTimeout(()=>{try{n.peer2&&n.peer2.destroy()}catch(e){}},300);clrGuest(n);
   for(const pl of n.pl||[])if(pl.conn){send(pl.conn,{t:'bye'});const c=pl.conn;setTimeout(()=>{try{c.close()}catch(e){}},200)}
   if(n.conn)try{n.conn.close()}catch(e){}
   setTimeout(()=>{try{n.peer&&n.peer.destroy()}catch(e){}},300);
@@ -1532,7 +1541,7 @@ function lobbyHTML(){const L=NET.role==='host'?lobState():NET.lob;if(!L)return '
   const slots=[];for(let i=0;i<MAXP;i++){const p=L.pl[i];slots.push(p?`<li data-pid="${esc(p.pid||'')}" class="${p.id===NET.me?'me':''}"><b>${esc(p.n)}</b>${p.id===0?'<i>Host</i>':''}${p.pid&&p.id!==NET.me?`<button class="vm ${VC.mute.has(p.pid)?'on':''}" data-act="mpvm" data-p="${esc(p.pid)}" aria-label="${VC.mute.has(p.pid)?'Unmute':'Mute'} ${esc(p.n)}">${VC.mute.has(p.pid)?SPK_OFF:SPK_ON}</button>`:''}</li>`:`<li class="empty">${L.pub||L.fill?'Empty · a bot will join':'Empty'}</li>`)}
   const MD=[['easy','Easy'],['hard','Hard'],['toofan','Insane']];
   return `<div class="lob"><div class="lob-l"><h2>${L.pub?'Public Room':'Private Room'}</h2>
-    ${L.pub?'':`<div class="rcode"><span>Room ID</span><b>${L.code}</b><button data-act="mpcopy">Copy</button></div><small>Send this number to friends so they can join from Multiplayer.</small>`}
+    ${L.pub?'':`<div class="rcode"><span>Room ID</span><b>${L.code}</b><button data-act="mpcopy">Copy</button></div>${CG.sdk?'<button class="big alt cginv" data-act="cglink">Copy invite link</button><small>Send the link, or the number, to friends: the link brings them straight into this room.</small>':'<small>Send this number to friends so they can join from Multiplayer.</small>'}`}
     <ol class="plist">${slots.join('')}</ol>${vcCtl()}</div>
     <div class="lob-r"><p class="lst">${L.pub?(L.cd>0?`Match starts in <b>${L.cd}s</b>`:'Starting...'):host?'Press Start when everyone is in':'Waiting for the host to start...'}</p>
     <div class="lbl">Map</div>${host&&MAPS.length>1?`<div class="mapsel"><button class="arw" data-act="mpmap" data-d="-1" aria-label="Previous map">‹</button><div class="mapcur" style="--a:${m.sky[0]};--b:${m.sky[1]};--c:${m.g.base}"><b>${m.n}</b><i>${L.map+1}/${MAPS.length}</i></div><button class="arw" data-act="mpmap" data-d="1" aria-label="Next map">›</button></div>`:`<div class="mapcur solo" style="--a:${m.sky[0]};--b:${m.sky[1]};--c:${m.g.base}"><b>${m.n}</b></div>`}
@@ -1541,7 +1550,7 @@ function lobbyHTML(){const L=NET.role==='host'?lobState():NET.lob;if(!L)return '
     ${host?`<button class="play" data-act="mpstart">Start<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>`:''}
     <button class="big alt" data-act="mpleave">Leave room</button></div></div>`}
 function showMP(){show(mpHTML());ov.classList.add('menu');showcase(true)}
-function showLobby(){if(!NET)return;if(NET.code&&!NET.pub)cgInvite(true,NET.code);vcUI();const L=NET.role==='host'?lobState():NET.lob,lk=L?JSON.stringify(Object.assign({},L,{cd:0})):'';
+function showLobby(){if(!NET)return;cgRoom();vcUI();const L=NET.role==='host'?lobState():NET.lob,lk=L?JSON.stringify(Object.assign({},L,{cd:0})):'';
   const lst=ov.querySelector('.lob .lst');if(lst&&!ov.hidden&&ov.dataset.lk===lk){lst.innerHTML=L.pub?(L.cd>0?`Match starts in <b>${L.cd}s</b>`:'Starting...'):lst.innerHTML;return}
   ov.dataset.lk=lk;const k=sig(document.activeElement);ov.classList.add('menu');ov.innerHTML=lobbyHTML();ov.hidden=false;showcase(true);
   const el=k&&[...ov.querySelectorAll('[data-act]')].find(b=>sig(b)===k);if(el)el.focus({preventScroll:true})}
@@ -1602,7 +1611,7 @@ function hostStart(){if(!NET||NET.role!=='host'||NET.st!=='lobby')return;if(!NET
   beginPlay(n)}
 function mkFighterL(name,col,bot,i,n,look){const save=Object.assign({},CFG);for(const k in CFG)delete CFG[k];Object.assign(CFG,look);let c;try{c=mkFighter(name,col,false,i,n)}finally{for(const k in CFG)delete CFG[k];Object.assign(CFG,save)}
   c.look=look;if(bot){c.bot=true;c.tag.className='tag'}return c}
-function beginPlay(n){S.anEnd=0;cgPlay(true);track('match_start',{mp:true,role:NET&&NET.role,pub:!!(NET&&NET.pub),mode:MK,map:MP.n,car:CFG.style,color:CFG.col,players:NET&&NET.pl?NET.pl.length:undefined});vcUI();enterFull();mode='play';box.classList.add('play');ov.hidden=true;keys={};joy=null;nitroHold=false;mDown=fHold=false;pb.textContent='Pause';specHide();SPEC=null;
+function beginPlay(n){S.anEnd=0;cgPlay(true);cgRoom();track('match_start',{mp:true,role:NET&&NET.role,pub:!!(NET&&NET.pub),mode:MK,map:MP.n,car:CFG.style,color:CFG.col,players:NET&&NET.pl?NET.pl.length:undefined});vcUI();enterFull();mode='play';box.classList.add('play');ov.hidden=true;keys={};joy=null;nitroHold=false;mDown=fHold=false;pb.textContent='Pause';specHide();SPEC=null;
   if(!howto(n))msg(`${n} CARS. FIGHT STARTS IN 7 SECONDS!`,2500);setTimeout(()=>{if(mode==='play'&&S.P.alive)msg('FIGHT!',1200)},7000);snd(440,.15,'triangle',.06,880)}
 const r2=v=>Math.round(v*100)/100;
 function hostTick(dt){if(!NET||NET.st!=='game')return;
@@ -1757,7 +1766,8 @@ function mpAct(t,a){if(!t.startsWith('mp'))return false;if(!AC){try{AC=new(windo
   else if(t==='mpfill'&&NET&&NET.role==='host'){NET.fill=!NET.fill;hostLobbyUpdate()}
   else if(t==='mpmic')vcMic();
   else if(t==='mpvm'){const pid=a.dataset.p;if(VC.mute.has(pid))VC.mute.delete(pid);else VC.mute.add(pid);const o=VC.peers.get(pid);if(o)vcVol(o);const m=VC.mute.has(pid);a.classList.toggle('on',m);a.innerHTML=m?SPK_OFF:SPK_ON}
-  else if(t==='mpcopy'&&NET){try{navigator.clipboard.writeText(NET.code);a.textContent='Copied!'}catch(e){}}
+  else if(t==='mpcopy'&&NET){try{navigator.clipboard.writeText(NET.code||cgRoomCode()||'');a.textContent='Copied!'}catch(e){}}
+  else if(t==='cglink'){const l=cgLink();if(l){try{navigator.clipboard.writeText(l);a.textContent='Link copied!'}catch(e){}}}
   return true}
 
 // ---- stop browser double-tap / pinch zoom while playing (iOS ignores user-scalable=no) ----
