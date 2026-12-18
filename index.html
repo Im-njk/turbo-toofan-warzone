@@ -696,13 +696,16 @@ function adsLive(){return ADS.on&&window.adsbygoogle&&window.adsbygoogle.loaded=
 function adDuck(on){try{if(AC){if(on)AC.suspend();else AC.resume()}}catch(e){}}
 if(ADS.on)try{adsbygoogle.push({preloadAdBreaks:'on',sound:'on'})}catch(e){}
 // between matches: an interstitial when Google has one ready, then go on
-function adNext(go){let done=false,shown=false;const fin=()=>{if(done)return;done=true;adDuck(false);go()};
+function adNext(go){if(CG.on){cgAd('midgame',()=>go());return}let done=false,shown=false;const fin=()=>{if(done)return;done=true;adDuck(false);go()};
   if(!adsLive()){fin();return}
   try{adsbygoogle.push({type:'next',name:'after_match',beforeAd:()=>{shown=true;adDuck(true)},afterAd:()=>adDuck(false),
     adBreakDone:i=>{track('ad_break',{type:'next',status:i&&i.breakStatus});fin()}})}catch(e){fin();return}
   setTimeout(()=>{if(!shown)fin()},1500)}
 // on the results screen: offer a rewarded ad for a bonus in the next match
-function adOffer(){if(NET||!adsLive()||ADS.bonus)return;
+function adOffer(){if(CG.on){if(NET||ADS.bonus||!CG.sdk)return;const m=ov.querySelector('.modes');if(!m||ov.querySelector('[data-act=adrw]'))return;
+    const b=document.createElement('button');b.className='big hot';b.dataset.act='adrw';b.innerHTML='&#9654; Watch an ad<small>Next match: shield + 3 missiles</small>';m.appendChild(b);
+    ADS.show=()=>{b.disabled=true;cgAd('rewarded',ok=>{if(ok){ADS.bonus=1;b.innerHTML='Bonus ready<small>for your next match</small>'}else{b.disabled=false;b.innerHTML='No ad right now<small>try again later</small>'}})};return}
+  if(NET||!adsLive()||ADS.bonus)return;
   const rm=()=>{const b=ov.querySelector('[data-act=adrw]');if(b)b.remove()};
   try{adsbygoogle.push({type:'reward',name:'match_bonus',beforeAd:()=>adDuck(true),afterAd:()=>adDuck(false),
     beforeReward:show=>{ADS.show=show;const m=ov.querySelector('.modes');if(!m||ov.querySelector('[data-act=adrw]'))return;
@@ -711,7 +714,25 @@ function adOffer(){if(NET||!adsLive()||ADS.bonus)return;
     adViewed:()=>{ADS.bonus=1;ADS.show=null;const b=ov.querySelector('[data-act=adrw]');if(b){b.disabled=true;b.innerHTML='Bonus ready<small>for your next match</small>'}track('ad_reward')},
     adBreakDone:i=>track('ad_break',{type:'reward',status:i&&i.breakStatus})})}catch(e){}}
 
-function bootFinish(){if(BOOT.done)return;BOOT.done=true;clearTimeout(BOOT.to);propsFin();track('game_loaded',{ms:Math.round(performance.now()-T0),models:Object.keys(PROPM).length>0});
+// ---------- CrazyGames SDK v3: only in the CrazyGames build (window.TT_PORTAL='crazygames') ----------
+const CG={on:window.TT_PORTAL==='crazygames',sdk:null,play:false,mute:false,noChat:false,invite:null,inv:false};
+function cgSettings(st){if(!st)return;CG.mute=!!st.muteAudio;CG.noChat=!!st.disableChat;try{if(MG){MG._v=null;mixVol(false)}}catch(e){}if(CG.noChat&&VC.on)vcMic(false)}
+async function cgInit(){if(!CG.on||!window.CrazyGames||!CrazyGames.SDK)return;try{await CrazyGames.SDK.init();CG.sdk=CrazyGames.SDK;const g=CG.sdk.game;
+  try{if(!BOOT.done)g.loadingStart()}catch(e){}
+  try{cgSettings(g.settings);g.addSettingsChangeListener(cgSettings)}catch(e){}
+  try{const r=g.getInviteParam('roomId');if(r&&/^\d{6}$/.test(r))CG.invite=r}catch(e){}
+  if(BOOT.done)cgBooted()}catch(e){CG.sdk=null}}
+function cgBooted(){if(!CG.sdk)return;try{CG.sdk.game.loadingStop()}catch(e){}
+  if(CG.invite&&mode==='menu'&&!NET){const code=CG.invite;CG.invite=null;showMP();setTimeout(()=>{const i=document.getElementById('mpcode');if(i){i.value=code;mpJoin()}},50)}}
+// tell CrazyGames when real gameplay runs (start / pause / end)
+function cgPlay(on){if(!CG.sdk||CG.play===on)return;CG.play=on;try{on?CG.sdk.game.gameplayStart():CG.sdk.game.gameplayStop()}catch(e){}}
+// an ad through the SDK; cb(true) only when it played to the end
+function cgAd(type,cb){if(!CG.sdk){cb(false);return}let done=false;const fin=ok=>{if(done)return;done=true;adDuck(false);cb(ok)};
+  try{CG.sdk.ad.requestAd(type,{adStarted:()=>adDuck(true),adFinished:()=>fin(true),adError:()=>fin(false)})}catch(e){fin(false)}}
+function cgInvite(on,code){if(!CG.sdk||CG.inv===on)return;CG.inv=on;try{on?CG.sdk.game.showInviteButton({roomId:code}):CG.sdk.game.hideInviteButton()}catch(e){}}
+
+cgInit();
+function bootFinish(){if(BOOT.done)return;BOOT.done=true;clearTimeout(BOOT.to);propsFin();cgBooted();track('game_loaded',{ms:Math.round(performance.now()-T0),models:Object.keys(PROPM).length>0});
   if(BOOT.fail)console.warn('[boot] '+BOOT.fail+' model(s) failed — using built-in shapes for those');
   if(mode==='menu'&&!NET){buildMap(MI,MSEED);showcase(true)}if(!gar.hidden)rebuildPV();
   const b=document.getElementById('boot');if(b){const t=document.getElementById('btTxt');if(t)t.textContent=BOOT.fail&&BOOT.fail>=BOOT.n?'Starting with simple models…':'Ready!';const br=document.getElementById('btBar');if(br)br.style.width='100%';
@@ -1243,15 +1264,15 @@ function howto(cars){const old=box.querySelector('.howto');if(old)old.remove();c
   el.innerHTML=goal+`<div class="hr">${row}</div>`;box.appendChild(el);const t0=performance.now(),cd=el.querySelector('.cd');
   const tick=()=>{if(!el.isConnected)return;const left=Math.ceil(7-(performance.now()-t0)/1000);if(left<=0){howtoHide();return}cd.textContent=left;HOWT=setTimeout(tick,250)};tick();return true}
 function start(mk){showcase(false);if(mk&&MODES[mk]){MK=mk;M=MODES[mk];showRec()}if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{AC&&AC.resume()}catch(e){}audioInit();
-  enterFull();reset();mode='play';box.classList.add('play');ov.hidden=true;S.anEnd=0;track('match_start',{mp:false,mode:MK,map:MP.n,car:CFG.style,color:CFG.col,bonus:!!ADS.bonus});if(ADS.bonus){ADS.bonus=0;S.P.sh=12;S.P.mis=(S.P.mis||0)+3;setTimeout(()=>msg('BONUS: SHIELD + 3 MISSILES',2000),2600)}keys={};joy=null;nitroHold=false;mDown=fHold=false;pb.textContent='Pause';if(!howto(M.bots+1))msg(`${M.bots+1} CARS. FIGHT STARTS IN 7 SECONDS!`,2500);setTimeout(()=>{if(mode==='play'&&S.P.alive)msg('FIGHT!',1200)},7000);snd(440,.15,'triangle',.06,880)}
-function end(){mode='over';const P=S.P,won=S.place===1&&P.alive;if(!S.anEnd){S.anEnd=1;setTimeout(anPerson,0);track('match_end',{mp:false,won,rank:S.place,of:M.bots+1,kills:P.kills,secs:Math.round(S.t),mode:MK,map:MP.n,car:CFG.style})}
+  enterFull();reset();mode='play';box.classList.add('play');ov.hidden=true;S.anEnd=0;cgPlay(true);track('match_start',{mp:false,mode:MK,map:MP.n,car:CFG.style,color:CFG.col,bonus:!!ADS.bonus});if(ADS.bonus){ADS.bonus=0;S.P.sh=12;S.P.mis=(S.P.mis||0)+3;setTimeout(()=>msg('BONUS: SHIELD + 3 MISSILES',2000),2600)}keys={};joy=null;nitroHold=false;mDown=fHold=false;pb.textContent='Pause';if(!howto(M.bots+1))msg(`${M.bots+1} CARS. FIGHT STARTS IN 7 SECONDS!`,2500);setTimeout(()=>{if(mode==='play'&&S.P.alive)msg('FIGHT!',1200)},7000);snd(440,.15,'triangle',.06,880)}
+function end(){mode='over';cgPlay(false);const P=S.P,won=S.place===1&&P.alive;if(!S.anEnd){S.anEnd=1;setTimeout(anPerson,0);track('match_end',{mp:false,won,rank:S.place,of:M.bots+1,kills:P.kills,secs:Math.round(S.t),mode:MK,map:MP.n,car:CFG.style})}
   const r=rec[MK]||(rec[MK]={wins:0,kills:0,place:99});if(won)r.wins++;r.kills=Math.max(r.kills,P.kills);r.place=Math.min(r.place,S.place||99);
   try{localStorage.setItem('ttWarzone',JSON.stringify(rec))}catch(e){}showRec();
   if(won&&W){show(winHTML());ov.classList.add('win');adOffer();return}
   const mm=Math.floor(S.t/60),ss=String(Math.floor(S.t%60)).padStart(2,'0');
   show(`<h2>${won?'Last One Standing!':'Wrecked!'}</h2><p>${won?'You are the last one left in the warzone. Brilliant!':`You finished #${S.place} of ${M.bots+1}.`}</p><div class="stats"><span>Rank</span><b>#${S.place} / ${M.bots+1}</b><span>Kills</span><b>${P.kills}</b><span>Survived</span><b>${mm}:${ss}</b><span>Map</span><b>${MP.n}</b><span>Mode</span><b>${M.n}</b><span>Total wins</span><b>${r.wins}</b></div><div class="modes"><button class="big" data-act="start">Play again</button><button class="big alt" data-act="menu">Menu</button></div>`);adOffer()}
-function pause(on){if(on&&mode==='play'){mode='pause';pb.textContent='Resume';nitroHold=false;joy=null;$('joy').style.display='none';show(pauseHTML())}
-  else if(!on&&mode==='pause'){mode='play';ov.hidden=true;pb.textContent='Pause';keys={}}}
+function pause(on){if(on&&mode==='play'){mode='pause';cgPlay(false);pb.textContent='Resume';nitroHold=false;joy=null;$('joy').style.display='none';show(pauseHTML())}
+  else if(!on&&mode==='pause'){mode='play';cgPlay(true);ov.hidden=true;pb.textContent='Pause';keys={}}}
 const GSW={col:['#12a3c4','#d63a2f','#f2f2f2','#1b1c20','#e0a21b','#2fa84f','#7a2fd6','#e0569b','#3f51b5','#ff7a1a','#8b5a2b','#00897b'],acc:['#f6f6f6','#1b1c20','#ffd23f','#e0342a','#38e0ff','#ff4fd8','#2fa84f','#c0c0c0']};
 const GOPT={style:[['sports','Formula racer'],['muscle','Muscle car'],['offroad','Monster truck']],stripes:[['none','None'],['center','Center'],['side','Side']],spoiler:[['none','No'],['low','Small'],['wing','Big wing']],rim:[['#cfd4db','Chrome'],['#222226','Black'],['#d4a93a','Gold'],['#d63a2f','Red']],neon:[['','No'],['#38e0ff','Blue'],['#ff4fd8','Pink'],['#7dff3a','Green'],['#b06cff','Purple']],spikes:[['0','No'],['1','Yes']],bar:[['0','No'],['1','Yes']]};
 function garageHTML(){const opt=(k,lab)=>`<div class="gs"><span>${lab}</span><div class="opts">${GOPT[k].map(([v,t])=>`<button data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
@@ -1283,7 +1304,7 @@ function menuHTML(){const m=MAPS[MI],r=rec[MK]||{},MD=[['easy','Easy',6],['hard'
 function setHTML(){return `<h2>Settings</h2><div class="popts"><button data-act="o-cam">Camera: ${camMode==='fp'?'1st person':'3rd person'}</button><button data-act="o-gfx">Graphics: ${GQN[GQ]}</button><button data-act="o-snd">Sound: ${muted?'Off':'On'}</button>${PH_KEY&&!window.TT_PORTAL?`<button data-act="o-an">Analytics: ${anOff()?'Off':'On'}</button>`:''}</div><p class="cnote">If your phone gets hot or the game stutters, set Graphics to Low.</p>${window.TT_PORTAL?'':'<p class="cnote"><a class="plink" href="https://www.turbotoofan.online/privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>'}${modelCredits()}<button class="big" data-act="menu">Back</button>`}
 function modelCredits(){const c=[...new Set(Object.values(CARM).map(m=>m.credit).filter(Boolean))];if(Object.keys(PROPM).length)c.push('Map props: Poly Haven (CC0)');if(PROPM.tr_t0)c.push('Trees: "Low Poly Forest Tree Pack" by 99.Miles (CC BY 4.0)');if(DRV)c.push('Driver: "PSX F1 Racer Full Suit Gameready" by PROJEKTSANSSTUDIOS (CC BY 4.0)');if(PROPM.gun)c.push('Minigun: "Low-Poly M134 Minigun" by TastyTony (CC BY 4.0)');return c.length?`<p class="credits">3D models: ${c.map(esc).join(' · ')}</p>`:''}
 let MV=null;function showcase(on){if(MV){scene.remove(MV);MV=null}if(on){MV=car(Object.assign({},CFG));MV.rotation.y=.5;scene.add(MV)}}
-function showMenu(){ov.dataset.lk='';ov.innerHTML=menuHTML();ov.hidden=false;ov.classList.add('menu');showcase(true);ret.visible=false}
+function showMenu(){cgPlay(false);ov.dataset.lk='';ov.innerHTML=menuHTML();ov.hidden=false;ov.classList.add('menu');showcase(true);ret.visible=false}
 ov.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const t=a.dataset.act;if(t==='iosx'){try{localStorage.setItem('ttIosTip','0')}catch(e){}const tip=a.closest('.iostip');if(tip)tip.remove();return}if(ctlAct(t,a))return;if(mpAct(t,a))return;
   if(t==='adrw'){if(ADS.show)ADS.show();return}
   if(mode==='over'&&!NET&&(t==='start'||t==='menu')&&!ADS.pass){adNext(()=>{ADS.pass=1;try{a.click()}finally{ADS.pass=0}});return}
@@ -1447,7 +1468,7 @@ function vcSync(list){if(!NET||!NET.peer||!AC)return;const me=NET.peer.id;VC.nam
   for(const p of list){if(!p.pid||p.pid===me||VC.peers.has(p.pid)||me>p.pid)continue;const st=vcStream();if(!st)break;try{vcHook(NET.peer.call(p.pid,st))}catch(e){}}
   for(const[pid,o]of VC.peers)if(!VC.names.has(pid))try{o.call.close()}catch(e){}}
 function vcVol(o){if(o.el)o.el.volume=VC.mute.has(o.pid)?0:Math.max(0,Math.min(1,VC.vol/100))}
-async function vcMic(on){if(on===undefined)on=!VC.on;if(on)track('voice_on');if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{AC&&AC.resume()}catch(e){}vcStream();
+async function vcMic(on){if(on===undefined)on=!VC.on;if(on&&CG.noChat){msg('Voice chat is turned off in your CrazyGames settings',2200);return}if(on)track('voice_on');if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{AC&&AC.resume()}catch(e){}vcStream();
   if(on&&!VC.mic){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msgBox("The mic doesn't work in this browser");return}
     try{VC.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){msgBox('No mic permission. Allow the microphone in your browser or app settings.');return}
     if(!NET){VC.mic.getTracks().forEach(t=>t.stop());VC.mic=null;return}VC.src=AC.createMediaStreamSource(VC.mic);VC.src.connect(VC.g)}
@@ -1460,7 +1481,7 @@ function vcUI(){const b=document.getElementById('vmic');if(b){b.hidden=!NET;b.cl
 function vcCtl(){return `<div class="vrow"><button class="vmicb ${VC.on?'on':''}" data-act="mpmic">${MIC_SVG}<span>Mic: ${VC.on?'On':'Off'}</span></button><label class="vvol">Volume<input type="range" id="vvol" min="0" max="100" step="5" value="${VC.vol}" aria-label="Volume of other players"></label></div>`}
 function rms(an,buf){an.getByteTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;s+=v*v}return Math.sqrt(s/buf.length)}
 // multiplayer: game sounds play quieter so teammates can be heard, and dip further while someone is talking
-function mixVol(talking){if(!MG||!AC)return;const v=muted?0:.9*(NET?(talking?.25:.55):1);if(Math.abs(v-(MG._v==null?-1:MG._v))<.01)return;MG._v=v;MG.gain.setTargetAtTime(v,AC.currentTime,talking?.06:.45)}
+function mixVol(talking){if(!MG||!AC)return;const v=muted||CG.mute?0:.9*(NET?(talking?.25:.55):1);if(Math.abs(v-(MG._v==null?-1:MG._v))<.01)return;MG._v=v;MG.gain.setTargetAtTime(v,AC.currentTime,talking?.06:.45)}
 function vcTick(dt){if(!NET){if(MG&&MG._v!==(muted?0:.9))mixVol(false);return}if((VC.t-=dt)>0)return;VC.t=.15;const talk=[];
   for(const o of VC.peers.values()){o.lvl=o.an&&!VC.mute.has(o.pid)?rms(o.an,o.buf):0;if(o.lvl>TALK)talk.push(VC.names.get(o.pid)||'?')}
   VC.lvl=VC.on&&VC.an?rms(VC.an,VC.buf):0;
@@ -1486,7 +1507,7 @@ function mpStatus(t){const el=document.getElementById('mpst');if(el)el.textConte
 const pubWord=()=>NET&&NET.pub;
 
 // ---- leaving / teardown ----
-function netLeave(why){if(!NET)return;const n=NET;NET=null;n.leaving=true;vcStop();clearInterval(n.iv);clearInterval(n.hb);clearInterval(n.wd);setTimeout(()=>{try{n.peer2&&n.peer2.destroy()}catch(e){}},300);clrGuest(n);
+function netLeave(why){if(!NET)return;cgInvite(false);const n=NET;NET=null;n.leaving=true;vcStop();clearInterval(n.iv);clearInterval(n.hb);clearInterval(n.wd);setTimeout(()=>{try{n.peer2&&n.peer2.destroy()}catch(e){}},300);clrGuest(n);
   for(const pl of n.pl||[])if(pl.conn){send(pl.conn,{t:'bye'});const c=pl.conn;setTimeout(()=>{try{c.close()}catch(e){}},200)}
   if(n.conn)try{n.conn.close()}catch(e){}
   setTimeout(()=>{try{n.peer&&n.peer.destroy()}catch(e){}},300);
@@ -1517,7 +1538,7 @@ function lobbyHTML(){const L=NET.role==='host'?lobState():NET.lob;if(!L)return '
     ${host?`<button class="play" data-act="mpstart">Start<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>`:''}
     <button class="big alt" data-act="mpleave">Leave room</button></div></div>`}
 function showMP(){show(mpHTML());ov.classList.add('menu');showcase(true)}
-function showLobby(){if(!NET)return;vcUI();const L=NET.role==='host'?lobState():NET.lob,lk=L?JSON.stringify(Object.assign({},L,{cd:0})):'';
+function showLobby(){if(!NET)return;if(NET.code&&!NET.pub)cgInvite(true,NET.code);vcUI();const L=NET.role==='host'?lobState():NET.lob,lk=L?JSON.stringify(Object.assign({},L,{cd:0})):'';
   const lst=ov.querySelector('.lob .lst');if(lst&&!ov.hidden&&ov.dataset.lk===lk){lst.innerHTML=L.pub?(L.cd>0?`Match starts in <b>${L.cd}s</b>`:'Starting...'):lst.innerHTML;return}
   ov.dataset.lk=lk;const k=sig(document.activeElement);ov.classList.add('menu');ov.innerHTML=lobbyHTML();ov.hidden=false;showcase(true);
   const el=k&&[...ov.querySelectorAll('[data-act]')].find(b=>sig(b)===k);if(el)el.focus({preventScroll:true})}
@@ -1530,7 +1551,7 @@ function resultsHTML(st){const me=S.P.nid,mine=st.find(r=>r.id===me)||{p:'-',k:0
   return `<h2>${won?'Last One Standing!':'Match Over'}</h2><p>${won?'You are the last one left in the room!':`You finished #${mine.p} of ${st.length}, ${mine.k} kills.`}</p>
   <ol class="rtab">${st.map(r=>`<li class="${r.id===me?'me':''}"><span>#${r.p}</span><b>${esc(r.n)}</b>${r.b?'<i>bot</i>':''}<em>${r.k} kills</em></li>`).join('')}</ol>
   ${NET&&NET.role==='host'?'<div class="modes"><button class="big" data-act="mplobby">Play again (lobby)</button><button class="big alt" data-act="quit">Leave room</button></div>':'<p class="cnote">When the host opens the lobby, you will be taken there automatically.</p><button class="big alt" data-act="quit">Leave room</button>'}`}
-function showResults(st){if(NET)NET.lastSt=st;const won=st&&st[0]&&S.P&&st[0].id===S.P.nid&&S.P.alive;if(S&&!S.anEnd&&st){S.anEnd=1;setTimeout(anPerson,0);const me=st.find(r=>S.P&&r.id===S.P.nid)||{};track('match_end',{mp:true,won:!!won,rank:me.p,of:st.length,kills:me.k,humans:st.filter(r=>!r.b).length,secs:Math.round(S.t),mode:MK,map:MP.n,car:CFG.style})}if(won)winStart();mode='over';specHide();show(resultsHTML(st));if(won)ov.classList.add('winmp')}
+function showResults(st){cgPlay(false);if(NET)NET.lastSt=st;const won=st&&st[0]&&S.P&&st[0].id===S.P.nid&&S.P.alive;if(S&&!S.anEnd&&st){S.anEnd=1;setTimeout(anPerson,0);const me=st.find(r=>S.P&&r.id===S.P.nid)||{};track('match_end',{mp:true,won:!!won,rank:me.p,of:st.length,kills:me.k,humans:st.filter(r=>!r.b).length,secs:Math.round(S.t),mode:MK,map:MP.n,car:CFG.style})}if(won)winStart();mode='over';specHide();show(resultsHTML(st));if(won)ov.classList.add('winmp')}
 
 // ---- host side ----
 function lobState(){return{t:'lob',host:NET.me,pub:NET.pub,code:NET.code,map:MI,mk:MK,fill:NET.fill,cd:NET.cd,pl:NET.pl.map(p=>({id:p.id,n:p.n,pid:p.conn?p.conn.peer:NET.peer.id}))}}
@@ -1578,7 +1599,7 @@ function hostStart(){if(!NET||NET.role!=='host'||NET.st!=='lobby')return;if(!NET
   beginPlay(n)}
 function mkFighterL(name,col,bot,i,n,look){const save=Object.assign({},CFG);for(const k in CFG)delete CFG[k];Object.assign(CFG,look);let c;try{c=mkFighter(name,col,false,i,n)}finally{for(const k in CFG)delete CFG[k];Object.assign(CFG,save)}
   c.look=look;if(bot){c.bot=true;c.tag.className='tag'}return c}
-function beginPlay(n){S.anEnd=0;track('match_start',{mp:true,role:NET&&NET.role,pub:!!(NET&&NET.pub),mode:MK,map:MP.n,car:CFG.style,color:CFG.col,players:NET&&NET.pl?NET.pl.length:undefined});vcUI();enterFull();mode='play';box.classList.add('play');ov.hidden=true;keys={};joy=null;nitroHold=false;mDown=fHold=false;pb.textContent='Pause';specHide();SPEC=null;
+function beginPlay(n){S.anEnd=0;cgPlay(true);track('match_start',{mp:true,role:NET&&NET.role,pub:!!(NET&&NET.pub),mode:MK,map:MP.n,car:CFG.style,color:CFG.col,players:NET&&NET.pl?NET.pl.length:undefined});vcUI();enterFull();mode='play';box.classList.add('play');ov.hidden=true;keys={};joy=null;nitroHold=false;mDown=fHold=false;pb.textContent='Pause';specHide();SPEC=null;
   if(!howto(n))msg(`${n} CARS. FIGHT STARTS IN 7 SECONDS!`,2500);setTimeout(()=>{if(mode==='play'&&S.P.alive)msg('FIGHT!',1200)},7000);snd(440,.15,'triangle',.06,880)}
 const r2=v=>Math.round(v*100)/100;
 function hostTick(dt){if(!NET||NET.st!=='game')return;
@@ -1806,7 +1827,7 @@ function fwTick(dt){for(let i=FW.length-1;i>=0;i--){const f=FW[i];f.l-=dt;const 
   for(let k=0;k<f.v.length;k++){const v=f.v[k];v[1]-=4*dt;v[0]*=.985;v[1]*=.985;v[2]*=.985;a.array[k*3]+=v[0]*dt;a.array[k*3+1]+=v[1]*dt;a.array[k*3+2]+=v[2]*dt}
   a.needsUpdate=true;f.pt.material.opacity=Math.min(1,f.l*1.2);if(f.l<=0){scene.remove(f.pt);f.pt.geometry.dispose();f.pt.material.dispose();FW.splice(i,1)}}}
 function fanfare(){[[523,0],[659,.13],[784,.26],[1047,.42],[784,.62],[1047,.78]].forEach(([f,t],i)=>setTimeout(()=>snd(f,i>4?.6:.16,'triangle',.07),t*1000));setTimeout(()=>snd(1568,.5,'sine',.03),900)}
-function winStart(){const P=S.P;if(!P||W)return;MD=null;W={t:0,ph:0,a0:0,fw:2.2,cf:4.2,act:null,ord:0};mode='win';
+function winStart(){const P=S.P;if(!P||W)return;cgPlay(false);MD=null;W={t:0,ph:0,a0:0,fw:2.2,cf:4.2,act:null,ord:0};mode='win';
   P.v=P.vx=P.vz=0;P.boost=false;S.shake=0;keys={};nitroHold=false;mDown=fHold=false;
   // where the driver ends up: beside the car, on whichever side is clear
   const rx=Math.cos(P.h),rz=-Math.sin(P.h),fx=-Math.sin(P.h),fz=-Math.cos(P.h),wd=(P.m&&P.m.userData.wid)||2.1;let sd=1;
