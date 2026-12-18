@@ -723,7 +723,9 @@ async function cgInit(){if(!CG.on||!window.CrazyGames||!CrazyGames.SDK)return;tr
   try{const r=g.getInviteParam('roomId');if(r&&/^\d{6}$/.test(r))CG.invite=r}catch(e){}
   if(BOOT.done)cgBooted()}catch(e){CG.sdk=null}}
 function cgBooted(){if(!CG.sdk)return;try{CG.sdk.game.loadingStop()}catch(e){}
-  if(CG.invite&&mode==='menu'&&!NET){const code=CG.invite;CG.invite=null;showMP();setTimeout(()=>{const i=document.getElementById('mpcode');if(i){i.value=code;mpJoin()}},50)}}
+  if(CG.invite&&mode==='menu'&&!NET){const code=CG.invite;CG.invite=null;showMP();setTimeout(()=>{const i=document.getElementById('mpcode');if(i){i.value=code;mpJoin()}},50)}
+  // "Play with friends" on CrazyGames: the party leader goes straight into a new private room
+  else{let inst=false;try{inst=!!CG.sdk.game.isInstantMultiplayer}catch(e){}if(inst&&mode==='menu'&&!NET){showMP();setTimeout(()=>mpPrivate(),50)}}}
 // tell CrazyGames when real gameplay runs (start / pause / end)
 function cgPlay(on){if(!CG.sdk||CG.play===on)return;CG.play=on;try{on?CG.sdk.game.gameplayStart():CG.sdk.game.gameplayStop()}catch(e){}}
 // an ad through the SDK; cb(true) only when it played to the end
@@ -1519,9 +1521,10 @@ function msgBox(t){const d=document.createElement('div');d.className='toast';d.t
 // ---- UI ----
 function mpHTML(){const nm=localStorage.getItem('ttName')||'';return `<div class="mpw"><h2>Multiplayer</h2>
   <label class="mpl">Your name<input id="mpname" maxlength="14" value="${nm.replace(/[<>"&]/g,'')}" placeholder="Enter your name" autocomplete="off"></label>
-  <button class="play" data-act="mpq">Public match<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+  ${window.TT_PORTAL?`<button class="play" data-act="mpc">Create private room<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+  <small>Up to 10 players per room. Share the Room ID or the invite link; bots can fill empty spots.</small>`:`<button class="play" data-act="mpq">Public match<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
   <small>10 players per room. Bots fill any empty spots.</small>
-  <div class="mprow"><button class="big alt" data-act="mpc">Create private room</button></div>
+  <div class="mprow"><button class="big alt" data-act="mpc">Create private room</button></div>`}
   <div class="mprow"><input id="mpcode" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="6 digit Room ID" autocomplete="off"><button class="big" data-act="mpj">Join</button></div>
   <p class="mpst" id="mpst" role="status"></p>
   <button class="big alt" data-act="menu">Back</button></div>`}
