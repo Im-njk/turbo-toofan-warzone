@@ -250,6 +250,21 @@ body.full{overflow:hidden}.top[hidden]{display:none}
 .ov.win .modes{margin-top:0}.ov.winmp{background:linear-gradient(rgba(18,7,2,.35),rgba(18,7,2,.78) 55%)}
 @keyframes winIn{from{transform:scale(.4);opacity:0}}@keyframes winUp{from{transform:translateY(40px);opacity:0}}
 @media(max-height:520px){.win-st>div{min-width:64px;padding:3px 8px}.win-st b{font-size:16px}.ov.win h2{font-size:32px}.ov.win p{display:none}}
+.howto{position:absolute;left:50%;top:max(58px,calc(env(safe-area-inset-top) + 52px));transform:translateX(-50%);z-index:6;pointer-events:none;display:grid;gap:8px;justify-items:center;
+  padding:12px 16px 13px;border-radius:16px;background:linear-gradient(180deg,rgba(38,17,5,.82),rgba(24,10,3,.78));border:1px solid rgba(255,210,63,.35);box-shadow:0 10px 30px rgba(0,0,0,.35);
+  color:#fff4e0;font:600 13px Rubik,system-ui,sans-serif;animation:howIn .45s cubic-bezier(.2,1.3,.4,1) both;max-width:calc(100vw - 24px)}
+.howto.out{animation:howOut .4s ease-in both}
+.howto .hg{font:400 15px Bungee,sans-serif;letter-spacing:.5px;color:#ffd23f;text-shadow:0 2px 0 #7a2c06;text-align:center}
+.howto .hg small{display:block;font:600 11px Rubik,sans-serif;letter-spacing:.3px;color:#ecd2ac;text-shadow:none;margin-top:2px}
+.howto .hr{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;align-items:center}
+.howto .hi{display:flex;align-items:center;gap:6px;white-space:nowrap;color:#f6e3c6}
+.howto kbd{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:6px;background:linear-gradient(#fff7e6,#e7cfa5);color:#2b1608;
+  font:800 11px Rubik,sans-serif;box-shadow:0 2px 0 #8c5a1e,inset 0 -1px 0 rgba(0,0,0,.15)}
+.howto .kk{display:inline-flex;gap:3px}.howto .pl{color:#ffd23f;font-weight:800}
+.howto .bt{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2.5px solid var(--ac,#fff);background:rgba(60,80,40,.6);color:#fff}
+.howto .bt svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.howto .bt svg .fl{fill:currentColor;stroke:none}.howto .hg .cd{color:#fff;font-variant-numeric:tabular-nums}
+@keyframes howIn{from{opacity:0;transform:translate(-50%,-14px) scale(.96)}}@keyframes howOut{to{opacity:0;transform:translate(-50%,-10px)}}
+@media(max-height:430px){.howto{top:46px;padding:8px 12px 9px;gap:6px}.howto .hg{font-size:13px}.howto kbd{height:21px;min-width:21px}}
 .plink{color:#ecd2ac;font-size:12px;opacity:.8;text-decoration:underline}.plink:hover{opacity:1}
 .stats{display:grid;grid-template-columns:auto auto;gap:2px 22px;font-size:18px}
 .stats b{text-align:right;font-variant-numeric:tabular-nums}
@@ -949,7 +964,7 @@ function mkFighter(name,col,bot,i,n){const a=i/n*Math.PI*2+.3,x=Math.sin(a)*95,z
   const c={m,look,name,col,bot,style:look.style,x,z,h,v:0,vx:0,vz:0,steer:0,pitch:0,roll:0,slip:0,ta:h,hp:bot?M.bhp:100,max:bot?M.bhp:100,sh:0,cd:0,mcd:0,mis:bot?1+Math.floor(R(0,2)):3,ammo:15,rl:0,ni:100,alive:true,kills:0,rc:0,hit:0,boost:false,ai:{t:0,dir:Math.random()<.5?1:-1,err:0,gx:0,gz:0}};
   {c.tag=document.createElement('div');c.tag.className='tag'+(bot?'':' hum');const s=document.createElement('span');s.textContent=name;const ib=document.createElement('i'),b=document.createElement('b');ib.appendChild(b);c.tag.append(s,ib);c.tagb=b;hud.tags.appendChild(c.tag)}
   return c}
-function reset(){winClear();clearAll();
+function reset(){winClear();{const e=box.querySelector('.howto');if(e)e.remove()}clearAll();
   S={cars:[],pr:[],pk:[],bar:[],wr:[],t:0,shake:0,pkT:2,Z:{r:120,from:120,ph:0,stage:'wait',t:PHASES[0].w},deadT:0,over:false,cy:0,place:0};
   const n=M.bots+1,slots=[...Array(n).keys()].sort(()=>Math.random()-.5),names=[...NAMES].sort(()=>Math.random()-.5);
   S.P=mkFighter('You',CFG.col,false,slots[0],n);S.cars.push(S.P);S.P.tag.remove();S.P.tag=null;
@@ -1178,6 +1193,9 @@ function update(dt){const P=S.P,Z=S.Z;S.t+=dt;
   if(NET&&NET.role==='host')hostTick(dt)}
 
 // ---------- camera / hud ----------
+// hide a tree that stands between the camera and the player's car (or right at the camera), so the view is never blocked by leaves
+function treeCam(){if(!TREES.length||!S||!S.P||mode!=='play')return;const cx=cam.position.x,cz=cam.position.z,dx=S.P.x-cx,dz=S.P.z-cz,L2=dx*dx+dz*dz||1;
+  for(const t of TREES){const ux=t.x-cx,uz=t.z-cz;let k=(ux*dx+uz*dz)/L2;k=k<0?0:k>1?1:k;const ex=ux-dx*k,ez=uz-dz*k,hide=k<.9&&ex*ex+ez*ez<(k<.08?10:5);if(t.o.visible===hide)t.o.visible=!hide}}
 let GA2=.6;function camTick(dt){if(W){if(mode==='win'||mode==='over'){winCam(dt);return}winClear()}if(mode==='garage'){GA+=dt*.35;const nar=cam.aspect<1,r=nar?10.5:8.8;cam.position.set(Math.sin(GA)*r,nar?4.8:3.4,Math.cos(GA)*r);const off=nar?0:2.6;cam.lookAt(Math.cos(GA)*off,nar?-1:1,-Math.sin(GA)*off);sky.position.copy(cam.position);sunFollow(0,0);return}
   if(camMode==='fp'&&(mode==='play'||mode==='pause'||mode==='over')&&!(NET&&!S.P.alive)){const P=S.P,gy=(P.m.userData.gy||1.9),fx=-Math.sin(P.h),fz=-Math.cos(P.h);S.cy=P.h;
     {const yc=P.m?P.m.position.y:0;cam.position.set(P.x-fx*.9,gy+.85+yc,P.z-fz*.9);cam.lookAt(P.x+fx*25,gy-.3+yc+(HT(P.x+fx*25,P.z+fz*25)-HT(P.x,P.z))*.6,P.z+fz*25)}const tf=baseFov+14+(P.boost&&P.ni>0&&mode==='play'?8:0);if(Math.abs(cam.fov-tf)>.05){cam.fov+=(tf-cam.fov)*Math.min(1,dt*5);cam.updateProjectionMatrix()}
@@ -1211,8 +1229,21 @@ let mapF=0;function hudTick(){const P=S.P,Z=S.Z;const xh=$('xh'),fp=camMode==='f
 
 // ---------- flow ----------
 function show(h){ov.dataset.lk='';ov.classList.remove('menu','win','winmp');ov.innerHTML=h;ov.hidden=false;const b=ov.querySelector('button');if(b)b.focus({preventScroll:true})}
+
+// how to play: a short card during the 7-second countdown, for a player's first few matches
+let HOWT=null;function howtoHide(){const e=box.querySelector('.howto');if(!e)return;clearTimeout(HOWT);e.classList.add('out');setTimeout(()=>e.remove(),420)}
+function howto(cars){const old=box.querySelector('.howto');if(old)old.remove();clearTimeout(HOWT);let n=0;try{n=+localStorage.getItem('ttHow')||0;localStorage.setItem('ttHow',n+1)}catch(e){}if(n>=3)return false;
+  const k=a=>`<kbd>${keyName((CTL.kb[a]||[])[0])}</kbd>`,el=document.createElement('div');el.className='howto';el.setAttribute('role','status');
+  const goal=`<div class="hg">Last car standing wins<small>${cars} cars · wreck the others, stay inside the zone · fight in <span class="cd">7</span>s</small></div>`;
+  const ic=id=>{const b=$(id),sv=b&&b.querySelector('svg');return `<span class="bt" style="--ac:${b?getComputedStyle(b).getPropertyValue('--ac').trim()||'#fff':'#fff'}">${sv?sv.outerHTML:''}</span>`};
+  let row;if(touchUI){row=(CTL.scheme==='pedal'?`<span class="hi">Steering wheel <span class="pl">+</span> GAS / BRAKE</span>`:`<span class="hi">Drag on the left side to drive</span>`)+
+      `<span class="hi">${ic('fire')} shoot</span><span class="hi">${ic('mis')} missile</span><span class="hi">${ic('nitro')} nitro</span>`}
+  else row=`<span class="hi"><span class="kk">${k('gas')}${k('left')}${k('brake')}${k('right')}</span> drive</span><span class="hi">${k('fire')} <span class="pl">/</span> click shoot</span>`+
+      `<span class="hi">${k('missile')} missile</span><span class="hi">${k('nitro')} nitro</span>`;
+  el.innerHTML=goal+`<div class="hr">${row}</div>`;box.appendChild(el);const t0=performance.now(),cd=el.querySelector('.cd');
+  const tick=()=>{if(!el.isConnected)return;const left=Math.ceil(7-(performance.now()-t0)/1000);if(left<=0){howtoHide();return}cd.textContent=left;HOWT=setTimeout(tick,250)};tick();return true}
 function start(mk){showcase(false);if(mk&&MODES[mk]){MK=mk;M=MODES[mk];showRec()}if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{AC&&AC.resume()}catch(e){}audioInit();
-  enterFull();reset();mode='play';box.classList.add('play');ov.hidden=true;S.anEnd=0;track('match_start',{mp:false,mode:MK,map:MP.n,car:CFG.style,color:CFG.col,bonus:!!ADS.bonus});if(ADS.bonus){ADS.bonus=0;S.P.sh=12;S.P.mis=(S.P.mis||0)+3;setTimeout(()=>msg('BONUS: SHIELD + 3 MISSILES',2000),2600)}keys={};joy=null;nitroHold=false;mDown=fHold=false;pb.textContent='Pause';msg(`${M.bots+1} CARS. FIGHT STARTS IN 7 SECONDS!`,2500);setTimeout(()=>{if(mode==='play'&&S.P.alive)msg('FIGHT!',1200)},7000);snd(440,.15,'triangle',.06,880)}
+  enterFull();reset();mode='play';box.classList.add('play');ov.hidden=true;S.anEnd=0;track('match_start',{mp:false,mode:MK,map:MP.n,car:CFG.style,color:CFG.col,bonus:!!ADS.bonus});if(ADS.bonus){ADS.bonus=0;S.P.sh=12;S.P.mis=(S.P.mis||0)+3;setTimeout(()=>msg('BONUS: SHIELD + 3 MISSILES',2000),2600)}keys={};joy=null;nitroHold=false;mDown=fHold=false;pb.textContent='Pause';if(!howto(M.bots+1))msg(`${M.bots+1} CARS. FIGHT STARTS IN 7 SECONDS!`,2500);setTimeout(()=>{if(mode==='play'&&S.P.alive)msg('FIGHT!',1200)},7000);snd(440,.15,'triangle',.06,880)}
 function end(){mode='over';const P=S.P,won=S.place===1&&P.alive;if(!S.anEnd){S.anEnd=1;setTimeout(anPerson,0);track('match_end',{mp:false,won,rank:S.place,of:M.bots+1,kills:P.kills,secs:Math.round(S.t),mode:MK,map:MP.n,car:CFG.style})}
   const r=rec[MK]||(rec[MK]={wins:0,kills:0,place:99});if(won)r.wins++;r.kills=Math.max(r.kills,P.kills);r.place=Math.min(r.place,S.place||99);
   try{localStorage.setItem('ttWarzone',JSON.stringify(rec))}catch(e){}showRec();
@@ -1548,7 +1579,7 @@ function hostStart(){if(!NET||NET.role!=='host'||NET.st!=='lobby')return;if(!NET
 function mkFighterL(name,col,bot,i,n,look){const save=Object.assign({},CFG);for(const k in CFG)delete CFG[k];Object.assign(CFG,look);let c;try{c=mkFighter(name,col,false,i,n)}finally{for(const k in CFG)delete CFG[k];Object.assign(CFG,save)}
   c.look=look;if(bot){c.bot=true;c.tag.className='tag'}return c}
 function beginPlay(n){S.anEnd=0;track('match_start',{mp:true,role:NET&&NET.role,pub:!!(NET&&NET.pub),mode:MK,map:MP.n,car:CFG.style,color:CFG.col,players:NET&&NET.pl?NET.pl.length:undefined});vcUI();enterFull();mode='play';box.classList.add('play');ov.hidden=true;keys={};joy=null;nitroHold=false;mDown=fHold=false;pb.textContent='Pause';specHide();SPEC=null;
-  msg(`${n} CARS. FIGHT STARTS IN 7 SECONDS!`,2500);setTimeout(()=>{if(mode==='play'&&S.P.alive)msg('FIGHT!',1200)},7000);snd(440,.15,'triangle',.06,880)}
+  if(!howto(n))msg(`${n} CARS. FIGHT STARTS IN 7 SECONDS!`,2500);setTimeout(()=>{if(mode==='play'&&S.P.alive)msg('FIGHT!',1200)},7000);snd(440,.15,'triangle',.06,880)}
 const r2=v=>Math.round(v*100)/100;
 function hostTick(dt){if(!NET||NET.st!=='game')return;
   if(!S.over&&S.t>1&&(aliveN()<=1||!S.cars.some(c=>!c.bot&&c.alive)))netEnd();
@@ -1827,7 +1858,7 @@ function loop(ts){const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;padTick(dt
   if(mode==='play'||(NET&&NET.st==='game'&&mode==='pause'))(NET&&NET.role==='client'?updateClient:update)(dt);else if(mode==='menu'){S.cy+=dt*.15;S.P.h=S.cy}
   winTick(dt);menuDrv(dt);if(mode!=='pause'||NET){fxTick(dt);fxpTick(dt);treeTick(dt);skidTick(dt);casTick(dt);if(sqT>0)sqT-=dt}
   audioTick(dt);vcTick(dt);
-  camTick(dt);if(mode==='play')hudTick();if(usePost()){gradeP.uniforms.time.value=ts/1000;composer.render()}else ren.render(scene,cam);requestAnimationFrame(loop)}
+  camTick(dt);treeCam();if(mode==='play')hudTick();if(usePost()){gradeP.uniforms.time.value=ts/1000;composer.render()}else ren.render(scene,cam);requestAnimationFrame(loop)}
 requestAnimationFrame(t=>{last=t;loop(t)});
 }
 }
