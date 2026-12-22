@@ -520,7 +520,13 @@ function rampField(r,g){g.updateMatrixWorld(true);const hf=new Float32Array(RF*R
 function rampH(r,x,z){const dx=x-r.x,dz=z-r.z;
   if(r.hf){const e=r.e;if(dx<=-e||dx>=e||dz<=-e||dz>=e)return 0;const u=(dx+e)/(2*e)*(RF-1),v=(dz+e)/(2*e)*(RF-1),i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j,H=r.hf,a=H[j*RF+i],b=H[j*RF+i+1],c=H[(j+1)*RF+i],d=H[(j+1)*RF+i+1];return (a*(1-fu)+b*fu)*(1-fv)+(c*(1-fu)+d*fu)*fv}
   if(dx>r.r||dx<-r.r||dz>r.r||dz<-r.r)return 0;const d=Math.sqrt(dx*dx+dz*dz);if(d>=r.r)return 0;const t=1-d/r.r;return r.H*t*t*(3-2*t)}
-function SURF(x,z){let h=0;for(const r of rocks){if(!r.ramp)continue;const b=rampH(r,x,z);if(b>h)h=b}return HT(x,z)+h}
+// ground height as the mesh draws it: the mesh is a grid of flat triangles, so in a dip it sits above the smooth curve HT;
+// following the drawn surface keeps the wheels on what the player sees
+const HM={n:0,s:0,h:null};
+function HTM(x,z){if(!HILL||!HM.h)return HT(x,z);const n=HM.n,u0=(x+450)/HM.s,v0=(z+450)/HM.s;if(u0<0||v0<0||u0>=n||v0>=n)return HT(x,z);
+  const i=Math.floor(u0),j=Math.floor(v0),u=u0-i,v=v0-j,w=n+1,H=HM.h,A=H[j*w+i],D=H[j*w+i+1],B=H[(j+1)*w+i],C=H[(j+1)*w+i+1];
+  return u+v<=1?A+(D-A)*u+(B-A)*v:C+(B-C)*(1-u)+(D-C)*(1-v)}
+function SURF(x,z){let h=0;for(const r of rocks){if(!r.ramp)continue;const b=rampH(r,x,z);if(b>h)h=b}return HTM(x,z)+h}
 // car (oriented box) vs rock (circle): push out at the real contact point; the impulse there also spins the car,
 // scraping along a rock slows you and throws sparks, a hard hit damages
 const CDIM={sports:[2.5,1.0],muscle:[2.3,1.0],offroad:[2.35,1.45]};
@@ -572,12 +578,12 @@ function SN(x,z){return[(SURF(x+.6,z)-SURF(x-.6,z))/1.2,(SURF(x,z+.6)-SURF(x,z-.
 function slopeRot(x,z,h){if(!HILL)return[0,0];const g=HN(x,z),fx=-Math.sin(h),fz=-Math.cos(h),rx=Math.cos(h),rz=-Math.sin(h);return[Math.atan(g[0]*fx+g[1]*fz),Math.atan(g[0]*rx+g[1]*rz)]}
 let MSEED=0;function buildMap(i,seed){MI=i;MSEED=seed||Math.floor(Math.random()*1e9);const rr=mulb(MSEED),RR=(a,b)=>a+rr()*(b-a);MP=MAPS[i]||MAPS[0];try{localStorage.setItem('ttMap',String(MI))}catch(e){}
   for(const o of[...world.children]){world.remove(o);if(o.userData.mg)o.geometry.dispose()}rocks.length=0;for(const o of moons)sky.remove(o);moons=[];
-  HILL=null;if((MAPS[i]||MAPS[0]).hills){const hr=mulb(((MSEED||0)^0x5f3759)>>>0||7);HILL=[];for(let k=0;k<7;k++){const a=hr()*6.283,wl=k<3?150+hr()*90:45+hr()*55,amp=k<3?4.2+hr()*2.4:1.3+hr()*1.4;HILL.push(Math.sin(a)*6.283/wl,Math.cos(a)*6.283/wl,hr()*6.283,amp)}}
+  HILL=null;HM.h=null;if((MAPS[i]||MAPS[0]).hills){const hr=mulb(((MSEED||0)^0x5f3759)>>>0||7);HILL=[];for(let k=0;k<7;k++){const a=hr()*6.283,wl=k<3?150+hr()*90:45+hr()*55,amp=k<3?4.2+hr()*2.4:1.3+hr()*1.4;HILL.push(Math.sin(a)*6.283/wl,Math.cos(a)*6.283/wl,hr()*6.283,amp)}}
   const u=skyMat.uniforms;u.top.value.set(MP.sky[0]);u.hor.value.set(MP.sky[1]);u.low.value.set(MP.sky[2]);u.stars.value=MP.stars?1:0;
   scene.fog.color.set(MP.fog);scene.fog.near=MP.fn;scene.fog.far=MP.ff;sun.color.set(MP.sun[0]);sun.intensity=MP.sun[1];hemi.color.set(MP.hemi[0]);hemi.groundColor.set(MP.hemi[1]);hemi.intensity=MP.hemi[2];ren.toneMappingExposure=MP.exp;
   if(gTex)gTex.dispose();if(eTex)eTex.dispose();if(ground.material.normalMap)ground.material.normalMap.dispose();const gt=groundTex(MP.g);gTex=gt.map;eTex=gt.emis;const gm=ground.material;gm.map=gTex;gm.emissiveMap=eTex;gm.normalMap=gt.nrm;gm.normalScale.set(1.1,1.1);gm.emissiveIntensity=eTex?1.4:0;gm.needsUpdate=true;
   ground.visible=!HILL;zoneRing.visible=!HILL;
-  if(HILL){const N=GQ===0?120:GQ===1?160:200,gg=new T.PlaneGeometry(900,900,N,N).rotateX(-Math.PI/2),pa=gg.attributes.position,uv=gg.attributes.uv;for(let k=0;k<pa.count;k++){pa.setY(k,HT(pa.getX(k),pa.getZ(k)));uv.setXY(k,(uv.getX(k)-.5)*.9+.5,(uv.getY(k)-.5)*.9+.5)}gg.computeVertexNormals();
+  if(HILL){const N=GQ===0?120:GQ===1?160:200,gg=new T.PlaneGeometry(900,900,N,N).rotateX(-Math.PI/2),pa=gg.attributes.position,uv=gg.attributes.uv;HM.n=N;HM.s=900/N;HM.h=new Float32Array(pa.count);for(let k=0;k<pa.count;k++){{const y=HT(pa.getX(k),pa.getZ(k));HM.h[k]=y;pa.setY(k,y)}uv.setXY(k,(uv.getX(k)-.5)*.9+.5,(uv.getY(k)-.5)*.9+.5)}gg.computeVertexNormals();
     const hm=new T.Mesh(gg,ground.material);hm.receiveShadow=true;hm.userData.mg=1;world.add(hm)}
   FAR[MP.far](MP);
   if(MP.dune)for(let k=0;k<40;k++){const a=R(0,Math.PI*2),d=R(150,300);const m=part(GS,L(MP.dune),[R(18,40),R(3,8),R(12,30)],[Math.sin(a)*d,-1,Math.cos(a)*d],world);m.castShadow=false;m.rotation.y=R(0,3)}
@@ -1036,7 +1042,7 @@ function blast(x,z,rad,dmg,by){ev('b',x,z);burst(x,.8,z,26,1.2);boom(true,x,z);c
 function explodeBarrel(b,by){if(b.dead)return;b.dead=1;ev('x',b.id);scene.remove(b.m);blast(b.x,b.z,8,45,by)}
 function killCar(c,by,pl){if(!c.alive)return;c.alive=false;c.hp=0;c.place=pl||aliveN()+1;ev('k',c.nid,by?by.nid:-1,c.place);if(c===S.P&&by&&by!==c)SPEC=by;
   burst(c.x,1,c.z,40,1.5);boom(true,c.x,c.z);scene.remove(c.m);if(c.tag)c.tag.remove();
-  const w=mkWreck(c.style);w.position.set(c.x,HT(c.x,c.z),c.z);{const[sp,sr]=slopeRot(c.x,c.z,c.h);w.rotation.order='YXZ';w.rotation.set(sp,c.h,sr+(w.userData.len?R(-.04,.04):R(-.15,.15)))}scene.add(w);S.wr.push({m:w,x:c.x,z:c.z,t:0});
+  const w=mkWreck(c.style);w.position.set(c.x,HTM(c.x,c.z),c.z);{const[sp,sr]=slopeRot(c.x,c.z,c.h);w.rotation.order='YXZ';w.rotation.set(sp,c.h,sr+(w.userData.len?R(-.04,.04):R(-.15,.15)))}scene.add(w);S.wr.push({m:w,x:c.x,z:c.z,t:0});
   {const ln=w.userData.len||4.6,wd=w.userData.wid||2.1,r=Math.max(.8,wd*.45),sx=Math.sin(c.h),sz=Math.cos(c.h);for(const d of[-ln*.27,ln*.27])rocks.push({x:c.x+sx*d,z:c.z+sz*d,r,wr:1})}
   if(!(NET&&NET.role==='client')){
     // drop the loot beside the wreck (the wreck itself is solid now), on whichever side is clear
@@ -1143,7 +1149,7 @@ function hillCar(c,dt){const wg=wheelGround(c),g=wg[0];dt=Math.min(dt,.05);
   if(c.y<=g){const imp=c.vy-gv;if(c.air&&imp<-4)hillLand(c,-imp);c.y=g;c.vy=gv;c.air=false;c.at=0}
   else{c.air=c.y>g+.3;if(c.air)c.at=(c.at||0)+dt}
   // suspension (body bob)
-  c.sqv+=(-170*c.sq-13*c.sqv)*dt;c.sq=cl(c.sq+c.sqv*dt,-.45,.3);
+  c.sqv+=(-170*c.sq-13*c.sqv)*dt;c.sq=cl(c.sq+c.sqv*dt,-.15,.3);
   // tilt: spring toward the plane of the wheel contacts; in the air the nose slowly drops
   let tp,tr,k;
   if(c.air){tp=-.16;tr=0;k=5}else{tp=wg[1];tr=wg[2];k=140}
