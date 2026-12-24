@@ -390,7 +390,7 @@ function part(g,m,s,p,par){const o=new T.Mesh(g,m);o.scale.set(s[0],s[1],s[2]);o
 // ---------- maps ----------
 const ARENA=128;
 const MAPS=[
-{id:'hills',n:'Hill Valley',d:'Rolling green hills, slopes and valleys',sky:['#4f9be0','#dcecf5','#a9c98f'],fog:'#cfe0d6',fn:90,ff:340,sun:['#fff1d8',1.75],hemi:['#d8ecff','#56783a',.62],exp:.9,g:{base:'#6e9c48',dk:'48,82,28',lt:'165,205,105',grass:1},obs:'rock',oc:['#8a867c','#7a766d','#96918a'],dec:[['pine',26,1],['pine',90,0],['bush',50,1],['bush2',40,1]],far:'mount',fc:['#6f8a6a','#5f7a5c','#7d8f78'],dune:null,hills:1}
+{id:'hills',n:'Hill Valley',d:'Rolling green hills, slopes and valleys',sky:['#2f7fd8','#b9d8ee','#9fc08a'],fog:'#b4cfdc',fn:120,ff:430,sun:['#fff1d8',1.75],hemi:['#d8ecff','#56783a',.62],exp:.9,g:{base:'#6e9c48',dk:'48,82,28',lt:'165,205,105',grass:1},obs:'rock',oc:['#8a867c','#7a766d','#96918a'],dec:[['pine',26,1],['pine',90,0],['bush',50,1],['bush2',40,1]],far:'mount',fc:['#6f8a6a','#5f7a5c','#7d8f78'],dune:null,hills:1}
 ];
 const world=new T.Group();scene.add(world);
 const rocks=[];let MP=MAPS[0],MI=0,gTex=null,eTex=null,moons=[];
@@ -462,10 +462,11 @@ const DEC={
   scrapfar(){return OBS.scrap(R(2,4),MP.oc).g},
   basaltsmall(){const g=new T.Group();part(pick(RG),L('#24201f'),[R(.6,1.6),R(.4,1),R(.6,1.4)],[0,.3,0],g);return g},
 };
+const HAZE=new T.Color('#8fb3cc');function farHaze(g){g.traverse(o=>{if(!o.isMesh)return;const m=o.material.clone(),l=m.color.getHSL({}).l;m.fog=false;m.color.lerp(HAZE,l>.8?.25:.42);o.material=m})}
 const ring=(n,d0,d1,fn)=>{for(let i=0;i<n;i++){const a=i/n*Math.PI*2+R(-.12,.12),d=R(d0,d1),g=fn(i);g.position.set(Math.sin(a)*d,0,Math.cos(a)*d);g.rotation.y=R(0,6);g.traverse(o=>{o.castShadow=false});world.add(g)}};
 const FAR={
   mesa(m){ring(16,330,420,()=>{const g=new T.Group(),h=R(28,60),w=R(30,60),z=R(.7,1.1);part(new T.CylinderGeometry(.72,1,1,9),L(pick(m.fc)),[w,h,w*z],[0,h/2-1,0],g);part(new T.CylinderGeometry(.86,.9,1,9),L('#6a3420'),[w*1.01,h*.12,w*z*1.01],[0,h*.35,0],g);part(new T.CylinderGeometry(.74,.78,1,9),L(pick(m.fc)),[w*.98,h*.08,w*.98*z],[0,h*.75,0],g);return g})},
-  mount(m){ring(18,300,400,()=>{const g=new T.Group(),h=R(60,120),w=R(60,110);part(new T.ConeGeometry(1,1,7),L(pick(m.fc)),[w,h,w],[0,h/2-2,0],g);part(new T.ConeGeometry(1,1,7),L('#f4f8fb'),[w*.37,h*.37,w*.37],[0,h*.81-2,0],g);return g})},
+  mount(m){ring(18,300,400,()=>{const g=new T.Group(),h=R(60,120),w=R(60,110);part(new T.ConeGeometry(1,1,7),L(pick(m.fc)),[w,h,w],[0,h/2-2,0],g);part(new T.ConeGeometry(1,1,7),L('#f4f8fb'),[w*.37,h*.37,w*.37],[0,h*.81-2,0],g);farHaze(g);return g})},
   hills(m){ring(26,220,380,()=>{const g=new T.Group();part(GS,L(pick(m.fc)),[R(60,120),R(20,50),R(60,120)],[0,-5,0],g);return g})},
   volcano(m){FAR.hills(m);const g=new T.Group();part(new T.ConeGeometry(1,1,12),L('#2a2321'),[170,110,170],[0,54,0],g);part(new T.CylinderGeometry(1,1,1,16),G('#ff4a08',3),[26,2,26],[0,108,0],g);
     for(let i=0;i<5;i++){const a=R(0,6.28),s=part(GB,G('#ff5a10',2),[3,70,2],[Math.sin(a)*48,62,Math.cos(a)*48],g);s.rotation.set(Math.cos(a)*.62,0,-Math.sin(a)*.62)}g.position.set(-260,0,-330);world.add(g)},
@@ -577,14 +578,19 @@ function rockFx(c,imp,px,pz,nx,nz,vt,r){if(r&&r.tree){const t=TREES.find(q=>q.o=
 function SN(x,z){return[(SURF(x+.6,z)-SURF(x-.6,z))/1.2,(SURF(x,z+.6)-SURF(x,z-.6))/1.2]}
 function slopeRot(x,z,h){if(!HILL)return[0,0];const g=HN(x,z),fx=-Math.sin(h),fz=-Math.cos(h),rx=Math.cos(h),rz=-Math.sin(h);return[Math.atan(g[0]*fx+g[1]*fz),Math.atan(g[0]*rx+g[1]*rz)]}
 let MSEED=0;function buildMap(i,seed){MI=i;MSEED=seed||Math.floor(Math.random()*1e9);const rr=mulb(MSEED),RR=(a,b)=>a+rr()*(b-a);MP=MAPS[i]||MAPS[0];try{localStorage.setItem('ttMap',String(MI))}catch(e){}
-  for(const o of[...world.children]){world.remove(o);if(o.userData.mg)o.geometry.dispose()}rocks.length=0;for(const o of moons)sky.remove(o);moons=[];
+  for(const o of[...world.children]){world.remove(o);if(o.userData.mg)o.geometry.dispose();if(o.userData.mm)o.material.dispose()}rocks.length=0;for(const o of moons)sky.remove(o);moons=[];
   HILL=null;HM.h=null;if((MAPS[i]||MAPS[0]).hills){const hr=mulb(((MSEED||0)^0x5f3759)>>>0||7);HILL=[];for(let k=0;k<7;k++){const a=hr()*6.283,wl=k<3?150+hr()*90:45+hr()*55,amp=k<3?4.2+hr()*2.4:1.3+hr()*1.4;HILL.push(Math.sin(a)*6.283/wl,Math.cos(a)*6.283/wl,hr()*6.283,amp)}}
   const u=skyMat.uniforms;u.top.value.set(MP.sky[0]);u.hor.value.set(MP.sky[1]);u.low.value.set(MP.sky[2]);u.stars.value=MP.stars?1:0;
   scene.fog.color.set(MP.fog);scene.fog.near=MP.fn;scene.fog.far=MP.ff;sun.color.set(MP.sun[0]);sun.intensity=MP.sun[1];hemi.color.set(MP.hemi[0]);hemi.groundColor.set(MP.hemi[1]);hemi.intensity=MP.hemi[2];ren.toneMappingExposure=MP.exp;
   if(gTex)gTex.dispose();if(eTex)eTex.dispose();if(ground.material.normalMap)ground.material.normalMap.dispose();const gt=groundTex(MP.g);gTex=gt.map;eTex=gt.emis;const gm=ground.material;gm.map=gTex;gm.emissiveMap=eTex;gm.normalMap=gt.nrm;gm.normalScale.set(1.1,1.1);gm.emissiveIntensity=eTex?1.4:0;gm.needsUpdate=true;
   ground.visible=!HILL;zoneRing.visible=!HILL;
-  if(HILL){const N=GQ===0?120:GQ===1?160:200,gg=new T.PlaneGeometry(900,900,N,N).rotateX(-Math.PI/2),pa=gg.attributes.position,uv=gg.attributes.uv;HM.n=N;HM.s=900/N;HM.h=new Float32Array(pa.count);for(let k=0;k<pa.count;k++){{const y=HT(pa.getX(k),pa.getZ(k));HM.h[k]=y;pa.setY(k,y)}uv.setXY(k,(uv.getX(k)-.5)*.9+.5,(uv.getY(k)-.5)*.9+.5)}gg.computeVertexNormals();
-    const hm=new T.Mesh(gg,ground.material);hm.receiveShadow=true;hm.userData.mg=1;world.add(hm)}
+  if(HILL){const N=GQ===0?180:GQ===1?210:250,gg=new T.PlaneGeometry(900,900,N,N).rotateX(-Math.PI/2),pa=gg.attributes.position,uv=gg.attributes.uv;HM.n=N;HM.s=900/N;HM.h=new Float32Array(pa.count);for(let k=0;k<pa.count;k++){{const y=HT(pa.getX(k),pa.getZ(k));HM.h[k]=y;pa.setY(k,y)}uv.setXY(k,(uv.getX(k)-.5)*.9+.5,(uv.getY(k)-.5)*.9+.5)}gg.computeVertexNormals();
+    {let lo=1e9,hi=-1e9;for(let k=0;k<HM.h.length;k++){const y=HM.h[k];if(y<lo)lo=y;if(y>hi)hi=y}const sp=Math.max(.5,hi-lo),cols=new Float32Array(pa.count*3),nm=gg.attributes.normal;
+      for(let k=0;k<pa.count;k++){const x=pa.getX(k),z=pa.getZ(k),t=(HM.h[k]-lo)/sp,st=1-nm.getY(k),pt=.5+.5*Math.sin(x*.031+Math.sin(z*.023)*2.1)*Math.sin(z*.027+x*.011);
+        let r=1,g=1,b=1;const v=Math.max(0,.45-t)/.45,c2=Math.max(0,t-.6)/.4,s2=Math.min(1,Math.max(0,(st-.03)*9));
+        r-=v*.2;g-=v*.1;b-=v*.16;r+=c2*.14;g+=c2*.06;b-=c2*.16;r+=s2*.05;g-=s2*.12;b-=s2*.2;r+=(pt-.5)*.1;g+=(pt-.5)*.06;b-=(pt-.5)*.08;
+        cols[k*3]=r;cols[k*3+1]=g;cols[k*3+2]=b}gg.setAttribute('color',new T.BufferAttribute(cols,3))}
+    const hmM=ground.material.clone();hmM.vertexColors=true;const hm=new T.Mesh(gg,hmM);hm.userData.mm=1;hm.receiveShadow=true;hm.userData.mg=1;world.add(hm)}
   FAR[MP.far](MP);
   if(MP.dune)for(let k=0;k<40;k++){const a=R(0,Math.PI*2),d=R(150,300);const m=part(GS,L(MP.dune),[R(18,40),R(3,8),R(12,30)],[Math.sin(a)*d,-1,Math.cos(a)*d],world);m.castShadow=false;m.rotation.y=R(0,3)}
   for(let n=0;rocks.length<34&&n<700;n++){const r=RR(1.8,4.2),a=RR(0,Math.PI*2),d=Math.sqrt(rr())*116,x=Math.sin(a)*d,z=Math.cos(a)*d;
@@ -1135,25 +1141,44 @@ function ctrlP(dt){const P=S.P;
     P.ta=P.h;if(act&&(kbOn('fire')||mDown||fHold||padv('fire')>.5||(CTL.auto&&touchUI&&autoAim(P))))pShoot(false);{const rx=P.x-Math.sin(P.h)*22,rz=P.z-Math.cos(P.h)*22;ret.position.set(rx,.2+HT(rx,rz),rz)}ret.visible=true;
   }else ret.visible=false;}
 // hill physics: vertical motion (jumps over crests), landing, suspension and body tilt from the four wheel contact points
-const HG=15;
-function wheelGround(c){const dm=CDIM[c.style]||[2.35,1.05],lf=dm[0]*.72,wx=dm[1]*.85,sh=Math.sin(c.h),ch=Math.cos(c.h),fx=-sh,fz=-ch,rx=ch,rz=-sh;
-  const W=c.wg||(c.wg=[0,0,0,0]);let k=0;for(const f of[1,-1])for(const r of[1,-1])W[k++]=SURF(c.x+fx*lf*f+rx*wx*r,c.z+fz*lf*f+rz*wx*r);
-  const gc=(W[0]+W[1]+W[2]+W[3])/4,sp=((W[0]+W[1])-(W[2]+W[3]))/(4*lf),sr=((W[0]+W[2])-(W[1]+W[3]))/(4*wx);
-  let up=0;k=0;for(const f of[1,-1])for(const r of[1,-1]){const d=W[k++]-(gc+sp*lf*f+sr*wx*r);if(d>up)up=d}
-  const tp=c.tp||0,tr=c.tr||0,stp=Math.sin(tp)*lf,str=Math.sin(tr)*wx;let gb=-1e9;k=0;for(const f of[1,-1])for(const r of[1,-1]){const v=W[k++]-stp*f-str*r;if(v>gb)gb=v}
-  return[Math.max(gb,gc+up-.25),Math.atan(sp),Math.atan(sr)]}
-function hillCar(c,dt){const wg=wheelGround(c),g=wg[0];dt=Math.min(dt,.05);
-  if(c.vy==null||!isFinite(c.y)||Math.abs(g-(c.gl!=null?c.gl:g))>3){c.y=g;c.vy=0;c.gl=g;c.sq=0;c.sqv=0;c.tp=c.tp||0;c.tr=c.tr||0;c.tpv=0;c.trv=0;c.air=false}
-  const gv=cl((g-c.gl)/Math.max(dt,.001),-30,11);c.gl=g;
-  c.vy-=HG*dt;c.y+=c.vy*dt;
-  if(c.y<=g){const imp=c.vy-gv;if(c.air&&imp<-4)hillLand(c,-imp);c.y=g;c.vy=gv;c.air=false;c.at=0}
-  else{c.air=c.y>g+.3;if(c.air)c.at=(c.at||0)+dt}
-  // suspension (body bob)
-  c.sqv+=(-170*c.sq-13*c.sqv)*dt;c.sq=cl(c.sq+c.sqv*dt,-.15,.3);
-  // tilt: spring toward the plane of the wheel contacts; in the air the nose slowly drops
-  let tp,tr,k;
-  if(c.air){tp=-.16;tr=0;k=5}else{tp=wg[1];tr=wg[2];k=140}
-  c.tpv+=(k*(tp-c.tp)-(c.air?2:13)*c.tpv)*dt;c.tp+=c.tpv*dt;c.trv+=(k*(tr-c.tr)-(c.air?2:13)*c.trv)*dt;c.tr+=c.trv*dt}
+// suspension: every wheel has its own spring and damper on the ground as drawn; real gravity.
+// The body rides on the springs (heave, pitch, roll), and each wheel slides on its strut so it stays on the ground.
+const GRAV=9.81,SU_E=.14,SU_UP=.17,SU_Z=.5;
+function susInit(c){const u=c.m.userData,W=[],V=[],dm=CDIM[c.style]||[2.35,1.05];
+  for(const w of u.wh||[]){if(w.userData.y0==null)w.userData.y0=w.position.y;const v={w,ly:w.userData.y0,o:0};V.push(v);
+    // a whole axle in one piece (centred): it touches the ground with a tyre at each end
+    if(Math.abs(w.position.x)<.25){for(const r of[1,-1])W.push({v,lx:w.position.x+dm[1]*.85*r,lz:w.position.z,g:0,d:0})}
+    else W.push({v,lx:w.position.x,lz:w.position.z,g:0,d:0})}
+  if(W.length<3){W.length=0;for(const f of[1,-1])for(const r of[1,-1])W.push({v:null,lx:dm[1]*.85*r,lz:-dm[0]*.72*f,g:0,d:0})}
+  let cx=0,cz=0;for(const q of W){cx+=q.lx;cz+=q.lz}cx/=W.length;cz/=W.length;let ip=0,ir=0;for(const q of W){ip+=(q.lz-cz)**2;ir+=(q.lx-cx)**2}
+  const n=W.length,w0=Math.sqrt(GRAV/SU_E);c.su={m:c.m,W,V,n,K:GRAV/(n*SU_E),C:2*SU_Z*w0/n,ip:Math.max(.4,ip/n),ir:Math.max(.12,ir/n)}}
+function susGround(c){const su=c.su,sh=Math.sin(c.h),ch=Math.cos(c.h),kp=Math.cos((c.tp||0)+(c.pitch||0)),kr=Math.cos((c.tr||0)+(c.roll||0));for(const q of su.W){const lx=q.lx*kr,lz=q.lz*kp;q.g=SURF(c.x+lx*ch+lz*sh,c.z-lx*sh+lz*ch)}}
+function susReset(c){const W=c.su.W;let gy=0;for(const q of W)gy+=q.g;gy/=W.length;
+  // tilt from a plane fit through the wheel contacts
+  let a=0,b=0,aa=0,bb=0;for(const q of W){a+=(q.g-gy)*q.lz;aa+=q.lz*q.lz;b+=(q.g-gy)*q.lx;bb+=q.lx*q.lx}
+  c.tp=-Math.asin(cl(aa?a/aa:0,-.6,.6));c.tr=Math.asin(cl(bb?b/bb:0,-.6,.6));c.y=gy;c.vy=0;c.tpv=0;c.trv=0;c.sq=0;c.sqv=0;c.air=false;c.at=0}
+function hillCar(c,dt){if(!c.su||c.su.m!==c.m)susInit(c);dt=Math.min(dt,.05);susGround(c);const su=c.su,W=su.W;
+  if(c.vy==null||!isFinite(c.y)||!isFinite(c.tp)){susReset(c)}
+  {let far=0;for(const q of W){const d=c.y-q.lz*Math.sin(c.tp)+q.lx*Math.sin(c.tr)-q.g;if(Math.abs(d)>far)far=Math.abs(d)}if(far>4)susReset(c)}
+  // kicks from the engine (backfire) and landings arrive as c.sqv: turn them into a bounce of the body
+  if(c.sqv){c.vy+=c.sqv*.35;c.sqv=0}c.sq=0;
+  const wasAir=c.air,nS=dt>.02?3:2,h=dt/nS;let hitV=0,touch=0;
+  for(let s=0;s<nS;s++){
+    const P=c.tp+(c.pitch||0),Rl=c.tr+(c.roll||0),sp=Math.sin(P),sr=Math.sin(Rl),cp=Math.cos(P),cr=Math.cos(Rl);
+    let ay=-GRAV,ap=0,ar=0,k=0;
+    for(const q of W){const d=c.y-q.lz*sp+q.lx*sr-q.g,vb=c.vy-q.lz*cp*c.tpv+q.lx*cr*c.trv;q.d=d;
+      if(d<SU_E){k++;if(vb<hitV)hitV=vb;let f=su.K*(SU_E-d)-su.C*vb;if(f<0)f=0;ay+=f;ap-=f*q.lz/su.ip;ar+=f*q.lx/su.ir}}
+    if(k===0){ap-=.25*c.tpv;ar-=.25*c.trv;ap+=(-.12-c.tp)*.6}else touch=1;
+    c.vy+=ay*h;c.tpv+=ap*h;c.trv+=ar*h;c.y+=c.vy*h;c.tp+=c.tpv*h;c.tr+=c.trv*h;
+    c.tp=cl(c.tp,-.9,.9);c.tr=cl(c.tr,-.9,.9);
+    // bump stop: a wheel can't go further into the body than its strut allows, so nothing sinks into the ground
+    let worst=0,wq=null;for(const q of W){const d=c.y-q.lz*Math.sin(c.tp+(c.pitch||0))+q.lx*Math.sin(c.tr+(c.roll||0))-q.g;if(d<-SU_UP&&-SU_UP-d>worst){worst=-SU_UP-d;wq=q}}
+    if(wq){c.y+=worst*.75;const L2=wq.lz*wq.lz+wq.lx*wq.lx||1;c.tp+=-worst*.25*wq.lz/L2;c.tr+=worst*.25*wq.lx/L2;if(c.vy<0)c.vy*=.2;c.tpv*=.5;c.trv*=.5}}
+  c.air=!touch;if(c.air)c.at=(c.at||0)+dt;else{if(wasAir&&hitV<-4)hillLand(c,-hitV);c.at=0}
+  // wheels slide on their struts: down to the ground (up to the full droop), up into the arch when compressed
+  {const sp=Math.sin(c.tp+(c.pitch||0)),sr=Math.sin(c.tr+(c.roll||0));let lo=0;for(const q of W){q.d=c.y-q.lz*sp+q.lx*sr-q.g;if(-SU_UP-q.d>lo)lo=-SU_UP-q.d}
+   if(lo>0){c.y+=lo;for(const q of W)q.d+=lo}}
+  for(const v of su.V)v.o=-1e9;for(const q of W)if(q.v){const o=cl(-q.d,-SU_E,SU_UP);if(o>q.v.o)q.v.o=o}for(const v of su.V)if(v.o>-1e8)v.w.position.y=v.ly+v.o}
 function hillLand(c,imp){c.sqv-=Math.min(imp,22)*.16;c.tpv+=R(-.5,.5)*imp*.05;const near=Math.hypot(c.x-S.P.x,c.z-S.P.z);
   if(c===S.P&&!(NET&&c!==viewCar()))S.shake=Math.max(S.shake,Math.min(.7,imp*.035));
   if(near<70){for(let k=0;k<(imp>10?6:3);k++)dust(c.x+R(-1.4,1.4),c.z+R(-2,2));if(imp>9)boomThud(c.x,c.z,imp)}}
@@ -1181,7 +1206,7 @@ function carDamage(c,dt){const f=cl(c.hp/(c.max||100),0,1),u=c.m.userData;
   while(c.smk>1){c.smk--;smoke(ex+R(-.3,.3),ez+R(-.3,.3),yy,f<.35?R(.6,.95):R(.4,.65),Math.min(1,(1-f)*1.1+R(-.1,.1)))}
   if(f<.15&&Math.random()<dt*14)trail(ex+R(-.25,.25),ez+R(-.25,.25),yy+HT(ex,ez)+.1);
   if(f<.35&&Math.random()<dt*2.5)burst(ex,yy,ez,2,.3,false)}
-function syncCars(dt){debrisTick(dt);  for(const c of S.cars){if(!c.alive)continue;carDamage(c,dt);c.m.rotation.order='YXZ';hillCar(c,dt);c.m.position.set(c.x,c.y+c.sq+(c.hit>0?.2:0),c.z);c.m.rotation.set(c.pitch+c.tp,c.h,c.roll+c.tr);c.m.userData.t.rotation.y=c.ta-c.h;c.m.userData.sh.visible=c.sh>0&&!(c.sh<1.2&&Math.floor(c.sh*8)%2);const u=c.m.userData;for(const w of u.wh){w.rotation.x-=c.v*dt/(w.userData.r||.47);if(w.userData.f)w.rotation.y=c.steer}u.mf.visible=c.mft>0&&!(c===S.P&&camMode==='fp');if(u.spin){c.bsp=Math.min(28,Math.max(0,(c.bsp||0)+(c.mft>0?90:-12)*dt));u.spin.rotation.z+=c.bsp*dt}if(c.mft>0){c.mft-=dt;u.mf.rotation.z=R(0,3)}if(HQ&&Math.abs(c.v)>8&&Math.random()<dt*16&&Math.hypot(c.x-S.P.x,c.z-S.P.z)<70)dust(c.x+Math.sin(c.h)*2.1+R(-.9,.9),c.z+Math.cos(c.h)*2.1)}}
+function syncCars(dt){debrisTick(dt);  for(const c of S.cars){if(!c.alive)continue;carDamage(c,dt);c.m.rotation.order='YXZ';hillCar(c,dt);c.m.position.set(c.x,c.y,c.z);c.m.rotation.set(c.pitch+c.tp,c.h,c.roll+c.tr);c.m.userData.t.rotation.y=c.ta-c.h;c.m.userData.sh.visible=c.sh>0&&!(c.sh<1.2&&Math.floor(c.sh*8)%2);const u=c.m.userData;for(const w of u.wh){w.rotation.x-=c.v*dt/(w.userData.r||.47);if(w.userData.f)w.rotation.y=c.steer}u.mf.visible=c.mft>0&&!(c===S.P&&camMode==='fp');if(u.spin){c.bsp=Math.min(28,Math.max(0,(c.bsp||0)+(c.mft>0?90:-12)*dt));u.spin.rotation.z+=c.bsp*dt}if(c.mft>0){c.mft-=dt;u.mf.rotation.z=R(0,3)}if(HQ&&Math.abs(c.v)>8&&Math.random()<dt*16&&Math.hypot(c.x-S.P.x,c.z-S.P.z)<70)dust(c.x+Math.sin(c.h)*2.1+R(-.9,.9),c.z+Math.cos(c.h)*2.1)}}
 function update(dt){const P=S.P,Z=S.Z;S.t+=dt;
   // zone
   const ph=PHASES[Math.min(Z.ph,PHASES.length-1)];Z.t-=dt;
