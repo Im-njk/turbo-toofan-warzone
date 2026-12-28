@@ -57,13 +57,13 @@ All keys and controller buttons can be changed in **Controls** (main menu or pau
 
 ## Tech
 
-Single self-contained `index.html` using [three.js r128](https://threejs.org/) from a CDN. All models, textures and sounds are generated in code — no external assets. Progress (wins, car setup, map, camera, graphics level) is saved in `localStorage`.
+The game is a single self-contained `play.html` using [three.js r128](https://threejs.org/) from a CDN. All models, textures and sounds are generated in code — no external assets. Progress (wins, car setup, map, camera, graphics level) is saved in `localStorage`.
 
-Run locally by opening `index.html` in a browser, or serve the folder with any static server.
+Run locally by opening `play.html` in a browser, or serve the folder with any static server.
 
 ## Android app
 
-The `android/` folder is a small native Android app that shows the game in a fullscreen, landscape WebView with three.js bundled inside, so it plays offline. Every push to `main` that changes `index.html` or `android/` runs the **Build Android APK** workflow, which builds the APK on GitHub and attaches it to a new release. The APK is signed with a shared key kept in the repo so new versions install over old ones; a Play Store release would need its own private key.
+The `android/` folder is a small native Android app that shows the game in a fullscreen, landscape WebView with three.js bundled inside, so it plays offline. Every push to `main` that changes `play.html` or `android/` runs the **Build Android APK** workflow, which builds the APK on GitHub and attaches it to a new release. The APK is signed with a shared key kept in the repo so new versions install over old ones; a Play Store release would need its own private key.
 
 ## Map props
 
@@ -86,3 +86,7 @@ The game sends a few anonymous events (load, match start/end, rooms, errors) to 
 ## Ads
 
 The website (turbotoofan.online) uses Google AdSense H5 Games Ads, in single player only: an interstitial between matches when Google has one ready (at most about every 3 minutes), and an optional rewarded ad on the results screen that gives a shield and 3 missiles in the next match. Nothing shows until AdSense approves the site. `ads.txt` lists the publisher ID, and [privacy.html](privacy.html) is the privacy policy.
+
+## Website
+
+`index.html` and the other content pages (How to Play, Cars, Tips, Updates, About, Contact, Terms) are plain HTML sharing `site.css`; the home page embeds `play.html` in a click-to-load frame. Images are in `img/`, plus `sitemap.xml` and `robots.txt`.

@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - index.html
+      - play.html
       - android/**
       - models/**
       - .github/workflows/android.yml
@@ -52,7 +52,7 @@ jobs:
           sed -e 's#https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js#lib/three.min.js#' \
               -e 's#https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/#lib/examples/#g' \
               -e 's#https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js#lib/peerjs.min.js#' \
-              index.html > "$W/index.html"
+              play.html > "$W/index.html"
           grep -c 'src="lib/' "$W/index.html"
 
       - name: Build APK

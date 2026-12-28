@@ -2,7 +2,7 @@
   "name": "Turbo Toofan Warzone",
   "short_name": "Turbo Toofan",
   "description": "3D car combat battle royale",
-  "start_url": "./",
+  "start_url": "./play.html",
   "scope": "./",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],

@@ -8,7 +8,7 @@ import os, re, sys, zipfile
 
 portal = sys.argv[1] if len(sys.argv) > 1 else 'crazygames'
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-html = open(os.path.join(root, 'index.html'), encoding='utf-8').read()
+html = open(os.path.join(root, 'play.html'), encoding='utf-8').read()
 html, n = re.subn(r'<script async src="https://pagead2\.googlesyndication\.com/[^"]*"[^>]*></script>\n?', '', html)
 assert n == 1, 'AdSense tag not found'
 sdk = {'crazygames': '<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>\n'}.get(portal, '')
